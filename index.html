@@ -1447,7 +1447,7 @@ body{min-height:0;}
     }
     function createUserData() {
       return {
-        score: 0, totalAnswered: 0, totalCorrect: 0, maxCombo: 0,
+        score: 50, totalAnswered: 0, totalCorrect: 0, maxCombo: 0,
         bookmarkedFormulaIds: [],
         wrongHistory: [],
         categoryStats: {},
@@ -2628,7 +2628,7 @@ body{min-height:0;}
 
     function resetCurrentUser() {
       if (!currentUserData) return;
-      if (confirm('确定重置当前用户的所有数据吗？（积分、生命、收藏、记录都将清空）')) {
+      if (confirm('确定重置当前用户的所有数据吗？（积分恢复为50，收藏和答题记录清空）')) {
         Object.assign(currentUserData, createUserData());
         saveAllUsers();
         updateAllUI();
