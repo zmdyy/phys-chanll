@@ -210,7 +210,7 @@
     .pvp-player-card .pvp-score { font-size:22px; font-weight:900; color:var(--primary); }
     .pvp-vs { font-size:22px; font-weight:900; color:var(--text-light); padding:0 4px; }
     @keyframes pvp-glow { 0%,100%{box-shadow:0 0 12px rgba(245,158,11,0.2);} 50%{box-shadow:0 0 28px rgba(245,158,11,0.4);} }
-    .pvp-info-bar { display:flex; align-items:center; justify-content:center; gap:16px; padding:10px; background:var(--card); border-radius:var(--radius); margin-bottom:12px; border:1px solid var(--border); }
+    .pvp-info-bar { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:6px clamp(8px, 1.2vw, 16px); padding:10px; background:var(--card); border-radius:var(--radius); margin-bottom:12px; border:1px solid var(--border); }
     .pvp-info-bar .pvp-round { font-weight:700; font-size:16px; }
     .pvp-info-bar .pvp-timer { font-size:28px; font-weight:900; font-variant-numeric:tabular-nums; min-width:50px; text-align:center; color:var(--text); transition:color 0.3s; }
     .pvp-info-bar .pvp-timer.urgent { color:#DC2626; animation:shake 0.5s infinite; }
@@ -292,6 +292,26 @@ body{min-height:0;}
 @media(max-width:759px){#challengeLeftPanel{flex:1 1 100%!important;font-size:17px;}}
 @media(max-height:520px) and (orientation:landscape){#challengeLeftPanel,#challengeSidebar{font-size:14px;line-height:1.25;}#challengeLeftPanel{flex:0 0 165px!important;}#challengeLeftPanel .card,#challengeSidebar .card{padding:6px;}#challengeLeftPanel .leaderboard-rank,#challengeSidebar .leaderboard-rank{width:21px!important;height:21px!important;font-size:12px!important;}}
 
+    .view .card.question-card {
+      --question-font: clamp(20px, 2.5vw, 32px);
+      --option-font: clamp(19px, 2.25vw, 28px);
+      --judgment-font: clamp(28px, 3vw, 38px);
+    }
+    .question-card > .question-prompt {
+      font-size: var(--question-font) !important;
+      line-height: 1.35;
+    }
+    .question-card > .options-grid > .option-btn {
+      min-height: 44px;
+      padding: .3em .5em !important;
+      font-size: var(--option-font) !important;
+      line-height: 1.24;
+    }
+    .question-card > .options-grid > .option-btn:is([data-value="✅"], [data-value="❌"]) {
+      font-size: var(--judgment-font) !important;
+      line-height: 1.15;
+    }
+
     @media (min-width: 1100px) and (min-height: 650px) and (orientation: landscape) {
       .app-container:has(:is(#viewChallenge,#viewPVP):not([style*="display: none"]) .question-card) {
         width: 86vw;
@@ -302,30 +322,30 @@ body{min-height:0;}
         max-width: none;
       }
       .view .card.question-card {
+        --question-font: clamp(30px, min(2.5vw, 4.5dvh), 64px);
+        --option-font: clamp(28px, min(2.2vw, 4dvh), 56px);
+        --judgment-font: clamp(38px, min(2.9vw, 5.2dvh), 72px);
         display: flex;
         flex-direction: column;
         gap: clamp(10px, 1.4dvh, 20px);
-        min-height: 45dvh;
-        padding: clamp(16px, 1.7vw, 36px);
+        padding: clamp(16px, 1.3vw, 32px);
       }
       .question-card > .question-prompt {
-        font-size: clamp(22px, min(1.8vw, 3.3dvh), 46px) !important;
-        padding: .45em .65em !important;
+        padding: .32em .5em !important;
         margin-bottom: 0 !important;
       }
       .question-card > .formula-display {
         align-self: flex-start;
-        font-size: clamp(28px, min(2.2vw, 4.4dvh), 56px) !important;
+        font-size: var(--question-font) !important;
+      }
+      .question-card > .formula-display:not(:has(.instrument-figure)) .blank {
+        min-width: 1.7em !important;
+        height: 1.5em !important;
+        font-size: .8em !important;
       }
       .question-card > .options-grid {
-        flex: 1;
         gap: clamp(10px, 1vw, 22px) !important;
         margin-top: 0 !important;
-      }
-      .question-card > .options-grid > .option-btn {
-        min-height: clamp(44px, 6.5dvh, 94px);
-        padding: .45em .6em !important;
-        font-size: clamp(22px, min(1.65vw, 3.2dvh), 42px) !important;
       }
       .view .card.question-card:has(.instrument-figure) {
         display: grid;
@@ -342,7 +362,7 @@ body{min-height:0;}
       .question-card .instrument-answer {
         grid-area: answer;
         align-self: end;
-        font-size: clamp(22px, min(1.65vw, 3.2dvh), 42px);
+        font-size: var(--option-font);
       }
       .question-card .instrument-answer .blank {
         height: 1.7em !important;
@@ -357,12 +377,25 @@ body{min-height:0;}
       }
       .question-card > .numeric-grid > .option-btn {
         min-height: clamp(40px, 5.5dvh, 76px);
+        padding: .18em .25em !important;
       }
       .question-card > :is(#feedbackArea,#pvpFeedbackArea) { grid-area: feedback; }
       .question-card > :is(#feedbackArea,#pvpFeedbackArea):empty { display: none; }
     }
 
     .pvp-result-actions { display:flex; flex-wrap:wrap; gap:10px; justify-content:center; }
+
+    @media (max-width: 759px) and (orientation: portrait) {
+      .app-container:has(:is(#viewChallenge,#viewPVP):not([style*="display: none"]) .question-card) {
+        padding-inline: 6px;
+      }
+      .view .card.question-card {
+        padding-inline: 9px;
+      }
+      .question-card .instrument-figure svg {
+        max-height: min(32dvh, 310px);
+      }
+    }
 
     .arena-controls { display:flex; justify-content:center; gap:8px; margin-top:8px; }
     .arena-controls .btn { padding:6px 12px; font-size:13px; }
@@ -738,7 +771,7 @@ body{min-height:0;}
       { id:'q251', grade:'9', category:'科学方法', prompt:'探究电流热效应与电阻的关系时，控制电流和通电时间相同。该方法是（ ）', components:['?'], blanks:[{ idx:0, answer:'控制变量法', options:['控制变量法','转换法','模型法'], variants:[['控制变量法','理想实验法','等效替代法'],['控制变量法','累积法','类比法']] }], fullFormula:'科学方法·控制变量法', physicalQuantity:'方法辨识', unitInfo:'', otherMethods:'【课内定位】人教版九全P93《焦耳定律》探究实验\n【口诀】"只变一个量，其他全固定"（研究Q与R→控I和t不变）', handbookRef:'m1' },
       { id:'q252', grade:'8', category:'科学方法', prompt:'排水法测固体体积时，浸入后液面上升的体积替代固体体积。该方法是（ ）', components:['?'], blanks:[{ idx:0, answer:'等效替代法', options:['转换法','等效替代法','模型法'], variants:[['等效替代法','控制变量法','理想实验法'],['等效替代法','累积法','类比法']] }], fullFormula:'科学方法·等效替代法', physicalQuantity:'方法辨识', unitInfo:'', otherMethods:'【课内定位】人教版八上P119《测量物质的密度》\n【口诀】"排水体积=固体体积"（排开水的体积替代无法直接测量的固体体积）', handbookRef:'m5' },
       { id:'q255', grade:'9', category:'科学方法', prompt:'伏安法测______时，多次测量取平均值可减小误差。', components:['?'], blanks:[{ idx:0, answer:'定值电阻', options:['定值电阻','小灯泡'] }], fullFormula:'定值电阻阻值不变，多次测量取平均减小误差', physicalQuantity:'伏安法测电阻', unitInfo:'定值电阻：阻值基本不变，多次测量取平均减小误差\n小灯泡：灯丝电阻随温度升高而增大，不能求平均', otherMethods:'【解析】定值电阻。定值电阻阻值基本不变，多次测量取平均值可减小误差。小灯泡电阻随温度变化，不能取平均值。', handbookRef:'j1' },
-      { id:'q268', grade:'9', category:'科学方法', prompt:'伏安法测电阻时，小灯泡不能求平均值的原因是______。', components:['?'], blanks:[{ idx:0, answer:'灯丝电阻随温度变化', options:['灯丝电阻随温度变化','小灯泡电阻是定值','电流太大无法测量','电压不稳定'] }], fullFormula:'小灯泡灯丝电阻随温度升高而增大，不能取平均', physicalQuantity:'小灯泡电阻特点', unitInfo:'I越大→温度越高→灯丝电阻越大\n多次测量值不同，求平均无意义', otherMethods:'【解析】灯丝电阻随温度变化。小灯泡工作时电流越大温度越高，灯丝电阻随温度升高而增大。多次测量得到的电阻值不同，是温度影响的结果，不能求平均值，应分析温度对电阻的影响规律。', handbookRef:'j1' },
+      { id:'q268', grade:'9', category:'科学方法', prompt:'伏安法测电阻时，小灯泡不能求平均值的原因是______。', components:['?'], blanks:[{ idx:0, answer:'灯丝电阻随温度升高而增大', options:['灯丝电阻随温度升高而增大','小灯泡电阻是定值','电流太大无法测量','电压不稳定'] }], fullFormula:'小灯泡灯丝电阻随温度升高而增大，不能取平均', physicalQuantity:'小灯泡电阻特点', unitInfo:'I越大→温度越高→灯丝电阻越大\n多次测量值不同，求平均无意义', otherMethods:'【解析】不同电压下，灯丝的温度不同。灯丝电阻随温度升高而增大，因此不能把不同工作状态下的阻值取平均后作为小灯泡的固定电阻。', handbookRef:'j1' },
       { id:'q256', grade:'8', category:'科学方法', prompt:'下列实验中，多次测量的主要目的是为了求平均值以减小误差的是（ ）', components:['?'], blanks:[{ idx:0, answer:'伏安法测定值电阻（改变电压多次测量）', options:['探究二力平衡条件（换用不同质量钩码）','探究浮力大小与液体密度关系（换用不同液体）','伏安法测定值电阻（改变电压多次测量）','探究光的反射定律（改变入射角多次测量）'] }], fullFormula:'多次测量目的：①求平均减小误差 ②获得普遍规律', physicalQuantity:'多次测量目的辨析', unitInfo:'求平均：阻值/长度/密度等定值测量\n得规律：探究性实验（避免偶然性）', otherMethods:'【解析】伏安法测定值电阻。定值电阻阻值不变，多次改变电压和电流求平均值减小误差。A（二力平衡）和B（浮力）和D（光的反射）都是为了避免偶然性、获得普遍规律。注意测小灯泡电阻不能求平均（电阻随温度变化）。', handbookRef:'j1' },
       { id:'q257', grade:'8', category:'科学方法', prompt:'下列实验中，多次测量的主要目的是为了避免偶然性、获得普遍规律的是（ ）', components:['?'], blanks:[{ idx:0, answer:'探究二力平衡条件（换用不同质量钩码）', options:['测量同一石块的密度（多次测量质量和体积）','探究二力平衡条件（换用不同质量钩码）','伏安法测定值电阻的阻值（改变电压多次测量）','用刻度尺多次测量同一物理课本的长度'] }], fullFormula:'多次测量目的：①求平均减小误差 ②获得普遍规律', physicalQuantity:'多次测量目的辨析', unitInfo:'求平均：定值测量（长度、密度、定值电阻等）\n得规律：探究实验（二力平衡、浮力、反射定律等）', otherMethods:'【解析】探究二力平衡条件。换用不同质量钩码多次实验，避免一次实验的偶然性，使结论具有普遍性。A（密度）、C（定值电阻）、D（长度）均属于求平均值减小误差。', handbookRef:'j1' },
       // ====== 扫盲补充题 20道（声学/光学/力学/热学/电磁学/电学） ======
@@ -1000,7 +1033,7 @@ body{min-height:0;}
       {"id":"e37","grade":"9","category":"实验操作","domain":"电学","questionType":"experiment","conceptId":"rheostat_protect","prompt":"连接含有滑动变阻器的实验电路，闭合开关前应将其接入电路的阻值调至什么位置？","components":["?"],"blanks":[{"idx":0,"answer":"最大","options":["最大","最小","中间","任意"]}],"fullFormula":"最大","physicalQuantity":"rheostat_protect","unitInfo":"使电路电流较小，保护电路。","otherMethods":"【解析】使电路电流较小，保护电路。","handbookRef":"j1","source":["https://zy.21cnjy.com/23365351"],"skillType":"实验操作与探究"},
       {"id":"e38","grade":"9","category":"实验操作","domain":"电学","questionType":"experiment","conceptId":"ohm_resistance","prompt":"探究电流与电阻的关系时，断开开关，将5 Ω电阻换成10 Ω电阻。闭合开关继续实验，下一步操作应为？","components":["?"],"blanks":[{"idx":0,"answer":"调节滑动变阻器，使定值电阻两端电压恢复原值","options":["调节滑动变阻器，使定值电阻两端电压恢复原值","直接读出电流表示数","调节滑动变阻器使电流恢复原值","改变电源电压使电流增大"]}],"fullFormula":"调节滑动变阻器，使定值电阻两端电压恢复原值","physicalQuantity":"ohm_resistance","unitInfo":"探究电流与电阻关系时，应控制定值电阻两端电压相同。","otherMethods":"【解析】探究电流与电阻关系时，应控制定值电阻两端电压相同。","handbookRef":"j1","source":["https://zy.21cnjy.com/23365351"],"skillType":"实验操作与探究"},
       {"id":"e40","grade":"9","category":"实验操作","domain":"电学","questionType":"experiment","conceptId":"resistance_average","prompt":"伏安法测定值电阻时，多次测量并求电阻平均值的主要目的是什么？","components":["?"],"blanks":[{"idx":0,"answer":"减小随机测量误差","options":["减小随机测量误差","改变电阻","寻找不同电阻间规律","增大电压"]}],"fullFormula":"减小随机测量误差","physicalQuantity":"resistance_average","unitInfo":"对定值电阻多次测量取平均值可减小随机误差。","otherMethods":"【解析】对定值电阻多次测量取平均值可减小随机误差。","handbookRef":"j1","source":["https://jyt.hunan.gov.cn/jyt/sjyt/jyzbc/zbczcwj/syjx/202503/t20250303_33600704.html"],"skillType":"实验操作与探究"},
-      {"id":"e41","grade":"9","category":"实验操作","domain":"电学","questionType":"experiment","conceptId":"lamp_resistance","prompt":"测量小灯泡在不同电压下的电阻，不宜直接取平均值作为灯丝的固定电阻，原因是什么？","components":["?"],"blanks":[{"idx":0,"answer":"灯丝电阻随温度变化","options":["灯丝电阻随温度变化","电压表一定损坏","电流表一定接反","欧姆定律完全不适用"]}],"fullFormula":"灯丝电阻随温度变化","physicalQuantity":"lamp_resistance","unitInfo":"不同电压下灯丝温度不同，电阻不是同一个恒定量。","otherMethods":"【解析】不同电压下灯丝温度不同，电阻不是同一个恒定量。","handbookRef":"j1","source":["https://news.zzedu.net.cn/zzjyxw/06/30976484.shtml","https://jyt.hunan.gov.cn/jyt/sjyt/jyzbc/zbczcwj/syjx/202503/t20250303_33600704.html"],"skillType":"实验操作与探究"},
+      {"id":"e41","grade":"9","category":"实验操作","domain":"电学","questionType":"experiment","conceptId":"lamp_resistance","prompt":"测量小灯泡在不同电压下的电阻，不宜直接取平均值作为灯丝的固定电阻，原因是什么？","components":["?"],"blanks":[{"idx":0,"answer":"灯丝电阻随温度升高而增大","options":["灯丝电阻随温度升高而增大","电压表一定损坏","电流表一定接反","欧姆定律完全不适用"]}],"fullFormula":"灯丝电阻随温度升高而增大","physicalQuantity":"lamp_resistance","unitInfo":"不同电压下灯丝温度不同，电阻不是同一个恒定量。","otherMethods":"【解析】不同电压下，灯丝的温度不同。灯丝电阻随温度升高而增大，因此不能把不同工作状态下的阻值取平均后作为灯丝的固定电阻。","handbookRef":"j1","source":["https://news.zzedu.net.cn/zzjyxw/06/30976484.shtml","https://jyt.hunan.gov.cn/jyt/sjyt/jyzbc/zbczcwj/syjx/202503/t20250303_33600704.html"],"skillType":"实验操作与探究"},
       {"id":"e42","grade":"9","category":"实验操作","domain":"电磁学","questionType":"experiment","conceptId":"solenoid_direction","prompt":"探究通电螺线管的磁场方向与电流方向的关系，忽略地磁场影响，改变电流方向，原位置小磁针静止后的N极指向怎样变化？","components":["?"],"blanks":[{"idx":0,"answer":"反向","options":["反向","不变","永远转动","失去磁性"]}],"fullFormula":"反向","physicalQuantity":"solenoid_direction","unitInfo":"电流方向改变，螺线管磁场方向随之反向。","otherMethods":"【解析】电流方向改变，螺线管磁场方向随之反向。","handbookRef":"j1","source":["https://zy.21cnjy.com/23365351","https://jyt.hunan.gov.cn/jyt/sjyt/jyzbc/zbczcwj/syjx/202503/t20250303_33600704.html"],"skillType":"实验操作与探究"},
       {"id":"e43","grade":"9","category":"实验操作","domain":"电磁学","questionType":"experiment","conceptId":"electromagnet_turns","prompt":"探究电磁铁磁性强弱与线圈匝数的关系时，使用相同铁芯，应控制哪个物理量相同？","components":["?"],"blanks":[{"idx":0,"answer":"通过线圈的电流","options":["通过线圈的电流","线圈匝数","电磁铁磁性","吸引铁钉数量"]}],"fullFormula":"通过线圈的电流","physicalQuantity":"electromagnet_turns","unitInfo":"控制电流及铁芯等条件，只改变匝数。","otherMethods":"【解析】控制电流及铁芯等条件，只改变匝数。","handbookRef":"j1","source":["https://hudong.moe.gov.cn/jyb_xwfb/gzdt_gzdt/s5987/202311/t20231123_1091833.html"],"skillType":"实验操作与探究"},
       {"id":"e46","grade":"9","category":"实验操作","domain":"电学","questionType":"experiment","conceptId":"ammeter_read","prompt":"观察接线柱，读出电流表的示数。","components":["?"],"blanks":[{"idx":0,"answer":"0.24","options":["0.24"]}],"fullFormula":"0.24 A","physicalQuantity":"ammeter_read","unitInfo":"先确定接线柱对应量程，再按该量程读数。","otherMethods":"【解析】先确定接线柱对应量程，再按该量程读数。","handbookRef":"j1","source":["https://doi.org/10.19935/j.cnki.1004-2326.2026.05.008","https://jyt.hunan.gov.cn/jyt/sjyt/jyzbc/zbczcwj/syjx/202503/t20250303_33600704.html","https://github.com/zmdyy/measurement-1/blob/main/index.html"],"skillType":"仪器读数","figure":"ammeter","numeric":true,"answerUnit":"A"},
@@ -1484,6 +1517,7 @@ body{min-height:0;}
     };
 
     const STORAGE_KEY = 'physics_app_users';
+    const INITIAL_USER_SCORE = 100;
     let allUsers = {};
     let currentUsername = null;
     let currentUserData = null;
@@ -1524,7 +1558,7 @@ body{min-height:0;}
     }
     function createUserData() {
       return {
-        score: 50, totalAnswered: 0, totalCorrect: 0, maxCombo: 0,
+        score: INITIAL_USER_SCORE, totalAnswered: 0, totalCorrect: 0, maxCombo: 0,
         bookmarkedFormulaIds: [],
         wrongHistory: [],
         categoryStats: {},
@@ -1740,7 +1774,7 @@ body{min-height:0;}
     }
     function switchView(view) {
       if (pvpActive && view!=='pvp') {
-        if (!confirm('确定退出当前对决吗？')) return;
+        if (!confirm('结束本局并返回主页？本局不计胜负。')) return;
         pvpActive = false;
         if (pvpState && pvpState.timer) { clearInterval(pvpState.timer); pvpState.timer = null; }
         pvpState = null;
@@ -2705,7 +2739,7 @@ body{min-height:0;}
 
     function resetCurrentUser() {
       if (!currentUserData) return;
-      if (confirm('确定重置当前用户的所有数据吗？（积分恢复为50，收藏和答题记录清空）')) {
+      if (confirm(`确定重置当前用户的所有数据吗？（积分恢复为${INITIAL_USER_SCORE}，收藏和答题记录清空）`)) {
         Object.assign(currentUserData, createUserData());
         saveAllUsers();
         updateAllUI();
@@ -3587,6 +3621,7 @@ body{min-height:0;}
 
     // ========== PVP 热座模式 ==========
     const PVP_TOTAL = 20;
+    const PVP_ANSWER_POINTS = 10;
 
     function showPVPSetupDialog() {
       if (!currentUserData) { showToast('请先登录账号','warning'); return; }
@@ -3626,7 +3661,7 @@ body{min-height:0;}
           </div>
           <div style="padding:10px 14px;background:#FEF3C7;border:1px solid #FCD34D;border-radius:12px;margin-bottom:14px;font-size:13px;line-height:1.6;">
             <strong>🏆 段位积分</strong><br>
-            胜者 <span style="color:#10B981;font-weight:700;">+100</span> · 败者 <span style="color:#DC2626;font-weight:700;">-50</span><br>
+            完赛后胜者 <span style="color:#10B981;font-weight:700;">+100</span> · 败者 <span style="color:#DC2626;font-weight:700;">-50</span><br>
             双方需 ≥50 积分才能开启
           </div>
           <div style="display:flex;gap:10px;">
@@ -3719,6 +3754,7 @@ body{min-height:0;}
               <span class="pvp-round">${s.suddenDeath ? '⚡ 加赛' : `第 ${qNum} / ${totalQ} 题`}</span>
               <span class="pvp-timer" id="pvpTimer">${s.timeLeft}</span>
               <span style="font-size:14px;color:var(--text-secondary);">${escapeHTML(currentName)} 答题中</span>
+              <button type="button" class="btn btn-outline btn-sm btn-exit-back" onclick="switchView('home')">下次再战</button>
             </div>
             <div id="pvpPenaltyArea"></div>
             <div class="card card-highlight question-card">
@@ -3789,14 +3825,14 @@ body{min-height:0;}
 
       if (isCorrect) {
         btnEl.classList.add('correct-choice');
-        p.score += 10;
+        p.score += PVP_ANSWER_POINTS;
         p.correct++;
         arenaAudio.correct();
         const blank = document.getElementById('pvpFormulaDisplay')?.querySelector('.blank');
         if (blank) { blank.classList.add('filled'); blank.textContent = value; }
         if (s.penaltyEnabled) s.nextPenaltySec = 2;
         document.getElementById('pvpFeedbackArea').innerHTML =
-          `<div class="feedback-card correct" style="text-align:center;font-size:20px;font-weight:900;color:var(--success);">✅ 正确！+10 分</div>`;
+          `<div class="feedback-card correct" style="text-align:center;font-size:20px;font-weight:900;color:var(--success);">✅ 正确！本局 +${PVP_ANSWER_POINTS} 分</div>`;
       } else {
         btnEl.classList.add('wrong-choice');
         p.wrong++;
@@ -3818,7 +3854,7 @@ body{min-height:0;}
       if (scoreEls[0]) scoreEls[0].textContent = s.players[0].score;
       if (scoreEls[1]) scoreEls[1].textContent = s.players[1].score;
 
-      setTimeout(() => nextPVPTurn(), 1200);
+      setTimeout(() => nextPVPTurn(s), 1200);
     }
 
     function handlePVPTimeout() {
@@ -3837,12 +3873,11 @@ body{min-height:0;}
       document.getElementById('pvpFeedbackArea').innerHTML =
         `<div class="feedback-card wrong" style="text-align:center;font-size:20px;font-weight:900;color:var(--danger);">⏰ 超时！正确答案：${renderFormulaText(q.answer)}</div>`;
       s.roundHistory.push({ playerIndex: s.currentTurn, correct: false });
-      setTimeout(() => nextPVPTurn(), 1200);
+      setTimeout(() => nextPVPTurn(s), 1200);
     }
 
-    function nextPVPTurn() {
-      const s = pvpState;
-      if (!s || s.matchFinished) return;
+    function nextPVPTurn(s) {
+      if (s !== pvpState || s.matchFinished) return;
       // 加赛（SD）模式：双方各答不同题目
       if (s.suddenDeath) {
         if (s.currentTurn === 0) {
@@ -3881,7 +3916,7 @@ body{min-height:0;}
 
     function endPVPMatch() {
       const s = pvpState;
-      if (!s) return;
+      if (!s || s.matchFinished) return;
       s.matchFinished = true;
       if (s.timer) { clearInterval(s.timer); s.timer = null; }
       pvpActive = false;
@@ -3972,12 +4007,10 @@ body{min-height:0;}
           </div>
           <div class="pvp-result-actions">
             <button class="btn btn-primary" style="padding:14px 28px;border-radius:28px;font-size:16px;" onclick="showPVPSetupDialog(); currentView='pvp'; renderViewVisibility();">🔄 再来一局</button>
-            <button class="btn btn-outline btn-exit-back" style="padding:14px 28px;border-radius:28px;font-size:16px;" onclick="switchView('home')">下次再战</button>
+            <button class="btn btn-outline btn-exit-back" style="padding:14px 28px;border-radius:28px;font-size:16px;" onclick="switchView('home')">返回主页</button>
           </div>
         </div>
       `;
-      // 更新用户数据及UI
-      if (allUsers[currentUsername]) saveAllUsers();
       updateAllUI();
     }
     // ========== PVP 结束 ==========
