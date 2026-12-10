@@ -292,6 +292,78 @@ body{min-height:0;}
 @media(max-width:759px){#challengeLeftPanel{flex:1 1 100%!important;font-size:17px;}}
 @media(max-height:520px) and (orientation:landscape){#challengeLeftPanel,#challengeSidebar{font-size:14px;line-height:1.25;}#challengeLeftPanel{flex:0 0 165px!important;}#challengeLeftPanel .card,#challengeSidebar .card{padding:6px;}#challengeLeftPanel .leaderboard-rank,#challengeSidebar .leaderboard-rank{width:21px!important;height:21px!important;font-size:12px!important;}}
 
+    @media (min-width: 1100px) and (min-height: 650px) and (orientation: landscape) {
+      .app-container:has(:is(#viewChallenge,#viewPVP):not([style*="display: none"]) .question-card) {
+        width: 86vw;
+        max-width: none;
+      }
+      #viewPVP:has(.question-card),
+      #viewChallenge:has(.express-top-bar) {
+        max-width: none;
+      }
+      .view .card.question-card {
+        display: flex;
+        flex-direction: column;
+        gap: clamp(10px, 1.4dvh, 20px);
+        min-height: 45dvh;
+        padding: clamp(16px, 1.7vw, 36px);
+      }
+      .question-card > .question-prompt {
+        font-size: clamp(22px, min(1.8vw, 3.3dvh), 46px) !important;
+        padding: .45em .65em !important;
+        margin-bottom: 0 !important;
+      }
+      .question-card > .formula-display {
+        align-self: flex-start;
+        font-size: clamp(28px, min(2.2vw, 4.4dvh), 56px) !important;
+      }
+      .question-card > .options-grid {
+        flex: 1;
+        gap: clamp(10px, 1vw, 22px) !important;
+        margin-top: 0 !important;
+      }
+      .question-card > .options-grid > .option-btn {
+        min-height: clamp(44px, 6.5dvh, 94px);
+        padding: .45em .6em !important;
+        font-size: clamp(22px, min(1.65vw, 3.2dvh), 42px) !important;
+      }
+      .view .card.question-card:has(.instrument-figure) {
+        display: grid;
+        grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+        grid-template-rows: auto 1fr 1fr auto;
+        grid-template-areas: "prompt prompt" "figure answer" "figure options" "feedback feedback";
+      }
+      .question-card > .question-prompt { grid-area: prompt; }
+      .question-card > .formula-display:has(.instrument-figure) { display: contents !important; }
+      .question-card .formula-display .instrument-figure { grid-area: figure; max-width: none; }
+      .question-card :is(#formulaDisplay,#pvpFormulaDisplay) .instrument-figure svg {
+        max-height: 43dvh;
+      }
+      .question-card .instrument-answer {
+        grid-area: answer;
+        align-self: end;
+        font-size: clamp(22px, min(1.65vw, 3.2dvh), 42px);
+      }
+      .question-card .instrument-answer .blank {
+        height: 1.7em !important;
+        font-size: inherit !important;
+      }
+      .question-card:has(.instrument-figure) > .options-grid {
+        grid-area: options;
+        align-self: start;
+      }
+      .view .card.question-card > .numeric-grid {
+        grid-template-columns: repeat(4, minmax(0,1fr)) !important;
+      }
+      .question-card > .numeric-grid > .option-btn {
+        min-height: clamp(40px, 5.5dvh, 76px);
+      }
+      .question-card > :is(#feedbackArea,#pvpFeedbackArea) { grid-area: feedback; }
+      .question-card > :is(#feedbackArea,#pvpFeedbackArea):empty { display: none; }
+    }
+
+    .pvp-result-actions { display:flex; flex-wrap:wrap; gap:10px; justify-content:center; }
+
     .arena-controls { display:flex; justify-content:center; gap:8px; margin-top:8px; }
     .arena-controls .btn { padding:6px 12px; font-size:13px; }
     #arenaPreview { width:min(420px, calc(100% - 24px)); max-height:calc(100% - 24px);
@@ -1907,7 +1979,7 @@ body{min-height:0;}
               <div><span id="challengeProgressText"></span><div id="challengeProgressDots" style="display:inline-flex; gap:4px; align-items:center;"></div>${challengeDifficulty === 'hell' ? '<span id="timerDisplay" style="color:#D32F2F; font-weight:700; margin-left:8px;">⏱ 6s</span>' : ''}</div>
               <span class="combo-badge ${challengeCombo>=2?'':'hidden'}" id="comboBadge">🔥 连击 ×${challengeCombo}</span>
             </div>
-            <div class="card card-highlight">
+            <div class="card card-highlight question-card">
               <div class="question-prompt" style="margin-bottom:12px;font-weight:700;font-size:17px;color:var(--primary-dark);background:var(--primary-light);padding:10px 14px;border-radius:12px;">${q.prompt}</div>
               <div class="formula-display" id="formulaDisplay"></div>
               <div class="options-grid" id="optionsGrid"></div>
@@ -1967,7 +2039,7 @@ body{min-height:0;}
               <div><span id="challengeProgressText"></span><div id="challengeProgressDots" style="display:inline-flex; gap:4px; align-items:center;"></div>${challengeDifficulty === 'hell' ? '<span id="timerDisplay" style="color:#D32F2F; font-weight:700; margin-left:8px;">⏱ 6s</span>' : ''}</div>
               <span class="combo-badge ${challengeCombo>=2?'':'hidden'}" id="comboBadge">🔥 连击 ×${challengeCombo}</span>
             </div>
-            <div class="card card-highlight">
+            <div class="card card-highlight question-card">
               <div class="question-prompt" style="margin-bottom:12px;font-weight:700;font-size:18px;color:var(--primary-dark);background:var(--primary-light);padding:10px 14px;border-radius:12px;">${q.prompt}</div>
               <div class="formula-display" style="font-size:28px;" id="formulaDisplay"></div>
               <div class="options-grid" id="optionsGrid" style="grid-template-columns:1fr 1fr; gap:10px;"></div>
@@ -3329,7 +3401,7 @@ body{min-height:0;}
             ${comboText}
             <span class="express-score" id="expressScoreDisplay">💰 ${expressScore}</span>
           </div>
-          <div class="card card-highlight">
+          <div class="card card-highlight question-card">
             <div class="question-prompt" style="margin-bottom:12px;font-weight:700;font-size:17px;color:var(--primary-dark);background:var(--primary-light);padding:10px 14px;border-radius:12px;">${q.prompt}</div>
             <div class="formula-display" id="formulaDisplay"></div>
             <div class="options-grid" id="optionsGrid"></div>
@@ -3649,7 +3721,7 @@ body{min-height:0;}
               <span style="font-size:14px;color:var(--text-secondary);">${escapeHTML(currentName)} 答题中</span>
             </div>
             <div id="pvpPenaltyArea"></div>
-            <div class="card card-highlight">
+            <div class="card card-highlight question-card">
               <div class="question-prompt" style="margin-bottom:12px;font-weight:700;font-size:17px;color:var(--primary-dark);background:var(--primary-light);padding:10px 14px;border-radius:12px;">${q.prompt}</div>
               <div class="formula-display" id="pvpFormulaDisplay"></div>
               <div class="options-grid" id="pvpOptionsGrid"></div>
@@ -3898,9 +3970,9 @@ body{min-height:0;}
               <tbody>${historyRows}</tbody>
             </table>
           </div>
-          <div style="display:flex;gap:10px;justify-content:center;">
+          <div class="pvp-result-actions">
             <button class="btn btn-primary" style="padding:14px 28px;border-radius:28px;font-size:16px;" onclick="showPVPSetupDialog(); currentView='pvp'; renderViewVisibility();">🔄 再来一局</button>
-            <button class="btn btn-outline btn-exit-back" style="padding:14px 28px;border-radius:28px;font-size:16px;" onclick="switchView('home')">🏠 返回主页</button>
+            <button class="btn btn-outline btn-exit-back" style="padding:14px 28px;border-radius:28px;font-size:16px;" onclick="switchView('home')">下次再战</button>
           </div>
         </div>
       `;
