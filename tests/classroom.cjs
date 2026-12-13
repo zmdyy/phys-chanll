@@ -156,5 +156,26 @@ assert(planImport([header,['801','010','甲'],['801','011','甲']]).every(p=>p.r
 const before=entries.size,review=session('错题重练'),q=get('q1');
 mark(review,q);record(q,q.answer,true);
 assert.equal(entries.size,before+1);assert.equal(statsFor([...entries.values()]).total,10);
+const eligible=questionBank.filter(q=>q.pkEligible);
+const scopes=[eligible,eligible.filter(q=>q.path.chapter===5&&[2,3].includes(q.path.section)),eligible.filter(q=>q.grade==='9')];
+for(const scope of scopes){
+ const pairs=planPVPPairs(scope);
+ assert(pairs.length>0);
+ const used=[];
+ for(const [a,b] of pairs){
+   assert.equal(a.questionType,b.questionType);
+   for(const q of [a,b]){
+     assert(scope.includes(q));
+     assert(used.every(p=>p.id!==q.id&&canCoexist(p,q)));
+     used.push(q);
+   }
+ }
+}
+assert.deepEqual(planPVPPairs([]),[]);
+assert.deepEqual(planPVPPairs([eligible[0]]),[]);
+assert.deepEqual(playStats([{result:'正确',ms:1000,order:2,peak:1},
+  {result:'正确',ms:3000,order:4,peak:2},{result:'超时',ms:25000,order:6,peak:2}]),
+  {right:2,total:3,streak:2,fast:1000,fastOrder:2,avg:2000});
+
 console.log('Classroom checks passed.');
 `)(window,document,localStorage,assert);

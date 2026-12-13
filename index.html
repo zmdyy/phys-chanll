@@ -535,6 +535,24 @@ body{min-height:0;}
 #classDesk .options-grid.experiment-options:has(+ #response) button{font-size:17px!important}
 #classDesk:has(#quit) header strong{font-size:17px}
 }
+.pvp-setup{max-width:620px;overflow:auto;max-height:min(92dvh,850px)}
+.pvp-scope{border:1px solid var(--border);border-radius:9px;margin:8px 0 12px;padding:9px 12px}
+.pvp-scope legend{padding:0 6px;font-weight:750}.pvp-scope label{font-size:15px;font-weight:600}
+.pvp-scope-tools{display:flex;gap:9px;align-items:center;margin-bottom:8px;flex-wrap:wrap}.pvp-scope select{padding:5px 8px;border:1px solid #aabbd0;border-radius:6px;background:#fff;font:inherit}
+#pvpScope{max-height:min(32dvh,282px);overflow:auto;overscroll-behavior:contain;border:1px solid #dce7f1;border-radius:7px}
+#pvpScope summary{display:list-item;cursor:pointer;padding:6px 9px;border-bottom:1px solid #ebf1f7}#pvpScope summary span{float:right;font-size:12px;color:#526882}
+.pvp-section-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));padding:6px 9px;background:#f3f7fb;gap:4px 8px}
+.pvp-scope input{vertical-align:middle;accent-color:#156e65;margin-right:5px}.pvp-scope small{display:block;margin-top:7px;color:#455d75}
+#pvpScopeNote{font-weight:650;color:#166960;margin:8px 0;font-size:14px}
+.pvp-finish header{text-align:center;margin-bottom:12px}.pvp-finish header p{color:#475e77;margin:4px 0}
+.pvp-finish-grid,.pvp-awards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:9px 0}
+.pvp-finish-grid section,.pvp-awards>div{padding:10px;background:#f1f6fc;border:1px solid #dde7f1;border-radius:8px}
+.pvp-awards>div{background:#eaf8f4;border-color:#c4e5db}.pvp-awards span,.pvp-awards small{display:block;margin-top:4px}
+.pvp-finish-grid h3{margin:0 0 7px}.play-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0}
+.play-stats dt{font-size:13px;color:#4b617a}.play-stats dd{font-weight:800;margin:0;font-size:clamp(17px,2.2vw,27px);white-space:nowrap}
+.pvp-log{padding:7px 0}.pvp-log summary{cursor:pointer}.pvp-log table{width:100%;text-align:center}
+@media(max-width:570px){.pvp-finish-grid{grid-template-columns:1fr}.play-stats{grid-template-columns:repeat(4,minmax(0,1fr))}.play-stats dt{font-size:11px}.play-stats dd{font-size:15px}.pvp-awards{font-size:14px}}
+
 </style>
 </head>
 <body>
@@ -2502,31 +2520,101 @@ body{min-height:0;}
       if(!available.length){conversionUsed.clear();available=unitConversionQuestions;}
       const q=available[Math.floor(Math.random()*available.length)];conversionUsed.add(q.prompt);return {...q};
     }
-    function combinedPVPHistory(a,b) {
-      const h={round:Math.max(a.round,b.round),items:{}};
-      for(const id of new Set([...Object.keys(a.items),...Object.keys(b.items)])) {
-        const x=a.items[id]||{count:0,last:0},y=b.items[id]||{count:0,last:0};
-        h.items[id]={count:x.count+y.count,last:h.round-Math.min(x.count?a.round-x.last:999,y.count?b.round-y.last:999)};
-      }return h;
-    }
-    function pairPVP(questions) {
-      const groups={};for(const q of questions)(groups[q.questionType]||=[]).push(q);
-      const pairs=[],left=[];for(const arr of Object.values(groups)) {
-        while(arr.length>=2){const a=arr.shift();let j=arr.findIndex(q=>q.domain===a.domain);if(j<0)j=0;pairs.push(shuffleArray([a,arr.splice(j,1)[0]]));}
-        if(arr.length)left.push(arr[0]);
+    function planPVPPairs(pool, histories=[]) {
+      // Both questions in a round share a type. A group can supply at most one question.
+      // Try different starting orders because some groups contain several question types.
+      const types=Object.keys(PVP_QUOTA);
+      let best=[];
+      for(let attempt=0;attempt<8;attempt++){
+        const recent=q=>histories.reduce((weight,h)=>{
+          const exposure=h.items[q.id];
+          return weight+(exposure?exposure.count+(h.round-exposure.last<2?6:0):0);
+        },0);
+        const shuffled=shuffleArray(pool).map(q=>({q,weight:recent(q)+Math.random()}))
+          .sort((a,b)=>a.weight-b.weight).map(item=>item.q);
+        const byType=new Map(types.map(type=>[type,shuffled.filter(q=>q.questionType===type)]));
+        for(const q of shuffled)if(!byType.has(q.questionType))byType.set(q.questionType,shuffled.filter(x=>x.questionType===q.questionType));
+        const used=[],pairs=[],groupIds=new Set();
+        const available=q=>!groupIds.has(q.id)&&!groupIds.has(q.answerGroup)&&used.every(x=>canCoexist(q,x));
+        const take=(type)=>{
+          const bank=byType.get(type);
+          for(const first of bank){
+            if(!available(first))continue;
+            const match=second=>second.id!==first.id&&available(second)&&canCoexist(first,second);
+            const second=bank.find(q=>q.path.chapter===first.path.chapter&&match(q))||bank.find(match);
+            if(!second)continue;
+            used.push(first,second);
+            for(const q of [first,second]){groupIds.add(q.id);groupIds.add(q.answerGroup)}
+            pairs.push(shuffleArray([first,second]));
+            return true;
+          }
+          return false;
+        };
+        // Preserve the normal mix before filling from any remaining type.
+        const preferred=shuffleArray(Object.entries(PVP_QUOTA).flatMap(([type,n])=>Array(n/2).fill(type)));
+        preferred.forEach(take);
+        const rest=shuffleArray([...byType.keys()]);
+        let added;
+        do { added=false; for(const type of rest)if(take(type))added=true; } while(added);
+        if(pairs.length>best.length)best=pairs;
+        if(best.length>=PVP_TOTAL/2+4)break;
       }
-      const rest=shuffleArray(left);while(rest.length>=2)pairs.push([rest.shift(),rest.shift()]);
-      return shuffleArray(pairs).flat();
+      return best;
     }
-    function pickPVPExtra(s) {
-      const used=new Set(s.questions.map(q=>q.id));
-      let pool=s.pool.filter(q=>!used.has(q.id));if(!pool.length)pool=s.pool;
-      if(s.currentTurn===0 && s.suddenDeath && s.currentQIndex===s.questions.length-1) {
-        const prev=s.questions[s.currentQIndex]; const same=pool.filter(q=>q.questionType===prev.questionType);
-        if(same.length)pool=same;
+
+    function setupPVPScope(overlay){
+      const grade=overlay.querySelector('#pvpGrade'),tree=overlay.querySelector('#pvpScope');
+      const start=overlay.querySelector('#pvpStart'),rounds=overlay.querySelector('#pvpRounds');
+      const note=overlay.querySelector('#pvpScopeNote');
+      function plan(){
+        const scope=[...tree.querySelectorAll('input[data-section]:checked')].map(input=>input.value);
+        const allowed=new Set(scope);
+        const pool=questionBank.filter(q=>q.pkEligible&&allowed.has(q.path.chapter+'.'+q.path.section));
+        const histories=['#pvpPlayerA','#pvpPlayerB'].map(sel=>historyFor(allUsers[overlay.querySelector(sel).value],'pvp','all'));
+        overlay.pvpPlan=planPVPPairs(pool,histories);
+        overlay.pvpScope=scope;
+        const capacity=overlay.pvpPlan.length;
+        const max=Math.min(capacity,PVP_TOTAL/2),previous=Number(rounds.value)||PVP_TOTAL/2;
+        rounds.replaceChildren(...Array.from({length:max},(_,i)=>new Option((i+1)+' 轮（每人 '+(i+1)+' 题）',i+1)));
+        rounds.value=String(Math.min(max,previous));
+        rounds.disabled=start.disabled=capacity===0;
+        note.textContent=capacity
+          ? `已选 ${scope.length} 个小节 · 可配 ${capacity} 轮不同题 · 常规最多 ${max} 轮`
+          : '当前范围凑不出一轮同题型的不同题，请扩大范围。';
       }
-      return prepareQuestion(weightedPick(pool,q=>1/(1+(s.drawHistories[0].items[q.id]?.count||0)+(s.drawHistories[1].items[q.id]?.count||0))));
+      function render(){
+        tree.innerHTML=syllabus.map(([title,...sections],index)=>{
+          const chapter=index+1;
+          if(grade.value!=='all'&&(chapter<13?'8':'9')!==grade.value)return '';
+          return `<details><summary><label><input type="checkbox" data-chapter checked aria-label="整章 ${esc(title)}">${chapter}　${esc(title)}</label><span>展开小节</span></summary>
+            <div class="pvp-section-list">${sections.map((name,i)=>`<label><input type="checkbox" data-section checked value="${chapter}.${i+1}">${esc(name)}</label>`).join('')}</div></details>`;
+        }).join('');
+        plan();
+      }
+      function chapterState(details){
+        const master=details.querySelector('[data-chapter]'),children=[...details.querySelectorAll('[data-section]')];
+        const checked=children.filter(c=>c.checked).length;
+        master.checked=checked===children.length;
+        master.indeterminate=checked>0&&checked<children.length;
+      }
+      tree.onchange=e=>{
+        const item=e.target,details=item.closest('details');
+        if(!details)return;
+        if(item.hasAttribute('data-chapter'))details.querySelectorAll('[data-section]').forEach(c=>c.checked=item.checked);
+        chapterState(details);
+        plan();
+      };
+      overlay.querySelectorAll('[data-scope-all]').forEach(button=>button.onclick=()=>{
+        tree.querySelectorAll('[data-section]').forEach(c=>c.checked=button.dataset.scopeAll==='yes');
+        tree.querySelectorAll('details').forEach(chapterState);
+        plan();
+      });
+      grade.value=window.currentGradeFilter;
+      grade.onchange=()=>{rounds.replaceChildren();render()};
+      for(const sel of ['#pvpPlayerA','#pvpPlayerB'])overlay.querySelector(sel).onchange=plan;
+      render();
     }
+
 
     const sectionReviewBank = {
       perfect: { emoji: '🏆', title: '细节怪', quotes: [
@@ -2807,6 +2895,7 @@ body{min-height:0;}
         <div class="stat-item"><div class="stat-value">${d.score}</div><div class="stat-label">积分</div></div>
         <div class="stat-item"><div class="stat-value">${d.totalCorrect}/${d.totalAnswered}</div><div class="stat-label">正确/答题</div></div>
         <div class="stat-item"><div class="stat-value">${d.maxCombo}</div><div class="stat-label">最高连击</div></div>
+        <button class="btn btn-outline btn-sm" onclick="showPKHonours()">我的 PK 称号</button>
         <div class="stat-item"><div class="stat-value">${d.bookmarkedFormulaIds.length}</div><div class="stat-label">收藏</div></div>
       `;
     }
@@ -3468,7 +3557,8 @@ body{min-height:0;}
                 <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:20px 0;">
                     <div class="stat-item"><div class="stat-value">${correct}/${total}</div><div class="stat-label">战绩</div></div>
                     <div class="stat-item"><div class="stat-value">${acc}%</div><div class="stat-label">破防率</div></div>
-                    <div class="stat-item"><div class="stat-value">${currentUserData.maxCombo}</div><div class="stat-label">连击数</div></div>
+                    <div class="stat-item"><div class="stat-value">${playStats(sessionRows(normalSession)).streak}</div><div class="stat-label">本场最高连击</div></div>
+                    <div class="stat-item"><div class="stat-value">${playSeconds(playStats(sessionRows(normalSession)).fast)}</div><div class="stat-label">最快答对</div></div>
                 </div>
 
                 <div style="margin:20px 0; padding:15px; background:var(--primary-light); border-radius:12px; border-left:4px solid var(--primary);">
@@ -4717,6 +4807,8 @@ body{min-height:0;}
           <div style="font-size:20px;font-weight:800;color:var(--primary);margin:12px 0;">💰 ${expressScore} 分</div>
           <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:12px 0;">
             <div class="stat-item"><div class="stat-value">${expressQCount}</div><div class="stat-label">答题数</div></div>
+            <div class="stat-item"><div class="stat-value">${playStats(sessionRows(expressSession)).streak}</div><div class="stat-label">最高连击</div></div>
+            <div class="stat-item"><div class="stat-value">${playSeconds(playStats(sessionRows(expressSession)).fast)}</div><div class="stat-label">最快答对</div></div>
             <div class="stat-item"><div class="stat-value">⏱ ${expressTimeLeft}s</div><div class="stat-label">剩余时间</div></div>
             <div class="stat-item"><div class="stat-value">🏅 ${currentUserData.expressHighScore || expressScore}</div><div class="stat-label">历史最高</div></div>
           </div>
@@ -4755,6 +4847,7 @@ body{min-height:0;}
 
     function showPVPSetupDialog(fromList=false) {
       if(busy())return;if(!fromList&&profile(currentUsername))return openRoom('roster',true);
+      if(document.getElementById('pvpSetupOverlay'))return;
       if (!currentUserData) { showToast('请先登录账号','warning'); return; }
       const names=classmates().map(([id])=>id).filter(id=>profile(id)?.absent!==nowDay());
       const userOpts = names.map(n => {
@@ -4767,7 +4860,7 @@ body{min-height:0;}
       overlay.className = 'modal-overlay modal-overlay-center';
       overlay.id = 'pvpSetupOverlay';
       overlay.innerHTML = `
-        <div class="modal-sheet modal-sheet-center" style="max-width:420px;">
+        <div class="modal-sheet modal-sheet-center pvp-setup">
           <div class="modal-handle"></div>
           <div style="font-size:22px;font-weight:800;text-align:center;margin-bottom:16px;">⚔️ 热座对决</div>
           <div style="margin-bottom:14px;">
@@ -4783,13 +4876,17 @@ body{min-height:0;}
             <input type="range" id="pvpTimeLimit" min="4" max="25" value="10" step="1" style="width:100%;margin-top:4px;" oninput="document.getElementById('pvpTimeDisplay').textContent=this.value">
             <div style="text-align:center;font-size:28px;font-weight:900;color:var(--primary);"><span id="pvpTimeDisplay">10</span> 秒</div>
           </div>
-          <div style="margin-bottom:18px;display:flex;align-items:center;gap:10px;">
-            <label style="font-weight:700;font-size:14px;flex:1;">⚡ 时间惩罚（答对扣对方 2 秒）</label>
-            <label style="display:flex;align-items:center;gap:6px;cursor:pointer;">
-              <input type="checkbox" id="pvpPenalty" checked>
-              <span style="font-weight:600;">启用</span>
-            </label>
-          </div>
+          <fieldset class="pvp-scope"><legend>对决范围</legend>
+            <div class="pvp-scope-tools">
+              <label>年级 <select id="pvpGrade"><option value="all">全部</option><option value="8">八年级</option><option value="9">九年级</option></select></label>
+              <button type="button" class="btn btn-sm btn-outline" data-scope-all="yes">全选</button>
+              <button type="button" class="btn btn-sm btn-outline" data-scope-all="no">清空</button>
+            </div>
+            <div id="pvpScope" role="group" aria-label="章节和小节"></div>
+            <div id="pvpScopeNote" role="status"></div>
+            <label>常规轮数 <select id="pvpRounds"></select></label>
+            <small>每轮两人各答一道同题型的题，用时上限相同。平局时从所选范围补一轮。</small>
+          </fieldset>
           <div style="padding:10px 14px;background:#FEF3C7;border:1px solid #FCD34D;border-radius:12px;margin-bottom:14px;font-size:13px;line-height:1.6;">
             <strong>🏆 段位积分</strong><br>
             完赛后胜者 <span style="color:#10B981;font-weight:700;">+100</span> · 败者 <span style="color:#DC2626;font-weight:700;">-50</span><br>
@@ -4797,11 +4894,12 @@ body{min-height:0;}
           </div>
           <div style="display:flex;gap:10px;">
             <button class="btn btn-outline" style="flex:1;padding:14px;border-radius:28px;" onclick="document.getElementById('pvpSetupOverlay').remove()">取消</button>
-            <button class="btn btn-primary" style="flex:1;padding:14px;border-radius:28px;font-size:16px;" onclick="startPVPGame()">开始对决 ⚔️</button>
+            <button class="btn btn-primary" style="flex:1;padding:14px;border-radius:28px;font-size:16px;" id="pvpStart" onclick="startPVPGame()">开始对决 ⚔️</button>
           </div>
         </div>
       `;
       document.body.appendChild(overlay);
+      setupPVPScope(overlay);
     }
 
     function startPVPGame() {
@@ -4815,14 +4913,16 @@ body{min-height:0;}
       const scoreA = allUsers[nameA]?.score || 0;
       const scoreB = allUsers[nameB]?.score || 0;
       if (scoreA < 50 || scoreB < 50) { showToast('双方积分需 ≥50 才能开启对决','warning'); return; }
-      const timeLimit = parseInt(document.getElementById('pvpTimeLimit').value) || 10;
-      const penaltyEnabled = document.getElementById('pvpPenalty').checked;
-      document.getElementById('pvpSetupOverlay')?.remove();
-
-      const pool=getFilteredQuestions().filter(q=>q.pkEligible);
-      const drawHistories=[beginDraw(allUsers[nameA],'pvp',window.currentGradeFilter),beginDraw(allUsers[nameB],'pvp',window.currentGradeFilter)];
-      const questions=pairPVP(balancedDraw(pool,PVP_TOTAL,combinedPVPHistory(...drawHistories),PVP_QUOTA)).map(q=>prepareQuestion(q));
-      if(questions.length%2)questions.pop();
+      const timeLimit=Math.max(4,Math.min(25,Number(document.getElementById('pvpTimeLimit').value)||10));
+      const overlay=document.getElementById('pvpSetupOverlay');
+      const rounds=Number(document.getElementById('pvpRounds').value);
+      if(!Number.isInteger(rounds)||rounds<1||rounds>overlay.pvpPlan.length)return showToast('请扩大对决范围','warning');
+      const main=overlay.pvpPlan.slice(0,rounds),reserve=overlay.pvpPlan.slice(rounds);
+      const scope=overlay.pvpScope;
+      overlay.remove();
+      const className=profile(nameA)?.className===profile(nameB)?.className?profile(nameA)?.className:'';
+      const drawHistories=[nameA,nameB].map(id=>beginDraw(allUsers[id],'pvp','all'));
+      const questions=main.flat().map(q=>prepareQuestion(q));
       const player0 = { name: nameA, score: 0, correct: 0, wrong: 0 };
       const player1 = { name: nameB, score: 0, correct: 0, wrong: 0 };
 
@@ -4831,10 +4931,9 @@ body{min-height:0;}
         players: [player0, player1],
         currentTurn: 0,
         currentQIndex: 0,
-        questions, pool, drawHistories,
+        questions, reserve, scope, className, drawHistories,
+        mainCount:questions.length,
         baseTime: timeLimit,
-        penaltyEnabled,
-        nextPenaltySec: 0,
         timeLeft: timeLimit,
         timer: null,
         answered: false,
@@ -4889,7 +4988,6 @@ body{min-height:0;}
               <span style="font-size:14px;color:var(--text-secondary);">${esc(labelFor(currentName))} 答题中</span>
               <button type="button" class="btn btn-outline btn-sm btn-exit-back" onclick="switchView('home')">下次再战</button>
             </div>
-            <div id="pvpPenaltyArea"></div>
             <div class="card card-highlight question-card">
               <div class="question-prompt" style="margin-bottom:12px;font-weight:700;font-size:17px;color:var(--primary-dark);background:var(--primary-light);padding:10px 14px;border-radius:12px;">${q.prompt}</div>
               <div class="formula-display" id="pvpFormulaDisplay"></div>
@@ -4909,25 +5007,20 @@ body{min-height:0;}
       ).join('');
 
       mountInstrument(q,formulaDiv,opts,handlePVPAnswer);
-      // 显示惩罚通知
-      const penaltyArea = document.getElementById('pvpPenaltyArea');
-      if (s.nextPenaltySec > 0) {
-        penaltyArea.innerHTML = '<div class="pvp-penalty-notice">⚡ 对方上一题答对，本题时间 -2 秒！</div>';
-      }
+
     }
 
     function startPVPTurn() {
       const s = pvpState;
       if (!s) return;
-      const actualTime = Math.max(4, s.baseTime - s.nextPenaltySec);
+      const actualTime=s.baseTime;
       const turnQuestion=s.questions[s.currentQIndex];
       mark(s.log,turnQuestion,{actor:s.players[s.currentTurn].name,opponentId:s.players[1-s.currentTurn].name,
-        round:Math.floor(s.currentQIndex/2)+1,suddenDeath:s.suddenDeath,baseSeconds:s.baseTime,penalty:s.baseTime-actualTime,
+        round:Math.floor(s.currentQIndex/2)+1,suddenDeath:s.suddenDeath,baseSeconds:s.baseTime,penalty:0,
         limitMs:actualTime*1000},document.getElementById('pvpOptionsGrid'));
       s.deadline=turnQuestion._event.start+actualTime*1000;
       s.timeLeft = actualTime;
       s.answered = false;
-      s.nextPenaltySec = 0;
       updatePVPTimer();
       if (s.timer) clearInterval(s.timer);
       s.timer = setInterval(() => {
@@ -4970,7 +5063,6 @@ body{min-height:0;}
         arenaAudio.correct();
         const blank = document.getElementById('pvpFormulaDisplay')?.querySelector('.blank');
         if (blank) { blank.classList.add('filled'); blank.textContent = value; }
-        if (s.penaltyEnabled) s.nextPenaltySec = 2;
         document.getElementById('pvpFeedbackArea').innerHTML =
           `<div class="feedback-card correct" style="text-align:center;font-size:20px;font-weight:900;color:var(--success);">✅ 正确！本局 +${PVP_ANSWER_POINTS} 分</div>`;
       } else {
@@ -5018,144 +5110,148 @@ body{min-height:0;}
       setTimeout(() => nextPVPTurn(s), 1200);
     }
 
-    function nextPVPTurn(s) {
-      if (s !== pvpState || s.matchFinished) return;
-      // 加赛（SD）模式：双方各答不同题目
-      if (s.suddenDeath) {
-        if (s.currentTurn === 0) {
-          // Player A 答完 → 生成新题给 Player B
-          s.questions.push(pickPVPExtra(s));
-          s.currentQIndex = s.questions.length - 1;
-          s.currentTurn = 1;
-        } else {
-          // Player B 答完 → 比较本轮双方结果
-          s.currentTurn = 0;
-          const lastTwo = s.roundHistory.slice(-2);
-          const aCorr = lastTwo[0] && lastTwo[0].correct;
-          const bCorr = lastTwo[1] && lastTwo[1].correct;
-          if (aCorr !== bCorr) {
-            endPVPMatch();
-            return;
-          }
-          // 同对或同错 → 生成新题给 Player A 继续加赛
-          s.questions.push(pickPVPExtra(s));
-          s.currentQIndex = s.questions.length - 1;
+    function sessionRows(log){
+      return log?[...entries.values()].filter(e=>e.session===log.id&&e.independent):[];
+    }
+    function playStats(rows){
+      const correct=rows.filter(e=>e.result==='正确');
+      const timed=correct.filter(e=>Number.isFinite(e.ms));
+      const fastest=timed.reduce((best,e)=>!best||e.ms<best.ms?e:best,null);
+      return {right:correct.length,total:rows.length,streak:Math.max(0,...rows.map(e=>e.peak||0)),
+        fast:fastest?.ms??null,fastOrder:fastest?.order??null,
+        avg:timed.length?timed.reduce((sum,e)=>sum+e.ms,0)/timed.length:null};
+    }
+    const playSeconds=value=>Number.isFinite(value)?(value/1000).toFixed(2)+' 秒':'—';
+    function playStatsHTML(s){
+      const metrics=[['答对',s.right+' / '+s.total],['最高连击',s.streak+' 题'],['最快答对',playSeconds(s.fast)],['平均答对用时',playSeconds(s.avg)]];
+      return `<dl class="play-stats">${metrics.map(([label,value])=>`<div><dt>${label}</dt><dd>${esc(value)}</dd></div>`).join('')}</dl>`;
+    }
+    function classPKRecords(className){
+      const leaders={};
+      if(!className)return leaders;
+      function offer(key,value,match,players,detail=''){
+        if(!Number.isFinite(value)||value<0||(key!=='fast'&&value===0))return;
+        const previous=leaders[key];
+        const better=!previous||(key==='fast'?value<previous.value:value>previous.value)||
+          (value===previous.value&&match.at<previous.at);
+        if(better)leaders[key]={value,at:match.at,players,detail};
+      }
+      for(const match of Object.values(room.matches)){
+        if(!match.finished||match.className!==className||!Array.isArray(match.metrics))continue;
+        for(const m of match.metrics){
+          offer('fast',m.fast,match,[m.id],m.fastOrder?'第 '+m.fastOrder+' 题':'');
+          offer('streak',m.streak,match,[m.id]);
         }
-        renderPVPUI();
-        startPVPTurn();
-        return;
+        offer('shared',match.highChain,match,match.players);
       }
-      // 普通模式：递增索引，交替玩家
+      return leaders;
+    }
+    const pkRecordLabels={fast:'最快答对',streak:'个人最高连击',shared:'双方共同连击'};
+    const pkRecordValue=(key,value)=>key==='fast'?playSeconds(value):value+' 题';
+    function resultOf(s,winning=null,finished=false){
+      if(!s?.log||Object.hasOwn(room.matches,s.log.id))return;
+      const rows=sessionRows(s.log),players=s.players.map(p=>p.name);
+      const className=s.className||'';
+      const metrics=players.map(id=>({id,...playStats(rows.filter(e=>e.studentId===id))}));
+      const previous=finished?classPKRecords(className):{};
+      const match={players,winner:winning,finished,at:Date.now(),className,metrics,highChain:s.log.peak,
+        scope:s.scope??[],baseTime:s.baseTime,mainRounds:s.mainCount/2};
+      room.matches[s.log.id]=match;
+      s.summary=match;
+      s.newRecords=className&&finished?Object.keys(pkRecordLabels).filter(key=>{
+        const next=classPKRecords(className)[key],old=previous[key];
+        return next&&(!old||next.value!==old.value);
+      }):[];
+      saveAllUsers();
+    }
+    function showPKHonours(){
+      if(!currentUsername)return;
+      const id=currentUsername;
+      const matches=Object.values(room.matches).filter(m=>m.finished&&Array.isArray(m.metrics)&&m.players?.includes(id));
+      const rounds=matches.map(m=>m.metrics.find(x=>x.id===id)).filter(Boolean);
+      const badges=[
+        ['初战告捷','赢得一局正式 PK',matches.some(m=>m.winner===id)],
+        ['连击能手','单局个人连击达到 3 题',rounds.some(p=>p.streak>=3)],
+        ['极速答题','单题在 3 秒内答对',rounds.some(p=>p.fast!==null&&p.fast<=3000)],
+        ['默契搭档','双方交替答对累计连续 4 题',matches.some(p=>p.highChain>=4)]
+      ];
+      showModal(`<h3>${esc(labelFor(id))}的 PK 称号</h3><div class="pvp-awards">${badges.map(([name,condition,earned])=>`<div><strong>${name}</strong><span>${earned?'已获得':'待解锁'}</span><small>${condition}</small></div>`).join('')}</div><button class="btn btn-primary" onclick="this.closest('.modal-overlay').remove()">返回</button>`);
+    }
+    function showPKClassRecords(host,classes){
+      host.innerHTML=`<div class="tools"><label>班级 <select id="pkRecordClass">${classes.map(c=>`<option value="${esc(c)}" ${c===activeClass?'selected':''}>${esc(c)}</option>`).join('')}</select></label></div><p>统计本机同班完赛的 PK。双方共同连击按两人交替作答时连续答对的题数计算。</p><div id="pkClassLeaders"></div>`;
+      const render=()=>{
+        const leaders=classPKRecords($d('#pkRecordClass').value);
+        const rows=Object.entries(leaders).map(([key,l])=>[pkRecordLabels[key],pkRecordValue(key,l.value),l.players.map(id=>labelFor(id)).join('、'),
+          l.detail||'—',new Date(l.at).toLocaleDateString('zh-CN')]);
+        $d('#pkClassLeaders').innerHTML=rows.length?grid(['项目','纪录','学生','题序','日期'],rows):'<p class="empty">本班暂无 PK 纪录</p>';
+      };
+      $d('#pkRecordClass').onchange=render;
+      render();
+    }
+
+    function nextPVPTurn(s) {
+      if(s!==pvpState||s.matchFinished)return;
       s.currentQIndex++;
-      if (s.currentQIndex >= s.questions.length) {
-        endPVPMatch();
-        return;
-      }
-      s.currentTurn = s.currentTurn === 0 ? 1 : 0;
+      if(s.currentQIndex>=s.questions.length){endPVPMatch();return;}
+      s.currentTurn=s.currentQIndex%2;
       renderPVPUI();
       startPVPTurn();
     }
-
-    function endPVPMatch() {
-      const s = pvpState;
-      if (!s || s.matchFinished) return;
-      s.matchFinished = true;
-      if (s.timer) { clearInterval(s.timer); s.timer = null; }
-      pvpActive = false;
-
-      const p0 = s.players[0];
-      const p1 = s.players[1];
-
-      // 平局 → 加赛
-      if (p0.score === p1.score) {
-        pvpActive = true;
-        s.suddenDeath = true;
-        s.matchFinished = false;
-        s.currentQIndex = s.questions.length; // 从新题开始
-        s.currentTurn = 0;
-        // 抽一道新题
-        s.questions.push(pickPVPExtra(s));
+    function endPVPMatch(){
+      const s=pvpState;
+      if(!s||s.matchFinished)return;
+      if(s.timer){clearInterval(s.timer);s.timer=null;}
+      const [a,b]=s.players;
+      const tied=a.score===b.score;
+      if(tied&&s.reserve?.length){
+        s.suddenDeath=true;
+        s.questions.push(...s.reserve.shift().map(q=>prepareQuestion(q)));
+        s.currentTurn=0;
         renderPVPUI();
         startPVPTurn();
         return;
       }
-
-      // 正常分出胜负
-      const winnerIdx = p0.score > p1.score ? 0 : 1;
-      const winner = s.players[winnerIdx];
-      const loser = s.players[winnerIdx === 0 ? 1 : 0];
-
-      // 段位积分结算
-      const winnerName = winner.name;
-      const loserName = loser.name;
-      if (allUsers[winnerName]) {
-        allUsers[winnerName].pvpWins = (allUsers[winnerName].pvpWins || 0) + 1;
-        allUsers[winnerName].score = (allUsers[winnerName].score || 0) + 100;
+      s.matchFinished=true;
+      pvpActive=false;
+      const winner=tied?null:a.score>b.score?a:b;
+      const loser=tied?null:winner===a?b:a;
+      if(winner){
+        const u=allUsers[winner.name],v=allUsers[loser.name];
+        u.pvpWins=(u.pvpWins||0)+1;
+        u.score=(u.score||0)+100;
+        v.score=Math.max(0,(v.score||0)-50);
+        triggerConfetti();
+        arenaAudio.play('win');
       }
-      if (allUsers[loserName]) {
-        allUsers[loserName].score = Math.max(0, (allUsers[loserName].score || 0) - 50);
-      }
-      resultOf(s,winnerName);
-      saveAllUsers();
-
-      // 播放胜利特效
-      triggerConfetti();
-      arenaAudio.play('win');
-
-      // 显示结算
-      showPVPResultScreen(winner, loser, s.players, s.roundHistory);
+      resultOf(s,winner?.name??null,true);
+      showPVPResultScreen(winner,s);
     }
-
-    function showPVPResultScreen(winner, loser, players, history) {
-      const container = document.getElementById('viewPVP');
-      let historyRows = '';
-      history.forEach((h, i) => {
-        const p = players[h.playerIndex];
-        const mark = h.correct ? '<span class="pvp-correct">✅</span>' : '<span class="pvp-wrong">❌</span>';
-        const qNum = i < PVP_TOTAL ? (i + 1) : `加赛${i - PVP_TOTAL + 1}`;
-        historyRows += `<tr><td>${qNum}</td><td>${esc(labelFor(p.name))}</td><td>${mark}</td></tr>`;
-      });
-
-      container.innerHTML = `
-        <div style="text-align:center;padding:20px 0;">
-          <div class="pvp-trophy">🏆</div>
-          <div class="pvp-winner-name">${esc(labelFor(winner.name))} 获胜！</div>
-          <div class="pvp-score-summary">
-            <div><div style="font-size:14px;color:var(--text-secondary);">${esc(labelFor(players[0].name))}</div><div class="pvp-total-score" style="color:${players[0] === winner ? 'var(--success)' : 'var(--danger)'};">${players[0].score}</div></div>
-            <div><div style="font-size:14px;color:var(--text-secondary);">${esc(labelFor(players[1].name))}</div><div class="pvp-total-score" style="color:${players[1] === winner ? 'var(--success)' : 'var(--danger)'};">${players[1].score}</div></div>
-          </div>
-          <div style="margin:16px 0;font-size:14px;color:var(--text-secondary);">
-            ${esc(labelFor(winner.name))}：${winner.correct} 对 ${winner.wrong} 错 &nbsp;|&nbsp; ${esc(labelFor(loser.name))}：${loser.correct} 对 ${loser.wrong} 错
-          </div>
-          <div style="padding:10px 14px;background:#F0FDF4;border:1px solid #86EFAC;border-radius:12px;margin-bottom:12px;font-size:14px;font-weight:600;text-align:center;">
-            🏆 段位积分：<span style="color:#10B981;">${esc(labelFor(winner.name))} +100</span> &nbsp;·&nbsp; <span style="color:#DC2626;">${esc(labelFor(loser.name))} -50</span>
-          </div>
-          ${(()=>{
-            const wScore = (allUsers[winner.name] && allUsers[winner.name].score) || 0;
-            const lScore = (allUsers[loser.name] && allUsers[loser.name].score) || 0;
-            const wr = getRank(wScore);
-            const lr = getRank(lScore);
-            return `<div style="display:flex; justify-content:center; gap:30px; margin:10px 0 16px; font-size:13px;">
-              <span style="color:${wr.color}; font-weight:600;">${wr.icon} ${wr.label} ${esc(labelFor(winner.name))}：${wScore} 分</span>
-              <span style="color:var(--text-light);">VS</span>
-              <span style="color:${lr.color}; font-weight:600;">${lr.icon} ${lr.label} ${esc(labelFor(loser.name))}：${lScore} 分</span>
-            </div>`;
-          })()}
-          <div style="background:var(--card);border-radius:var(--radius-lg);padding:12px;margin-bottom:16px;border:1px solid var(--border);">
-            <div style="font-weight:700;margin-bottom:8px;">📋 对局记录</div>
-            <table class="pvp-results-table">
-              <thead><tr><th>#</th><th>玩家</th><th>结果</th></tr></thead>
-              <tbody>${historyRows}</tbody>
-            </table>
-          </div>
-          <div class="pvp-result-actions">
-            <button class="btn btn-primary" style="padding:14px 28px;border-radius:28px;font-size:16px;" onclick="showPVPSetupDialog(); currentView='pvp'; renderViewVisibility();">🔄 再来一局</button>
-            <button class="btn btn-outline btn-exit-back" style="padding:14px 28px;border-radius:28px;font-size:16px;" onclick="switchView('home')">返回主页</button>
-          </div>
+    function showPVPResultScreen(winner,s){
+      const host=document.getElementById('viewPVP');
+      const summary=s.summary;
+      const extras=[];
+      if(summary.highChain>0)extras.push(`<div><strong>双方共同连击</strong><span>${summary.highChain} 题</span></div>`);
+      if(s.newRecords.length)extras.push(`<div><strong>刷新班级纪录</strong><span>${s.newRecords.map(key=>pkRecordLabels[key]).join('、')}</span></div>`);
+      const rows=sessionRows(s.log).sort((a,b)=>a.order-b.order).map(e=>[
+        e.suddenDeath?'加赛 '+(e.order-s.mainCount):e.order,
+        labelFor(e.studentId),e.result,playSeconds(e.ms)
+      ]);
+      host.innerHTML=`<div class="card pvp-finish">
+        <header><h2>${winner?esc(labelFor(winner.name))+' 获胜':'平局'}</h2>
+          <p>${winner?'胜者 +100 分，败者最多扣 50 分':'题池已无可配对的加赛题，双方段位积分不变。'}</p></header>
+        <div class="pvp-finish-grid">${summary.metrics.map(m=>`<section><h3>${esc(labelFor(m.id))}</h3>${playStatsHTML(m)}</section>`).join('')}</div>
+        ${extras.length?`<div class="pvp-awards">${extras.join('')}</div>`:''}
+        <details class="pvp-log"><summary>查看逐题记录</summary>${grid(['题序','学生','结果','用时'],rows)}</details>
+        <div class="pvp-result-actions">
+          <button class="btn btn-primary" onclick="showPVPSetupDialog()">再来一局</button>
+          ${summary.className?'<button class="btn btn-outline" onclick="openRoom(\'records\')">班级纪录</button>':''}
+          <button class="btn btn-outline btn-exit-back" onclick="switchView('home')">返回主页</button>
         </div>
-      `;
+      </div>`;
       updateAllUI();
     }
+
+
     // ========== PVP 结束 ==========
 
     function adminDeleteSelected() {
@@ -5238,6 +5334,7 @@ body{min-height:0;}
     window.exitExpressChallenge = exitExpressChallenge;
     window.purchaseExpressAttempt = purchaseExpressAttempt;
     window.showPVPSetupDialog = showPVPSetupDialog;
+    window.showPKHonours = showPKHonours;
     window.startPVPGame = startPVPGame;
     window.handlePVPAnswer = handlePVPAnswer;
     window.renderHomeGrid = renderHomeGrid;
@@ -5331,11 +5428,7 @@ body{min-height:0;}
         (row.retries??=[]).push({answer:opt,at:Date.now(),correct:opt===q.answer});writeEvents([row]);
       }
     }
-    function resultOf(s,winning=null){
-      if(!s?.log)return;
-      room.matches[s.log.id]={players:s.players.map(p=>p.name),winner:winning,finished:!!winning,at:Date.now(),highChain:s.log.peak};
-      saveAllUsers();
-    }
+
     function statsFor(log){
       const a=log.filter(e=>e.independent),correct=a.filter(e=>e.result==='正确'),errors=a.filter(e=>e.result==='答错').length,timeout=a.filter(e=>e.result==='超时').length;
       const ts=correct.map(e=>e.ms).filter(Number.isFinite);
@@ -5561,7 +5654,7 @@ herein are the property of their respective owners. */
     const desk=document.createElement('dialog');desk.id='classDesk';document.body.appendChild(desk);
     const $d=selector=>desk.querySelector(selector);
     const click=(selector,fn)=>{$d(selector).onclick=async e=>{try{await fn(e)}catch(err){alert(err.message||'操作失败')}}};
-    const tabs={roster:'课堂选人',import:'名单导入',history:'答题记录',bank:'题库盘点',backup:'数据备份'};
+    const tabs={roster:'课堂选人',import:'名单导入',history:'答题记录',bank:'题库盘点',records:'班级纪录',backup:'数据备份'};
     let activeClass='',picked=[],pairMode=false;
     function openRoom(page='roster',duel=false){
       if(busy())return showToast('请先结束当前练习','warning');
@@ -5590,7 +5683,7 @@ herein are the property of their respective owners. */
           click('#useSelection',()=>{
             if(picked.length!==(pairMode?2:1)||busy())return;
             const selected=picked.slice();desk.close();switchToUser(selected[0]);switchView('home');
-            if(selected.length===2){showPVPSetupDialog(true);document.getElementById('pvpPlayerA').value=selected[0];document.getElementById('pvpPlayerB').value=selected[1]}
+            if(selected.length===2){showPVPSetupDialog(true);document.getElementById('pvpPlayerA').value=selected[0];document.getElementById('pvpPlayerB').value=selected[1];document.getElementById('pvpPlayerB').dispatchEvent(new Event('change'))}
           });
           const show=all.filter(id=>!query||searchKey(profile(id)).includes(query)).sort((a,b)=>profile(a).number.localeCompare(profile(b).number,'zh',{numeric:true})||profile(a).name.localeCompare(profile(b).name,'zh'));
           const list=$d('#studentList');
@@ -5643,6 +5736,7 @@ herein are the property of their respective owners. */
         click('#saveCSV',()=>csvFile('物理挑战班级名单',[['班级','姓名','学号','内部编号'],...ids.map(id=>[profile(id).className,profile(id).name,profile(id).number,id])]));
       }else if(page==='history')viewLog(host);
       else if(page==='bank')viewBank(host);
+      else if(page==='records')showPKClassRecords(host,classes);
       else{
         host.innerHTML=`<h3>本机完整备份</h3><p>${Object.keys(allUsers).length} 个账号，${entries.size} 条逐题记录。包括班级、作答、积分、抽取历史、待复测和已保存的其他数据。</p>
         <div class="tools"><button class="on" id="backupAll">下载完整备份</button></div><h3>恢复或合并</h3><p>请选择此版本导出的 JSON。相同记录只导入一次，同编号账号的现有资料优先保留。换电脑或更新离线文件前请先备份。</p>
