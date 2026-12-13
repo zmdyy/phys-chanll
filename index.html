@@ -2207,6 +2207,28 @@ body{min-height:0;}
     for(const id of ['n15','n145'])CONCEPT_MAP[id]={key:focalPath.pointId,max:1};
 
 
+    const wallReflectionPath=paths.get('n53');
+    paths.set('n147',wallReflectionPath);
+    const wallReflectionPrompt='竖直平面镜上，反射光与镜面夹角为 25°。反射角是多少？';
+    const wallReflectionNote='法线垂直镜面。反射角是反射光与法线的夹角，所以是 90° − 25° = 65°。';
+    questionBank.push({id:'n147',topic:'反射角',category:wallReflectionPath.chapterTitle,domain:'光学',
+      questionType:'calculation',prompt:wallReflectionPrompt,components:['?'],
+      blanks:[{idx:0,answer:'65°',options:['65°','25°','50°','130°']}],fullFormula:'65°',
+      unitInfo:wallReflectionPath.point,otherMethods:wallReflectionNote,
+      source:['原创变式'],change:'由镜面夹角求反射角 · 竖直镜面'});
+    leakage.n147='diagram/grazing';
+    CONCEPT_MAP.n147={key:'diagram/grazing',max:1};
+
+    paths.set('n148',wallReflectionPath);
+    questionBank.push({id:'n148',topic:'反射角',category:wallReflectionPath.chapterTitle,domain:'光学',
+      questionType:'calculation',diagram:'class/mirror 34 r R',
+      prompt:'实验中测得反射光与镜面的夹角如图。反射角是多少？',components:['?'],
+      blanks:[{idx:0,answer:'34°',options:['34°','56°','68°','112°']}],fullFormula:'34°',
+      unitInfo:wallReflectionPath.point,otherMethods:'图中 56° 是反射光线与镜面的夹角。反射角从法线量起，为 90° − 56° = 34°。',
+      source:['原创图题 · 光的反射'],change:'由镜面夹角求反射角 · 读取实验示意图'});
+    leakage.n148='diagram/grazing';
+    CONCEPT_MAP.n148={key:'diagram/grazing',max:1};
+
     function answerKey(q){
       if(q.numeric)return q.id+'@'+(q.figureCase??'具体参数');
       if(leakage[q.id])return leakage[q.id];
@@ -2455,11 +2477,11 @@ body{min-height:0;}
       refresh();
     }
 
-    function prepareQuestion(q, fixedCase) {
+    function prepareQuestion(q, fixedCase, fixedBlank) {
       if(q.plotCases)q=prepareGraph(q,fixedCase);
       else if(q.diagram)q={...q,figureSvg:teachingDiagram(q.diagram)};
       if(q.figure) q=prepareInstrument(q,fixedCase);
-      const blank=q.blanks[Math.floor(Math.random()*q.blanks.length)];
+      const blank=q.blanks.find(b=>b.idx===fixedBlank)??q.blanks[Math.floor(Math.random()*q.blanks.length)];
       const groups=[blank.options,...(blank.variants||[])];
       return {...q,answerGroup:q.figure?q.figure+'@'+JSON.stringify(instrumentCases[q.figure][q.figureCase]):q.answerGroup,blankIndex:blank.idx,answer:blank.answer,options:groups[Math.floor(Math.random()*groups.length)]};
     }
@@ -5400,7 +5422,7 @@ body{min-height:0;}
       a.done=true;
       const p=profile(id),elapsed=extra.elapsedMs??Math.round(performance.now()-a.start);
       const result=extra.timeout?'超时':ok?'正确':'答错';
-      const assisted=!!extra.hint,independent=!assisted&&s.mode!=='错题重练'&&a.opts.parent!=='错题重练';
+      const assisted=!!extra.hint,independent=!assisted&&s.mode!=='错题重练'&&a.opts.parent!=='错题重练'&&a.opts.practiceKind!=='原题订正'&&a.opts.practiceKind!=='巩固练习';
       const row={id:a.id,studentId:id,className:p?.className||'',name:p?.name||id,number:p?.number||'',at:Date.now(),mode:s.mode,session:s.id,order:a.order,
         questionId:q.id,path:q.path,topic:q.topic,variant:q.variantGroup||q.path?.pointId,answerGroup:q.answerGroup||q.id,blank:q.blankIndex,diagram:q.diagram,caseIndex:q.figureCase,
         instrument:q.figure,range:instrumentRange(q),params:q.graphParams?{caseIndex:q.figureCase,xStep:q.graphParams[0],yStep:q.graphParams[1],xIndex:q.graphParams[2],yIndex:q.graphParams[3],otherYIndex:q.graphParams[4]}:q.figure?instrumentCases[q.figure]?.[q.figureCase]:undefined,answerUnit:q.answerUnit,tolerance:q.numericTolerance,
@@ -5413,7 +5435,7 @@ body{min-height:0;}
         s.chain=ok?s.chain+1:0;s.peak=Math.max(s.peak,s.chain);
         row.streak=s.streak[id];row.peak=s.best[id];
         if(s.mode==='PK'){row.chain=s.chain;row.highChain=s.peak}
-        if(!ok){
+        if(!ok&&independent){
           const key=id+'|'+(q.path?.pointId||q.id);
           room.review[key]={id,source:a.id,point:q.path?.pointId,at:row.at,result};
         }
@@ -5654,9 +5676,9 @@ herein are the property of their respective owners. */
     const desk=document.createElement('dialog');desk.id='classDesk';document.body.appendChild(desk);
     const $d=selector=>desk.querySelector(selector);
     const click=(selector,fn)=>{$d(selector).onclick=async e=>{try{await fn(e)}catch(err){alert(err.message||'操作失败')}}};
-    const tabs={roster:'课堂选人',import:'名单导入',history:'答题记录',bank:'题库盘点',records:'班级纪录',backup:'数据备份'};
+    const tabs={roster:'课堂选人',import:'名单导入',history:'答题记录',diagnosis:'学情诊断',bank:'题库盘点',records:'班级纪录',backup:'数据备份'};
     let activeClass='',picked=[],pairMode=false;
-    function openRoom(page='roster',duel=false){
+    function openRoom(page='roster',duel=false,diagnosisScope={}){
       if(busy())return showToast('请先结束当前练习','warning');
       pairMode=duel;picked=[];
       const ids=rosterIDs(),classes=[...new Set(ids.map(id=>profile(id).className))].sort((a,b)=>a.localeCompare(b,'zh',{numeric:true}));
@@ -5735,6 +5757,7 @@ herein are the property of their respective owners. */
         click('#sampleCSV',()=>csvFile('物理挑战名单模板',[['班级','姓名','学号']]));
         click('#saveCSV',()=>csvFile('物理挑战班级名单',[['班级','姓名','学号','内部编号'],...ids.map(id=>[profile(id).className,profile(id).name,profile(id).number,id])]));
       }else if(page==='history')viewLog(host);
+      else if(page==='diagnosis')viewDiagnosis(host,diagnosisScope);
       else if(page==='bank')viewBank(host);
       else if(page==='records')showPKClassRecords(host,classes);
       else{
@@ -5759,6 +5782,174 @@ herein are the property of their respective owners. */
       const line=(r,t)=>'<tr>'+r.map(x=>'<'+t+'>'+esc(x)+'</'+t+'>').join('')+'</tr>';
       return '<table><thead>'+line(head,'th')+'</thead><tbody>'+rows.map(r=>line(r,'td')).join('')+'</tbody></table>';
     }
+    const reviewIntervals=[1,3,7,14,30];
+    const reviewDay=86400000;
+    const masteryLabels=['尚未检测','需要巩固','已订正','初步掌握','基本掌握','稳定掌握'];
+
+    function evidenceVariant(row){
+      return Number.isInteger(row.caseIndex)?row.questionId+'@'+row.caseIndex:row.questionId;
+    }
+
+    function masteryFor(log,now=Date.now()){
+      const state={level:0,interval:0,due:null,proof:null,source:null,last:null,total:0,right:0,wrong:0,timeout:0,used:new Set()};
+      let correctionSource=null;
+      const rows=log.filter(e=>e.first!==false && e.at<=now).sort((a,b)=>a.at-b.at ||
+        (a.session===b.session?(a.order??0)-(b.order??0):String(a.id).localeCompare(String(b.id))));
+      function schedule(e){
+        state.due=e.at+reviewIntervals[state.interval]*reviewDay;
+      }
+      for(const e of rows){
+        state.last=e;
+        if(!e.independent || e.hint){
+          if(state.level===1 && !e.hint && e.correctionOf===correctionSource && e.result==='正确')state.level=2;
+          continue;
+        }
+        state.total++;
+        if(e.result!=='正确'){
+          if(e.result==='超时')state.timeout++;
+          else state.wrong++;
+          state.level=1;
+          state.interval=0;
+          state.source=e;
+          state.proof=null;
+          state.used.clear();
+          state.used.add(evidenceVariant(e));
+          correctionSource=e.id;
+          schedule(e);
+          continue;
+        }
+        state.right++;
+        const variant=evidenceVariant(e);
+        if(state.level===0){
+          state.level=3;
+          state.source=e;
+          state.proof=e;
+          state.used.add(variant);
+          schedule(e);
+          continue;
+        }
+        const seen=state.used.has(variant);
+        state.used.add(variant);
+        if(e.at<state.due || seen)continue;
+        const changedTemplate=e.questionId!==state.proof?.questionId && e.questionId!==state.source?.questionId;
+        if(state.level<3)state.level=3;
+        else if(state.level===3)state.level=4;
+        else if(changedTemplate)state.level=5;
+        // A numerical variant can support retesting, but transfer requires another template.
+        state.proof=e;
+        state.interval=state.level>=5?Math.min(state.interval+1,reviewIntervals.length-1):state.level===4?1:0;
+        schedule(e);
+      }
+      return {...state,dueNow:state.due!=null&&state.due<=now};
+    }
+
+    function diagnosisRows(studentId,now=Date.now()){
+      const points=new Map();
+      function point(path){
+        if(!points.has(path.pointId))points.set(path.pointId,{path,questions:[],events:[]});
+        return points.get(path.pointId);
+      }
+      for(const path of paths.values())if(path?.pointId)point(path);
+      for(const q of questionBank)point(q.path).questions.push(q);
+      for(const e of entries.values()){
+        if(e.studentId===studentId && e.path?.pointId)point(e.path).events.push(e);
+      }
+      return [...points.values()].map(p=>({...p,...masteryFor(p.events,now)})).sort((a,b)=>
+        a.path.chapter-b.path.chapter||a.path.section-b.path.section||
+        a.path.core.localeCompare(b.path.core,'zh')||a.path.point.localeCompare(b.path.point,'zh'));
+    }
+
+    function diagnosisCandidates(row){
+      const candidates=[];
+      for(const q of row.questions){
+        const count=q.plotCases?.length ?? instrumentCases[q.figure]?.length ?? 1;
+        for(let i=0;i<count;i++){
+          const index=count>1?i:undefined;
+          const variant=evidenceVariant({questionId:q.id,caseIndex:index});
+          const isOriginal=row.source?.questionId===q.id && (index===undefined || index===row.source.caseIndex);
+          const repeats=row.used.has(variant);
+          const newTemplate=q.id!==row.proof?.questionId && q.id!==row.source?.questionId;
+          candidates.push({q,index,isOriginal,repeats,newTemplate});
+        }
+      }
+      return candidates;
+    }
+
+    function diagnosisQuestion(row,now=Date.now()){
+      const candidates=diagnosisCandidates(row);
+      if(!candidates.length)return null;
+      // Offer the original missed item before the retest is due if it can be reproduced.
+      const original=(row.level===1||row.level===2) && now<row.due && candidates.find(c=>c.isOriginal);
+      const available=candidates.filter(c=>!c.repeats);
+      const fresh=available.filter(c=>c.newTemplate);
+      const pool=fresh.length?fresh:available;
+      const choice=original||pool[Math.floor(Math.random()*pool.length)]||
+        candidates.find(c=>c.isOriginal)||candidates[0];
+      let practiceKind='巩固练习',correctionOf=null;
+      if(choice.isOriginal && row.source?.result!=='正确'){
+        practiceKind='原题订正';
+        correctionOf=row.source.id;
+      }else if(!row.level)practiceKind='首次检测';
+      else if(now>=row.due && !choice.repeats)practiceKind=choice.newTemplate?'换题复测':'换参复测';
+      return {question:prepareQuestion(choice.q,choice.index,correctionOf?row.source.blank:undefined),practiceKind,correctionOf};
+    }
+
+    function viewDiagnosis(host,scope){
+      const initialStudent=scope.student;
+      const users=Object.keys(allUsers).sort((a,b)=>labelFor(a,true).localeCompare(labelFor(b,true),'zh',{numeric:true}));
+      if(!users.length){
+        host.innerHTML='<p>导入班级名单后，可以在这里查看学生的学习诊断。</p>';
+        return;
+      }
+      const selected=users.includes(initialStudent)?initialStudent:users.includes(currentUsername)?currentUsername:users[0];
+      host.innerHTML=`<div class="tools"><label>学生 <select id="diagnosisStudent">${users.map(id=>`<option value="${esc(id)}" ${id===selected?'selected':''}>${esc(labelFor(id,true))}</option>`).join('')}</select></label>
+        <label>章节 <select id="diagnosisChapter"><option value="">全部章节</option>${syllabus.map((s,i)=>`<option value="${i+1}" ${i===3?'selected':''}>${esc(s[0])}</option>`).join('')}</select></label>
+        <label>筛选 <select id="diagnosisFilter"><option value="seen">已有记录</option><option value="due">待复测</option><option value="all">全部考查点</option></select></label></div>
+        <div class="tools"><button id="diagnosisPractice" class="on">根据诊断结果立即练习</button><button id="diagnosisCsv">导出个人诊断表</button></div>
+        <p id="diagnosisSummary"></p><div id="diagnosisBody" class="deskList"></div>
+        <small>待复测与掌握状态分开显示。超时与主动答错均计错。没有可用变式时可订正原题，掌握等级保持不变。导出包含所选章节的全部考查点。</small>`;
+      const chapter=$d('#diagnosisChapter'),filter=$d('#diagnosisFilter'),person=$d('#diagnosisStudent');
+      const date=at=>at==null?'':new Date(at).toLocaleString('zh-CN');
+      const columns=['章节','小节','核心知识点','具体考查点','掌握状态','独立首答','正确','主动答错','超时','最近作答','复测时间','复测提醒','练习条件'];
+      const practiceAvailability=row=>{
+        const available=diagnosisCandidates(row);
+        if(!available.length)return '暂无可组题模板';
+        if(!row.level)return '可检测';
+        if(available.some(c=>!c.repeats&&c.newTemplate))return '有其他题目';
+        if(available.some(c=>!c.repeats))return '有未使用参数';
+        return '缺可用变式';
+      };
+      const fields=row=>[row.path.chapterTitle,row.path.sectionTitle,row.path.core,row.path.point,masteryLabels[row.level],
+        row.total,row.right,row.wrong,row.timeout,date(row.last?.at),date(row.due),row.dueNow?'已到期':'',practiceAvailability(row)];
+      function render(){
+        const rows=diagnosisRows(person.value).filter(r=>!chapter.value||r.path.chapter===Number(chapter.value));
+        const visible=rows.filter(r=>filter.value==='all'||(filter.value==='due'?r.dueNow:r.events.length));
+        const targets=rows.filter(r=>r.questions.length&&(r.dueNow||r.level===1||r.level===2))
+          .sort((a,b)=>Number(b.dueNow)-Number(a.dueNow)||a.level-b.level||a.due-b.due);
+        const checked=rows.filter(r=>r.total>0).length;
+        $d('#diagnosisSummary').textContent=`已检测 ${checked} / ${rows.length} 个考查点 · 待复测 ${rows.filter(r=>r.dueNow).length} 个`;
+        $d('#diagnosisBody').innerHTML=visible.length?grid(columns,visible.map(fields)):'<p class="empty">当前范围没有符合条件的作答记录。可切换章节或查看全部考查点。</p>';
+        $d('#diagnosisPractice').disabled=!targets.length;
+        click('#diagnosisPractice',()=>{
+          const id=person.value,selectedChapter=chapter.value,selectedFilter=filter.value;
+          const plan=targets.slice(0,5).map(row=>diagnosisQuestion(row)).filter(Boolean);
+          if(!plan.length||busy())return;
+          desk.close();
+          switchToUser(id);
+          startDrill([], '针对性练习', {plan,onFinish:()=>openRoom('diagnosis',false,{student:id,chapter:selectedChapter,filter:selectedFilter})});
+        });
+        click('#diagnosisCsv',()=>{
+          const id=person.value,p=profile(id);
+          csvFile('个人诊断_'+labelFor(id),[['内部编号','班级','学号','姓名','考查点编号',...columns,'最近作答结果','有效答错合计'],
+            ...rows.map(r=>[id,p?.className,p?.number,p?.name||id,r.path.pointId,...fields(r),r.last?.result,r.wrong+r.timeout])]);
+        });
+      }
+      if(scope.chapter!=null)chapter.value=scope.chapter;
+      if(scope.filter)filter.value=scope.filter;
+      person.onchange=chapter.onchange=filter.onchange=render;
+      render();
+    }
+
     function viewLog(host){
       const users=Object.keys(allUsers);
       host.innerHTML=`<div class="tools"><select id="logPerson" aria-label="学生">${users.map(id=>`<option value="${id}" ${id===currentUsername?'selected':''}>${esc(labelFor(id,true))}</option>`).join('')}</select><select id="logMode" aria-label="模块"><option value="">全部模块</option>${[...new Set([...entries.values()].map(e=>e.mode))].map(v=>'<option>'+esc(v)+'</option>').join('')}</select><button id="eventCSV">导出当前明细</button></div><div id="statsText"></div><div id="logBody" class="deskList"></div><small>正确率按独立首次作答统计，超时计错。看答案后练习和原题订正单列。仅统计升级后的逐题记录。</small>`;
@@ -5770,7 +5961,7 @@ herein are the property of their respective owners. */
         const head=['时间','模块','具体考查点','我的答案','正确答案','结果','用时 / 秒'];
         const rows=data.map(e=>[new Date(e.at).toLocaleString('zh-CN'),e.mode,e.path?.point,e.studentAnswer,e.correctAnswer,(e.hint?'已提示 · ':e.independent?'':'订正 · ')+e.result,(e.ms/1000).toFixed(2)]);
         $d('#logBody').innerHTML=data.length?grid(head,rows.slice(0,300)):'<div class="empty">暂无作答记录</div>';
-        click('#eventCSV',()=>csvFile('答题记录_'+labelFor(who),[[...head,'记录编号','当时班级','姓名','题号','题干','章节','小节','核心知识点','图面参数','局次','题序','实际限时毫秒','扣时秒数','结果详情','学生编号','学号','对手编号','轮次','加赛','实际选项','图示','对应考查点编号','关联组','提示','首答','独立统计','重试','公式及填空位置'],...rows.map((r,i)=>{const e=data[i];return [...r,e.id,e.className,e.name,e.questionId,e.prompt,e.path?.chapterTitle,e.path?.sectionTitle,e.path?.core,JSON.stringify(e.params),e.session,e.order,e.limitMs,e.penalty,JSON.stringify(room.matches[e.session]||{}),e.studentId,e.number,e.opponentId,e.round,e.suddenDeath,JSON.stringify(e.choices),e.diagram||e.instrument,e.path?.pointId,e.answerGroup,e.hint,e.first,e.independent,JSON.stringify(e.retries||[]),JSON.stringify([e.components,e.blank])]})]));
+        click('#eventCSV',()=>csvFile('答题记录_'+labelFor(who),[[...head,'记录编号','当时班级','姓名','题号','题干','章节','小节','核心知识点','图面参数','局次','题序','实际限时毫秒','扣时秒数','结果详情','学生编号','学号','对手编号','轮次','加赛','实际选项','图示','对应考查点编号','关联组','提示','首答','独立统计','重试','公式及填空位置','练习类型','订正关联记录编号'],...rows.map((r,i)=>{const e=data[i];return [...r,e.id,e.className,e.name,e.questionId,e.prompt,e.path?.chapterTitle,e.path?.sectionTitle,e.path?.core,JSON.stringify(e.params),e.session,e.order,e.limitMs,e.penalty,JSON.stringify(room.matches[e.session]||{}),e.studentId,e.number,e.opponentId,e.round,e.suddenDeath,JSON.stringify(e.choices),e.diagram||e.instrument,e.path?.pointId,e.answerGroup,e.hint,e.first,e.independent,JSON.stringify(e.retries||[]),JSON.stringify([e.components,e.blank]),e.practiceKind,e.correctionOf]})]));
       }
       $d('#logPerson').onchange=$d('#logMode').onchange=render;render();
     }
@@ -5853,17 +6044,18 @@ herein are the property of their respective owners. */
       chapter.onchange=render;book.onchange=fill;grade.onchange=setBooks;setBooks();
     }
 
-    function startDrill(list,title='章节练习'){
+    function startDrill(list,title='章节练习',{plan,onFinish}={}){
       const limit=title===everydayTopic?list.length:10;
-      const questions=shuffleArray(list).slice(0,limit).map(q=>prepareQuestion(q));
+      const questions=plan?.map(item=>item.question)??shuffleArray(list).slice(0,limit).map(q=>prepareQuestion(q));
       if(!questions.length)return;
-      drill=session('专项训练');const s=drill;
+      drill=session(plan?'针对性练习':'专项训练');const s=drill;
       let index=0,hits=0;
       const next=()=>{
         if(drill!==s)return;
-        if(index===questions.length){drill=null;desk.close();showToast('本次专项训练答对 '+hits+' / '+index+' 题','success');return}
+        if(index===questions.length){drill=null;desk.close();showToast('本次练习答对 '+hits+' / '+index+' 题','success');onFinish?.();return}
         const q=questions[index++];
-        desk.innerHTML=`<header><strong>${esc(title)}　${esc(labelFor(s.owner))}　${index} / ${questions.length}</strong><button id="quit">退出练习</button></header><main><div class="question-prompt">${q.prompt}</div><div class="formula-display"></div><div class="options-grid"></div><div id="response"></div></main>`;
+        const item=plan?.[index-1];
+        desk.innerHTML=`<header><strong>${esc(title)}　${esc(labelFor(s.owner))}　${index} / ${questions.length}</strong><button id="quit">退出练习</button></header><main>${item?`<small>${esc(item.practiceKind)} · ${esc(q.path.point)}</small>`:''}<div class="question-prompt">${q.prompt}</div><div class="formula-display"></div><div class="options-grid"></div><div id="response"></div></main>`;
         if(!desk.open)desk.showModal();click('#quit',()=>{drill=null;desk.close()});
         const form=$d('.formula-display'),buttons=$d('.options-grid');
         const submit=(answer,btn)=>{
@@ -5885,7 +6077,8 @@ herein are the property of their respective owners. */
         if(q.intuition)form.style.display='none';
         else form.innerHTML=renderComponents(q.components,q.blankIndex);
         shuffleArray(q.options).forEach(opt=>{const b=document.createElement('button');b.className='option-btn';b.dataset.value=opt;b.innerHTML=renderFormulaText(opt);b.onclick=()=>submit(opt,b);buttons.append(b)});
-        mountInstrument(q,form,buttons,submit);mark(s,q,{practice:title},buttons);
+        mountInstrument(q,form,buttons,submit);
+        mark(s,q,item?{practice:title,practiceKind:item.practiceKind,correctionOf:item.correctionOf}:{practice:title},buttons);
       };next();
     }
     desk.addEventListener('cancel',()=>{drill=null});

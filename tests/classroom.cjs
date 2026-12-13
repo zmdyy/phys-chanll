@@ -13,7 +13,7 @@ const start=body.indexOf('function shuffleArray('),end=body.indexOf('    functio
 assert(start>0&&end>start);
 new Function('window','document','localStorage','assert',body.slice(start,end)+String.raw`
 openRoom=()=>{};showToast=()=>{};updateAllUI=()=>{};
-assert.equal(questionBank.length,478);assert.equal(new Set(questionBank.map(x=>x.id)).size,478);
+assert.equal(questionBank.length,480);assert.equal(new Set(questionBank.map(x=>x.id)).size,480);
 
 assert.equal(sceneCards.length,76);
 assert.equal(new Set(sceneCards.map(q=>q.topic)).size,11);
@@ -26,6 +26,21 @@ for(const [i,q] of sceneCards.entries()){
 }
 assert.equal(heatItems.length,4);
 const lookup=id=>prepareQuestion(questionBank.find(q=>q.id===id));
+const dayMs=86400000, testedAt=1700000000000;
+const evidence=(id,day,result='正确',extra={})=>({id:id+'_'+day,questionId:id,at:testedAt+day*dayMs,first:true,independent:true,result,...extra});
+const missed=evidence('n53',0,'答错');
+const corrected=evidence('n53',0.1,'正确',{independent:false,correctionOf:missed.id});
+const replay=evidence('n53',1);
+const delayed=[evidence('n55',1),evidence('n147',2),evidence('n148',5)];
+assert.equal(masteryFor([missed,corrected,replay],testedAt+dayMs).level,2);
+assert.equal(masteryFor([missed,corrected,...delayed],testedAt+dayMs).level,3);
+assert.equal(masteryFor([missed,corrected,...delayed],testedAt+2*dayMs).level,4);
+assert.equal(masteryFor([missed,corrected,...delayed],testedAt+5*dayMs).level,5);
+const timed=masteryFor([missed,...delayed,evidence('n148',6,'超时')],testedAt+6*dayMs);
+assert.deepEqual([timed.level,timed.wrong,timed.timeout],[1,1,1]);
+assert.equal(masteryFor([evidence('n109',0,'正确',{caseIndex:0}),evidence('n109',1,'正确',{caseIndex:1}),evidence('n109',4,'正确',{caseIndex:2})],testedAt+4*dayMs).level,4);
+assert.equal(lookup('n148').answer,'34°');
+assert(lookup('n148').figureSvg.includes('56°'));
 assert.equal(lookup('n8').answer,'向下移');
 assert(lookup('n15').figureSvg.includes('>25</text>'));
 assert(lookup('n28').options.includes('传递信息'));
