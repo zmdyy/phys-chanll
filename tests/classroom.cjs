@@ -13,7 +13,25 @@ const start=body.indexOf('function shuffleArray('),end=body.indexOf('    functio
 assert(start>0&&end>start);
 new Function('window','document','localStorage','assert',body.slice(start,end)+String.raw`
 openRoom=()=>{};showToast=()=>{};updateAllUI=()=>{};
-assert.equal(questionBank.length,381);assert.equal(new Set(questionBank.map(x=>x.id)).size,381);
+assert.equal(questionBank.length,461);assert.equal(new Set(questionBank.map(x=>x.id)).size,461);
+
+assert.equal(sceneCards.length,76);
+assert.equal(new Set(sceneCards.map(q=>q.topic)).size,11);
+for(const [i,q] of sceneCards.entries()){
+  assert.equal(q.id,'n'+(i+50));
+  assert(q.pkEligible&&q.path.sectionTitle&&q.path.core&&q.path.point,q.id);
+  const p=prepareQuestion(q);
+  assert.equal(new Set(p.options).size,4,q.id);
+  assert(p.figureSvg.includes('data-scene=')&&!/Infinity|<script|<image|href=/.test(p.figureSvg),q.id);
+}
+assert.equal(heatItems.length,4);
+const lookup=id=>prepareQuestion(questionBank.find(q=>q.id===id));
+assert.equal(lookup('n8').answer,'向下移');
+assert(lookup('n15').figureSvg.includes('>25</text>'));
+assert(lookup('n28').options.includes('传递信息'));
+assert.equal(lookup('n33').prompt,'优美的音乐干扰了同学午休，它属于噪声吗？');
+assert.equal(formulaHandbook.find(f=>f.id==='f20b').expr,'Q = W');
+assert.deepEqual(heatItems.map(([id])=>lookup(id).answer),['W','120 J','100 J','400 J']);
 let c=0;
 for(const q of questionBank)for(let i=0;i<(q.figure?instrumentCases[q.figure].length:1);i++){
  const p=prepareQuestion(q,i);
@@ -56,6 +74,9 @@ assert.equal(canCoexist(get('e46'),get('e46')),false);
 assert.equal(canCoexist(get('q185'),get('n1')),false);
 assert.equal(canCoexist(get('n1'),get('n2')),true);
 assert.equal(canCoexist(get('q1'),{...get('q1'),options:shuffleArray(get('q1').options)}),false);
+assert(!canCoexist(get('n64'),get('n67')));
+assert(!canCoexist(get('n88'),get('n89')));
+assert(canCoexist(get('n96'),get('n97')));
 assert.deepEqual(statsFor([]).avg,'—');
 assert.equal(statsFor([...entries.values()]).errors,3);
 assert(planImport([header,['801','010','甲'],['801','011','甲']]).every(p=>p.reason));

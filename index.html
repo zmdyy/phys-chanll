@@ -492,6 +492,24 @@ body{min-height:0;}
 #classDesk #bankCounts :is(th,td):first-child{position:sticky;left:0;z-index:1;background:#f5f8fc}
 #classDesk #bankCounts th:first-child{z-index:2}
 }
+#classDesk #sceneTools{background:#ebf6f5;padding:10px 14px;border-radius:10px;color:#12615e}
+#classDesk #sceneTools[hidden]{display:none}
+#classDesk #sceneDrill{background:#096a64;border-color:#096a64}
+#classDesk #sceneTopic{min-width:192px}
+.instrument-figure:has(svg[data-scene]){max-width:620px}
+#classDesk .instrument-figure:has(svg[data-scene]){max-width:635px}
+#classDesk .formula-display:has(svg[data-scene]) .instrument-answer{display:none}
+#classDesk .options-grid.experiment-options:has(+ #response) button{white-space:normal}
+#classDesk #response{font-size:clamp(16px,1.4vw,20px)}
+#classDesk #response .tools{margin-bottom:8px}
+@media(max-width:660px){
+#classDesk #sceneTools{padding:8px}
+#classDesk #sceneTools strong{font-size:14px}
+#classDesk #sceneTopic{min-width:120px;flex:1}
+#classDesk #sceneTools small{font-size:12px}
+#classDesk .options-grid.experiment-options:has(+ #response) button{font-size:17px!important}
+#classDesk:has(#quit) header strong{font-size:17px}
+}
 </style>
 </head>
 <body>
@@ -1166,7 +1184,7 @@ body{min-height:0;}
       f15: 'ohm', f16: 'ohm', f17: 'ohm',
       f18: 'electric', f18b: 'electric', f18c: 'electric',
       f19: 'electric', f19b: 'electric',
-      f20: 'heat',
+      f20: 'heat', f20b: 'heat',
       f21: 'ohm', f22: 'ohm',
       f23: 'ohm', f24: 'ohm', f25: 'ohm', f26: 'ohm',
       f27: 'machine', f28: 'machine', f29: 'machine', f30: 'machine',
@@ -1436,14 +1454,14 @@ body{min-height:0;}
 5.3 动态变化 像的大小|固定凸透镜，烛焰远离透镜且始终成实像，清晰的像怎样变化？|逐渐变小|逐渐变大|大小不变|先小后大|实像成像时，物距增大，像距减小，像变小。
 5.3 成像性质 虚像观察|从哪一侧透过凸透镜能看到烛焰放大的虚像？|乙侧|甲侧|两侧均可|两侧均不可|物在焦点以内，应在透镜另一侧朝烛焰看。|near
 5.3 成像性质 虚像观察|用放大镜看清小字时，能否用光屏接到所见正立的像？|不能|一定能|光屏靠近就能|光屏远离就能|虚像是折射光线反向延长线相交形成的。
-5.3 实验操作 光屏调节|屏上清晰的像偏高。只调烛焰，应向哪边移才能让像居中？|上方|下方|靠近光屏|远离透镜|实像倒立，烛焰上移时像下移。|up
+5.3 实验操作 光屏调节|屏上清晰的烛焰像偏低。只移动蜡烛，怎样让像居中？|向下移|向上移|向左移|向右移|烛焰在主光轴上方，倒立的实像在下方。蜡烛向下移，烛焰的像向上移到光屏中心。|up
 5.3 实验现象分析 烛焰高度|原来屏上成清晰像。固定器材，蜡烛燃烧变短，像怎样移动？|向上|向下|向左|不动|光屏上的实像倒立，烛焰向下时像向上。
 5.3 成像性质 一倍到二倍焦距|如图放置烛焰，光屏上能得到怎样的清晰像？|倒立放大|正立放大|倒立缩小|正立缩小|物距在一倍与二倍焦距之间，成倒立、放大的实像。|between
 5.3 成像性质 二倍焦距|物距为二倍焦距，清晰实像与物体相比多大？|等大|缩小|放大|无法判断|此时物距与像距都是二倍焦距。
 5.3 成像性质 焦点位置|烛焰恰在凸透镜焦平面上，能在另一侧光屏上得到清晰像吗？|不能|一定能|只能得到等大的像|只能得到缩小的像|同一物点发出的光经透镜后平行，不能在有限远的光屏上会聚。
 5.2 生活中的透镜 照相机成像|照相机正常拍摄远处景物，传感器上成什么像？|倒立缩小的实像|正立缩小的实像|正立放大的虚像|倒立放大的实像|被摄远景位于镜头二倍焦距以外。
 5.2 生活中的透镜 投影仪成像|投影屏上要得到放大的实像，投影片放在哪里？|焦点与二倍焦距之间|焦点内|二倍焦距以外|恰在焦点上|物距大于一倍焦距且小于二倍焦距时，成放大的实像。
-5.1 透镜对光的作用 焦距测量|平行于主光轴的光会聚于图中的 P 点，焦距多大？|10 cm|20 cm|30 cm|50 cm|焦点与光心的距离为 30 cm 减 20 cm。|focus
+5.1 透镜对光的作用 焦距测量|平行于主光轴的光会聚于图中的 P 点，焦距多大？|10 cm|20 cm|30 cm|50 cm|每小格为 1 cm。光心 O 在 20 cm 处，焦点 P 在 30 cm 处，焦距 OP = 30 cm − 20 cm = 10 cm。|focus
 5.3 动态变化 像的大小|固定投影镜头，投影片稍靠近镜头且仍在焦点外，清晰像怎样变？|变大|变小|大小不变|变成虚像|物距减小且仍成实像，像距增大，像变大。
 2.1 声音产生 振动发声|用手按住正在发声的鼓面，声音迅速消失的原因是？|鼓面停止振动|空气消失|声音变成超声|鼓面温度降低|发声体振动停止，发声随之停止。
 2.1 声音传播 固体传声|用拉紧的棉线做土电话，连接两只纸杯传声的主要介质是什么？|棉线|真空|光线|电流|拉紧的棉线能把振动从一个杯底传给另一个杯底。
@@ -1456,12 +1474,12 @@ body{min-height:0;}
 2.2 音调 频率计算|一根琴弦在 2 s 内振动 600 次，频率是多少？|300 Hz|600 Hz|1200 Hz|60 Hz|频率表示每秒振动的次数。
 2.2 音调 次声波范围|频率为 8 Hz 的声波属于哪一类？|次声波|超声波|可听声|电磁波|次声波频率低于 20 Hz。
 2.3 声的利用 传递信息|医生用听诊器听心音，主要利用声能做什么？|传递信息|加热物体|粉碎结石|清洗零件|听心音是从声音中获取信息。
-2.3 声的利用 传递能量|超声波清洗眼镜，主要利用声能做什么？|传递能量|传递图像|判断距离|测量时间|超声使液体强烈振动，帮助污垢脱离。
+2.3 声的利用 传递能量|超声波清洗眼镜，主要利用了声音的哪种作用？|传递能量|传递信息|判断距离|测量时间|超声使液体强烈振动，帮助污垢脱离。
 2.4 噪声控制 声源处控制|给课桌脚装软垫，主要在哪个环节减弱拖动声？|声源处|传播过程中|人耳处|三个环节都不是|软垫减小桌脚与地面摩擦、碰撞产生的声音。|pad
 2.4 噪声控制 声源处控制|把跑操广播的音量调低，属于在哪个环节减弱噪声？|声源处|传播过程中|人耳处|无法判断|调低音量直接减弱扬声器发出的声音。
 2.4 噪声控制 传播过程中控制|校园和公路间设置隔声屏，属于在哪个环节减弱噪声？|传播过程中|人耳处|声源处|无法判断|隔声屏阻碍声音从公路传向校园。|barrier
 2.4 噪声控制 人耳处控制|遇到刺耳的声音时用手捂耳，属于哪条降噪途径？|人耳处|声源处|传播过程中|改变声源频率|用手捂耳可减弱进入人耳的声音。
-2.4 噪声辨析 环保角度|优美的音乐干扰了同学午休，从环保角度看它属于噪声吗？|属于|不属于|由节奏决定|由乐器种类决定|影响正常休息的声音也可视为噪声。
+2.4 噪声辨析 环保角度|优美的音乐干扰了同学午休，它属于噪声吗？|属于|不属于|由节奏决定|由乐器种类决定|从环境保护的角度看，干扰正常休息的声音属于噪声。
 2.4 噪声辨析 声强级单位|校园噪声调查中，声级计示数的单位是什么？|分贝|赫兹|秒|米|常用分贝表示声音强弱的等级。
 2.5 隔音实验 控制变量|比较两种隔音材料，除了材料种类，哪个量应相同？|材料厚度|材料密度|测得的声级|降噪效果|材料厚度、声源与测点等条件应保持一致。
 2.5 隔音实验 比较降噪效果|同一声源和测点，装材料甲后为 58 dB，乙为 51 dB。谁隔声更好？|乙|甲|相同|无法比较|其他条件相同，测点声级较低的方案隔声效果较好。
@@ -1484,7 +1502,7 @@ body{min-height:0;}
       paths.set(id,meta);
       questionBank.push({id,grade:'8',category:meta.chapterTitle,domain,conceptId:meta.pointId,questionType:diagram?'experiment':/计算|测距|估算/.test(point)?'calculation':'basic',prompt,
         components:['?'],blanks:[{idx:0,answer,options:[answer,b,c,d]}],fullFormula:answer,unitInfo:point,otherMethods:why,handbookRef:'abc_'+id,diagram,source:['原创课堂变式']});
-      formulaHandbook.push({id:'abc_'+id,name:point,category:meta.chapterTitle,categoryIcon:'🧪',expr:answer,unitsDetail:prompt,symbols:why,formula:answer,unitInfo:why,otherMethods:why,physicalQuantity:point});
+      formulaHandbook.push({id:'abc_'+id,name:point,diagram,category:meta.chapterTitle,categoryIcon:'🧪',expr:answer,unitsDetail:prompt,symbols:why,formula:answer,unitInfo:why,otherMethods:why,physicalQuantity:point});
     });
     // Keep a separate formula/blank pair even where the legacy draw concept is shared.
     const den=questionBank.find(q=>q.id==='q1');
@@ -1494,6 +1512,350 @@ body{min-height:0;}
     for(const group of ['q77 q140 e15','q76 q139 n46','q62 q78 q301','q141 q306','q74 q143 e11','q185 n1','n2 n3','n4 q278 n5 n16','n6 n7','n8 n9','n10 n14 q63','q90 q258','q88 q136 q219','q93 q231','q105 q106','q167 q154','q255 q256 e40','q268 e41','q296 e38 q66','q225 q21','q35 q131','q38 q132','q114 q148','q87 q135','q99 q102 q144','q91 q129 q294','q229 q137 q238','q230 q298','q165 q168','q85 q224','q166 q303','q57 q58','q103 q125','q89 q235','q221 q187','q98 q138','q73 n17']){
       const ids=group.split(' ');if(ids.length>1)for(const id of ids)leakage[id]=ids[0];
     }
+    // Teacher-authored diagrams use stable scene parameters. No network or external assets.
+    const diagramTopics={角:'反射角',界:'反射与折射辨错',凸:'凸透镜特殊光线',凹:'凹透镜特殊光线',力:'重力与压力',摩:'摩擦力',浮:'浮力变化',电:'电表测谁',接:'电表接线',图:'图像斜率',积:'图像面积'};
+    const sceneCards=`50|角|4.2 反射定律 辨认反射角|label|mirror 40 labels L|图中哪个角是反射角？|③~①~②~④|光从左侧射入，右侧是反射光线。反射光线与法线之间的角是③。
+51|角|4.2 反射定律 辨认反射角|label|mirror 48 names R|光从 A 射向 O，反射角是哪一个？|∠BON~∠AON~∠AOB~∠BOM|OB 是反射光线，ON 是法线。反射角是 ∠BON，∠BOM 是反射光线与镜面的夹角。
+52|角|4.2 反射定律 由入射角求反射角|incident|mirror 35 i L|图中标出的角为 35°，反射角是多少？|35°~55°~70°~90°|35° 是入射光线与法线的夹角。反射角等于入射角，即 35°。
+53|角|4.2 反射定律 由镜面夹角求反射角|grazing|mirror 52 m R|根据图中 38° 的标注，求反射角。|52°~38°~76°~104°|入射光线与镜面夹角为 38°，入射角为 90° − 38° = 52°，反射角也是 52°。
+54|角|4.2 反射定律 由两光线夹角求反射角|bisect|mirror 46 b L|入射光线与反射光线的夹角如图。反射角多大？|46°~92°~44°~23°|法线平分这两条光线的夹角。反射角为 92° ÷ 2 = 46°。
+55|角|4.2 反射定律 由镜面夹角求反射角|grazing|mirror 62 r L|反射光线与镜面夹角如图，反射角为多少？|62°~28°~56°~31°|反射角从法线量起，与图中 28° 的角互余，所以是 62°。
+56|角|4.2 反射定律 反射角的变化|change|mirror 42 i R|镜面不动，入射光线再靠近法线 12°，反射角变为多少？|30°~54°~12°~60°|入射角由 42° 减到 30°，反射角也随之减到 30°。
+57|角|4.2 反射定律 垂直入射|normal|mirror 0 normal L|光垂直射到平面镜上，反射角是多少？|0°~45°~90°~180°|入射光线与法线重合，入射角为 0°。光沿原路返回，反射角也为 0°。
+58|界|4.2 反射作图 反射方向|reflect|panels reflect 1|光射到平面镜上，哪幅图的反射光线画错了？|乙~甲~丙~三图都对|乙图中反射光线太靠近法线，反射角明显小于入射角。
+59|界|4.2 反射作图 光线箭头|arrow|panels arrow 2|三幅反射图中，哪幅的光线箭头有误？|丙~甲~乙~三图都对|丙图两支箭头都指向入射点。反射光线的箭头应背离入射点。
+60|界|4.4 折射作图 空气斜射入水|inwater|panels water 0|光从空气斜射入水，哪幅图的折射光线画错了？|甲~乙~丙~三图都对|光从空气斜射入水时折射角小于入射角。甲图却偏离了法线。
+61|界|4.4 折射作图 水斜射入空气|outwater|panels air 2|光从水中斜射入空气，哪幅图的折射光线画错了？|丙~甲~乙~三图都对|光从水中斜射入空气时，折射光线偏离法线。丙图却靠近了法线。
+62|界|4.4 折射作图 垂直入射|straight|panels direct 1|光垂直射入玻璃，哪幅图的光路画错了？|乙~甲~丙~三图都对|垂直入射时光的传播方向不变。乙图折射光线偏离了法线。
+63|界|4.4 折射作图 折射光线的位置|side|panels side 1|光从空气斜射入玻璃，哪幅折射图有误？|乙~甲~丙~三图都对|乙图把入射光线和折射光线画在法线同一侧。斜入射时两线应分居法线两侧。
+64|凸|5.1 凸透镜特殊光线 平行主光轴入射|plus|lens convex 1|凸透镜的三条光路中，哪一条画错了？|①~②~③~三条都对|① 平行于主光轴入射，折射后应通过右侧焦点，不能仍与主光轴平行。
+65|凸|5.1 凸透镜特殊光线 经过光心|plus|lens convex 2|图中 O 为凸透镜光心，哪条光路画错了？|②~①~③~三条都对|② 经过光心 O，在薄透镜模型中应沿原方向直线传播，图中发生了偏转。
+66|凸|5.1 凸透镜特殊光线 经过物方焦点|plus|lens convex 3|图示凸透镜光路中，哪条折射光线有误？|③~①~②~三条都对|③ 经左侧焦点射向凸透镜，折射后应平行于主光轴。
+67|凸|5.1 凸透镜特殊光线 综合辨图|plus|lens convex 0|检查凸透镜的三条光路，哪条画错了？|三条都对~①~②~③|① 平行入射后通过右焦点，② 过光心不偏折，③ 从左焦点射来后平行射出。
+68|凹|5.1 凹透镜特殊光线 平行主光轴入射|minus|lens concave 1|凹透镜的三条光路中，哪一条画错了？|①~②~③~三条都对|① 平行入射后应发散，折射光线的反向延长线应过左侧虚焦点。
+69|凹|5.1 凹透镜特殊光线 经过光心|minus|lens concave 2|图中 O 为凹透镜光心，哪条光路画错了？|②~①~③~三条都对|② 通过光心，折射后应沿原方向传播。凹透镜也遵循这条作图规则。
+70|凹|5.1 凹透镜特殊光线 射向另一侧焦点|minus|lens concave 3|图示凹透镜光路中，哪条折射光线有误？|③~①~②~三条都对|③ 的入射光线延长后经过右侧焦点，因此折射光线应平行于主光轴。
+71|凹|5.1 凹透镜特殊光线 综合辨图|minus|lens concave 0|检查凹透镜的三条光路，哪条画错了？|三条都对~①~②~③|① 的反向延长线过左焦点，② 过光心不偏折，③ 朝右焦点入射后平行射出。
+72|力|7.3 重力 重力方向|ramp|force slope|图中哪支箭头能表示木块所受的重力？|①~②~③~都不能|重力作用在木块上，方向竖直向下。① 从重心竖直向下，② 垂直于斜面。
+73|力|9.1 压力与重力 斜面上的压力方向|ramp|force slope|哪支箭头表示木块对斜面的压力？|②~①~③~都不能|受力物体是斜面。压力作用在接触面上，垂直斜面并指向斜面内部，对应②。
+74|力|9.1 压力与重力 竖直墙面上的压力|wall|force wall|手向右把木块压在竖直墙上，木块对墙的压力指向哪里？|水平向右~竖直向下~水平向左~竖直向上|压力垂直墙面并指向墙内。水平向左的是墙对木块的支持力。
+75|力|7.3 重力 重力方向|wall|force wall|木块被压在竖直墙上，木块所受重力的方向是？|竖直向下~水平向右~水平向左~竖直向上|施加水平压力并不改变重力的方向。重力仍然竖直向下。
+76|力|9.1 压力与重力 受力物体|table|force contact|图中 F 表示木块对桌面的压力，哪个物体受到这个力？|桌面~木块~地球~木块和桌面|说清“谁对谁”。木块施力，桌面受力。木块本身受到的是桌面向上的支持力。
+77|力|9.1 压力与重力 额外下压|addload|force down|木块静止在水平桌面上。它对桌面的压力多大？|17 N~12 N~7 N~5 N|重力 12 N 和下压力 5 N 都向下，桌面支持力是 17 N。木块对桌面的压力也是 17 N。
+78|力|9.1 压力与重力 向上提拉|liftload|force up|向上拉木块，木块仍静止在水平桌面上。压力多大？|8 N~14 N~20 N~6 N|向上的拉力分担了部分重力。支持力为 14 N − 6 N = 8 N，木块对桌面的压力也是 8 N。
+79|力|9.1 压力与重力 水平压力大小|sidepush|force wallN|木块静止，水平推力为 8 N。木块对竖直墙的压力多大？|8 N~3 N~5 N~11 N|沿水平方向，墙的支持力与推力平衡。木块对墙的压力为 8 N，与竖直的重力分开分析。
+80|摩|8.3 滑动摩擦 滑动摩擦方向|floorR|slide right|木块正向右滑，粗糙地面对它的摩擦力方向是？|向左~向右~向上~没有摩擦力|木块相对地面向右滑动，所以地面对它的滑动摩擦力向左。
+81|摩|8.3 滑动摩擦 匀速拉动|pullL|slide left|木块在水平面上向左匀速直线滑动。所受摩擦力是？|向右 6 N~向左 6 N~向右 3 N~0 N|水平拉力向左，木块匀速直线运动，摩擦力与拉力平衡，大小为 6 N，方向向右。
+82|摩|8.3 滑动摩擦 相对传送带滑动|beltfast|slide fast|图示瞬间，粗糙传送带对木块的摩擦力方向是？|向右~向左~竖直向上~没有摩擦力|带速 4 m/s，大于木块的 1 m/s。木块相对带面向左滑，带面对木块的摩擦力向右。
+83|摩|8.3 滑动摩擦 相对传送带滑动|beltslow|slide slow|木块与粗糙传送带都向右运动。此时木块所受摩擦力向哪？|向左~向右~竖直向下~没有摩擦力|木块比带面快，相对带面向右滑，所以带面对木块的摩擦力向左。
+84|摩|8.3 静摩擦 匀速随带运动|beltlock|slide locked|木块随水平传送带一起匀速直线运动，无其他水平外力。摩擦力多大？|0 N~等于重力~大于重力~无法判断|木块没有加速度，水平方向又没有别的力，所以传送带对它的静摩擦力为零。
+85|摩|8.3 滑动摩擦 速度与摩擦|speed|slide faster|甲、乙中同一木块在同一水平面滑动。只改变速度，乙的滑动摩擦力多大？|4 N~8 N~2 N~0 N|在初中滑动摩擦模型中，压力、接触面粗糙程度不变，只改变滑动速度，摩擦力仍为 4 N。
+86|摩|8.3 滑动摩擦 二力合成|net|slide net|木块向右滑，水平方向只受拉力和摩擦力。摩擦力多大？|5 N~11 N~8 N~3 N|水平拉力 8 N 向右，合力 3 N 向右，滑动摩擦力向左，大小为 8 N − 3 N = 5 N。
+87|摩|8.3 滑动摩擦 竖直面上匀速下滑|wallslide|slide vertical|木块沿竖直墙面匀速下滑。墙对它的摩擦力是？|向上 4 N~向下 4 N~向上 10 N~向下 10 N|竖直方向只有重力和摩擦力，二力平衡。摩擦力向上，大小等于重力 4 N。
+88|浮|10.1 浮力测量 浸没深度|submerged|float rise|形状、体积不变的物体在水中匀速上浮，始终浸没。浮力怎样变？|不变~变大~变小~先大后小|同种水中密度不变，物体始终浸没，排开水的体积不变，因此浮力不变。
+89|浮|10.1 浮力测量 浸没深度|submerged|float sink|实心金属块在水中匀速下沉，始终浸没且不触底。浮力怎样变？|不变~变大~变小~先小后大|浸没后，排水体积等于金属块的体积。深度增加，排水体积没有增加，浮力不变。
+90|浮|10.2 阿基米德原理 逐渐露出液面|emerge|float emerge|用细线匀速提升实心方块，从甲到乙逐渐露出水面。浮力怎样变？|变小~变大~不变~先小后大|露出部分越来越多，排开水的体积减小。根据 F浮 = ρ水gV排，浮力减小。
+91|浮|10.2 阿基米德原理 逐渐浸入液体|enter|float enter|同一方块从甲位置匀速降至乙位置，还未完全浸没。浮力怎样变？|变大~变小~不变~先大后小|方块浸入水中的部分增多，排水体积增大，浮力随之增大。
+92|浮|10.2 阿基米德原理 从入水到浸没|entryfull|float full|实心方块由甲匀速降至丙，不触底。浮力怎样变？|先变大后不变~一直变大~先不变后变小~一直不变|甲到乙，排水体积增大。乙到丙，方块已完全浸没，排水体积不再改变。
+93|浮|10.2 阿基米德原理 从浸没到出水|exitfull|float leave|实心方块由甲匀速升至丙。浮力怎样变？|先不变后变小~一直变小~先变小后不变~一直不变|甲到乙始终完全浸没，浮力不变。乙到丙有一部分露出水面，浮力变小。
+94|浮|10.2 阿基米德原理 排水体积与浮力比|half|float half|同一方块在水中，甲时浮力为 8 N，乙时一半体积露出水面。乙时浮力多大？|4 N~8 N~16 N~2 N|水的密度一定，乙时排水体积是甲时的一半，浮力也是一半，即 4 N。
+95|浮|10.2 阿基米德原理 液体密度与浮力|liquid|float liquids|同一实心球分别浸没在水和盐水中。哪次所受浮力更大？|盐水中~水中~一样大~无法判断|排液体积相同，盐水密度大于水的密度，球在盐水中受到的浮力更大。
+96|电|16.1 电压测量 识别电压表测量对象|v1|wire v1|图中的电压表测什么电压？|R₁ 两端~R₂ 两端~电源两端~一段导线两端|从电压表两端沿导线追踪，两个接点恰好接在 R₁ 的两端。
+97|电|16.1 电压测量 识别电压表测量对象|v2|wire v2|沿导线找到两个接点。电压表测的是谁的电压？|R₂ 两端~R₁ 两端~电源两端~两电阻的电压差|电压表的一端接两电阻的连接点，另一端接 R₂ 右端，因此测 R₂ 两端电压。
+98|电|16.2 电压规律 串联电路总电压|v12|wire total|R₁、R₂ 串联，图中电压表的示数对应什么？|两电阻的总电压~仅 R₁ 两端电压~仅 R₂ 两端电压~两电阻的电压差|两接点跨过了两只串联电阻。电压表示数等于它们两端的总电压。
+99|电|16.2 电压规律 并联支路电压|vpar|wire parallelV|电压表的示数等于图中哪些电阻两端的电压？|R₁ 和 R₂ 都是~只有 R₁~只有 R₂~两者都不是|R₁、R₂ 和电压表都跨接在同一对接点之间，各支路两端的电压相等。
+100|电|15.4 电流表 识别电流表测量对象|a1|wire a1|图中电流表测哪一部分的电流？|R₁ 支路~R₂ 支路~干路~两支路电流之差|电流分开之后，只有流过 R₁ 的电流经过电流表，所以测 R₁ 支路。
+101|电|15.4 电流表 识别电流表测量对象|a2|wire a2|图中电流表测哪一部分的电流？|R₂ 支路~R₁ 支路~干路~两支路电流之差|电流表与 R₂ 在同一条支路上，表中流过的是 R₂ 的电流。
+102|电|15.5 电流规律 识别干路电流|main|wire main|图中电流表的示数等于什么？|两支路电流之和~仅 R₁ 的电流~仅 R₂ 的电流~两支路电流之差|电流表在干路，电流尚未分支。干路电流等于两支路电流之和。
+103|电|15.5 电流规律 串联电路电流|series|wire series|电流表的示数等于流过哪些电阻的电流？|R₁ 和 R₂ 都是~只有 R₁~只有 R₂~两者都不是|整个电路只有一条通路。电流依次流过电流表、R₁、R₂，串联各处电流相等。
+104|接|15.4 电流表 电流表极性|aReverse|wire revA|要测通过 R 的电流，图中的电流表接法有何问题？|正负接线柱接反~应与 R 并联~接法正确~电阻被短接|从电源正极出发，电流从左向右流过电流表，却从负接线柱流入，正负接线柱接反。
+105|接|16.1 电压测量 电压表极性|vReverse|wire revV|要测 R₂ 两端的电压，图中的接线正确吗？|正负接线柱接反~测成了 R₁~接法正确~电压表串联了|电压表跨接 R₂，但 R₂ 左端电势较高，应接电压表正接线柱，图中接反了。
+106|接|15.4 电流表 接线方式辨错|aShunt|wire shunt|要测通过 R₂ 的电流，错在哪里？|电流表与 R₂ 并联~电流表极性接反~与 R₂ 串联了~接法正确|电流表跨在 R₂ 两端，几乎把 R₂ 短接。测 R₂ 的电流，应将电流表与它串联。
+107|接|16.1 电压测量 接线方式辨错|vSeries|wire inline|要测 R 两端的电压，图中接线有何问题？|电压表串入了电路~正负接线柱接反~电阻被短接~接法正确|电压表和 R 在同一条串联通路上，不能测出 R 两端的电压。应把它并联在 R 两端。
+108|图|6.2 密度 质量体积图斜率|massSlope|plot mass|图线过原点。纵轴是质量，横轴是体积，斜率表示什么？|密度~质量~体积~密度的倒数|斜率为质量变化量与体积变化量的比值。同种均匀物质的图线过原点，这个比值等于密度。
+109|图|6.2 密度 质量体积图求密度|massValue|plot massValue|根据图中 P 点求这种物质的密度。|2.7 g/cm³~0.37 g/cm³~27 g/cm³~5.4 g/cm³|P 点表示体积 20 cm³、质量 54 g。密度为 54 ÷ 20 = 2.7 g/cm³。
+110|图|6.2 密度 质量体积图比较密度|massCompare|plot massCompare|由图判断甲、乙两种物质的密度之比。|2∶1~1∶2~1∶1~4∶1|取相同体积 4 cm³，甲的质量 12 g，乙的质量 6 g，所以密度之比为 2∶1。
+111|图|6.2 密度 体积质量图斜率|massInverse|plot inverse|这次横轴是质量，纵轴是体积。直线的斜率表示什么？|密度的倒数~密度~质量~体积|纵轴和横轴对调后，斜率为体积与质量之比 V/m，即密度的倒数。
+112|图|17.2 欧姆定律 电压电流图斜率|uSlope|plot ui|定值电阻的 U–I 图如图，直线斜率表示什么？|电阻~电功率~电阻的倒数~电能|纵轴 U、横轴 I，直线过原点，斜率为 U/I，单位 V/A，即 Ω。
+113|图|17.2 欧姆定律 电压电流图求电阻|uValue|plot uiValue|根据定值电阻的 U–I 图，求电阻值。|15 Ω~6 Ω~2.4 Ω~0.4 Ω|由 P 点可知电流为 0.4 A、电压为 6 V，所以 R = U/I = 15 Ω。
+114|图|17.2 欧姆定律 电流电压图斜率|iSlope|plot iu|定值电阻的 I–U 图中，直线斜率表示什么？|电阻的倒数~电阻~电功率~电压|纵轴 I、横轴 U，斜率为 I/U，也就是 1/R。读图时先看清横、纵轴。
+115|图|17.2 欧姆定律 电流电压图比较电阻|iCompare|plot iuCompare|甲、乙是两个定值电阻。哪一个电阻更大？|乙~甲~一样大~无法比较|电压相同时，乙的电流小。由 R = U/I 可知乙的电阻更大。
+116|积|18.2 电功率 电压电流矩形面积|uArea|plot uiArea|直流电路中，图中阴影矩形的面积对应 P 点的哪个物理量？|电功率~电能~电阻~电荷量|矩形两边对应电流 I 和电压 U，面积对应 UI。直流电路中 UI 是该工作点的电功率。
+117|积|18.2 电功率 电压电流矩形求功率|uAreaValue|plot uiPower|图中阴影矩形对应的电功率是多少？|1.2 W~12 W~0.12 W~7.5 W|P 点电压为 3 V，电流为 0.4 A。矩形对应的功率为 3 × 0.4 = 1.2 W。
+118|积|18.1 电能 功率时间图求电能|powerTime|plot pt|电器的功率保持不变。图中阴影矩形表示消耗了多少电能？|600 J~50 J~150 J~4 J|功率为 150 W，工作时间为 4 s。电能为 150 × 4 = 600 J。
+119|积|11.1 做功 力路程图求功|work|plot fs|水平恒力与运动方向相同。图中阴影矩形对应做功多少？|24 J~10 J~1.5 J~6 J|力和运动方向相同，功为 6 N × 4 m = 24 J。
+120|积|1.3 速度 速度时间图求路程|velocity|plot vt|物体沿直线匀速运动。阴影矩形对应的路程是多少？|15 m~8 m~5 m~3 m|速度为 3 m/s，运动时间为 5 s，路程为 3 × 5 = 15 m。
+121|图|1.3 速度 路程时间图斜率|st|plot st|路程随时间的图像如图，直线的斜率表示什么？|速度~路程~时间~加速度|相同时间内的路程增量除以对应时间间隔，得到速度。图线越陡，速度越大。
+122|图|7.3 重力 重力质量图斜率|gm|plot gm|根据重力与质量的关系图，求图线的斜率。|10 N/kg~5 N/kg~20 N/kg~0.1 N/kg|取 P 点，重力为 20 N，质量为 2 kg。斜率 G/m = 10 N/kg。
+123|积|18.2 电功率 电压电流三角形面积|uArea|plot uiTriangle|按图中坐标单位计算，阴影三角形的面积数值是多少？|4~8~16~2|P 点向两轴作垂线，完整矩形对应 UI = 4 V × 2 A = 8 W。阴影三角形只占一半，按坐标单位计算数值为 4。
+124|接|15.4 电流表 接线方式辨错|aOK|wire okA|要测 R₁ 支路的电流，只看接法和极性，图中正确吗？|接法正确~接到了干路~正负接线柱接反~与 R₁ 并联了|电流表在 R₁ 支路上，与 R₁ 串联。电流从正接线柱流入，接法正确。
+125|接|16.1 电压测量 接线方式辨错|vOK|wire okV|要测 R₁ 两端的电压，只看接法和极性，图中正确吗？|接法正确~接到了 R₂ 两端~正负接线柱接反~与 R₁ 串联了|两个接点分别连到 R₁ 两端，左边电势较高且接正接线柱，接法正确。`.split('\n').map(row=>{
+      const [serial,tag,link,group,spec,prompt,choices,why]=row.split('|');
+      const [key,core,point]=link.split(' '),id='n'+serial,path=pathFor(key,core,point),chapter=path.chapter;
+      const options=choices.split('~'),answer=options[0],diagram='class/'+spec;
+      const mode=/接|界|电|凹|凸/.test(tag)?'experiment':/°| N| W| J| m$| Ω|∶|kg|cm³/.test(answer)?'calculation':'basic';
+      const linked='diagram/'+group;
+      paths.set(id,path);
+      leakage[id]=linked;
+      CONCEPT_MAP[id]={key:linked,max:1};
+      const item={id,topic:diagramTopics[tag],category:path.chapterTitle,domain:chapter===4||chapter===5?'光学':chapter>=15?'电学':'力学',
+        conceptId:linked,questionType:mode,prompt,components:['?'],blanks:[{idx:0,answer,options}],diagram,
+        fullFormula:answer,unitInfo:point,otherMethods:why,handbookRef:'abc_'+id,source:['原创图题 · '+path.sectionTitle],change:'第二批图题 · '+diagramTopics[tag]};
+      questionBank.push(item);
+      formulaHandbook.push({id:item.handbookRef,name:point+' · '+serial,category:item.category,categoryIcon:'📐',expr:answer,unitsDetail:prompt,symbols:why,otherMethods:why,diagram});
+      return item;
+    });
+    function sceneSVG(spec){
+      const [kind,a,b,c]=spec.split(' ');
+      const ink='#20354c',blue='#145fae',red='#c24d21',teal='#007e77',grey='#647990',pale='#e3f1fc',sand='#fff0da',water='#d9f1fb';
+      const line=(x,y,u,v,color=ink,w=3,dash='')=>`<path d="M${x} ${y} L${u} ${v}" stroke="${color}" stroke-width="${w}" fill="none"${dash?' stroke-dasharray="'+dash+'"':''}/>`;
+      const box=(x,y,w,h,fill,stroke='none',r=0)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" stroke="${stroke}" stroke-width="2.5" fill="${fill}"/>`;
+      const dot=(x,y,r=4,color=ink)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${color}"/>`;
+      const text=(x,y,t,color=ink,size=21,anchor='middle')=>`<text x="${x}" y="${y}" fill="${color}" font-size="${size}" text-anchor="${anchor}" font-weight="600" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round">${t}</text>`;
+      const poly=(pts,color)=>`<polygon points="${pts}" fill="${color}"/>`;
+      function arrow(x,y,u,v,color=blue,at=1,w=3.5){
+        const dx=u-x,dy=v-y,L=Math.hypot(dx,dy),X=x+at*dx,Y=y+at*dy,co=dx/L,si=dy/L,h=Math.min(13,L*.3),r=h*.46;
+        return line(x,y,u,v,color,w)+poly([[X,Y],[X-h*co+r*si,Y-h*si-r*co],[X-h*co-r*si,Y-h*si+r*co]].join(' '),color);
+      }
+      const rad=deg=>Math.PI*deg/180,cos=x=>Math.cos(rad(x)),sin=x=>Math.sin(rad(x));
+      const surface=(x,y,u)=>line(x,y,u,y,ink,4)+Array.from({length:Math.floor((u-x)/14)},(_,i)=>line(x+10+i*14,y,x+i*14,y+10,grey,1.6)).join('');
+      let g='';
+      if(kind==='mirror'){
+        const x=260,y=189,D=+a,left=c==='L',dir=left?-1:1;
+        const on=(angle,r)=>[x+sin(angle)*r,y-cos(angle)*r];
+        function sector(lo,hi,r,label,d){
+          const p=on(lo,r),q=on(hi,r),m=on((lo+hi)/2,d);
+          return `<path d="M${p} A${r} ${r} 0 0 1 ${q}" stroke="${teal}" stroke-width="2.5" fill="none"/>`+text(m[0],m[1]+7,label,teal,23);
+        }
+        g=surface(30,y,490)+line(x,9,x,y,grey,2.4,'7 6')+text(x,224,'O');
+        if(!D){
+          g+=arrow(x,18,x,y,blue,.61,4)+text(206,68,'入射光',blue)+text(307,141,'法线',grey)+line(x+1,169,x+20,169,grey,2)+line(x+20,169,x+20,188,grey,2);
+        }else{
+          const L=Math.min(211,147/cos(D)),p=on(dir*D,L),q=on(-dir*D,L);
+          g+=arrow(...p,x,y,blue,.4)+arrow(x,y,...q,red,.75);
+          if(b==='labels')g+=sector(-90,-D,46,'①',91)+sector(-D,0,46,'②',91)+sector(0,D,46,'③',91)+sector(D,90,46,'④',91);
+          if(b==='names')g+=text(p[0]+13,p[1]-6,'A',blue)+text(q[0]-13,q[1]-6,'B',red)+text(x+18,25,'N')+text(48,177,'M');
+          if(b==='b')g+=sector(-D,D,66,D*2+'°',104);
+          if(b==='i')g+=sector(left?-D:0,left?0:D,52,D+'°',103);
+          if(b==='m'||b==='r'){
+            const onLeft=b==='m'?left:!left;
+            g+=sector(onLeft?-90:D,onLeft?-D:90,57,(90-D)+'°',111);
+          }
+        }
+        g+=dot(x,y);
+      }else if(kind==='panels'){
+        const refl=a==='reflect'||a==='arrow',normal=a==='direct';
+        for(let i=0;i<3;i++){
+          let x=88+172*i,y=refl?169:104,wrong=i===+b;
+          if(i)g+=line(x-86,12,x-86,223,'#dbe5ed',1.6);
+          g+=text(x,229,'甲乙丙'[i]);
+          if(refl){
+            const angle=[28,43,34][i],ang=wrong&&a==='reflect'?18:angle;
+            const xx=x+108*sin(ang),yy=y-108*cos(ang);
+            g+=surface(x-77,y,x+77)+line(x,y,x,22,grey,2,'6 5')+arrow(x-108*sin(angle),y-108*cos(angle),x,y,blue,.52);
+            g+=wrong&&a==='arrow'?arrow(xx,yy,x,y,red,.52):arrow(x,y,xx,yy,red,.65);
+          }else{
+            const side=a==='air',top=side?'水':'空气',bottom=side?'空气':a==='water'?'水':'玻璃';
+            const inc=normal?0:side?[21,30,36][i]:[49,42,53][i];
+            let out=Math.asin(sin(inc)*(side?4/3:a==='water'?.75:2/3))*180/Math.PI;
+            if(wrong)out=a==='side'?-out:normal?30:side?16:68;
+            const angle=normal?[-18,0,18][i]:0;
+            let field=box(-75,-69,150,69,side?water:'#fff')+box(-75,0,150,69,side?'#fff':water)+line(-75,0,75,0,ink,2.2)+line(0,-70,0,70,grey,2,'5 5');
+            const length=d=>Math.min(68/cos(d),70/Math.abs(sin(d)));
+            field+=arrow(-length(inc)*sin(inc),-length(inc)*cos(inc),0,0,blue,.53)+arrow(0,0,length(out)*sin(out),length(out)*cos(out),red,.72);
+            g+=`<g transform="translate(${x} ${y}) rotate(${angle})">${field}</g>`+text(x,22,top,grey,18)+text(x,199,bottom,ink,18);
+          }
+          g+=dot(x,y,3.2);
+        }
+      }else if(kind==='lens'){
+        // All rays are evaluated at the thin-lens plane. Dashed lines are extensions.
+        const cv=a==='convex',bad=Number(b),ox=260,oy=120,f=120,L=186;
+        g+=line(16,oy,504,oy,grey,1.8);
+        g+=cv?'<path d="M260 12 Q212 120 260 228 Q308 120 260 12 Z" fill="#d9f4ff" stroke="#468aaa" stroke-width="2.5"/>':
+          '<path d="M229 17 Q271 120 229 223 H291 Q249 120 291 17 Z" fill="#d9f4ff" stroke="#468aaa" stroke-width="2.5"/>';
+        const ray=(n,h,slopeIn,slopeOut,color)=>{
+          const y=oy+h,yi=y-L*slopeIn,yo=y+L*slopeOut;
+          g+=arrow(ox-L,yi,ox,y,color,.46,3.2)+arrow(ox,y,ox+L,yo,color,.51,3.2);
+          g+=text(48,yi+7+(cv?(n===1?-7:n===3?9:0):0),'①②③'[n-1],color,23);
+        };
+        if(!cv){
+          if(bad!==1)g+=line(ox,84,ox-f,oy,blue,2.2,'7 5');
+          g+=line(ox,156,ox+f,oy,teal,2.2,'7 5');
+        }
+        ray(1,-36,0,bad===1?(cv?0:.3):(cv?.3:-.3),blue);
+        ray(2,0,-.29,bad===2?.48:-.29,red);
+        ray(3,36,cv?.3:-.3,bad===3?(cv?-.30:.26):0,teal);
+        for(let p of [-1,0,1]){
+          const x=ox+f*p;
+          g+=dot(x,oy,4.4)+text(x+(p?0:14),oy+(p===1?25:24),p?'F':'O',ink,19);
+        }
+      }
+      else if(kind==='force'||kind==='slide'){
+        const block=(x,y,w,h,label='')=>box(x,y,w,h,sand,'#9a5e32',3)+(label?text(x+w/2,y+h/2+7,label):'');
+        const load=(x,y,t,colour=red)=>text(x,y,t,colour,21);
+        if(a==='slope'){
+          // 30° incline. The normal to this surface points down and right into the ramp.
+          g+=`<g transform="translate(251 128) rotate(-30)">${surface(-184,0,184)}${block(-72,-72,144,72)}</g>`;
+          const x=233,y=128-36*cos(30);
+          g+=dot(x,y)+arrow(x,y,x,208,blue)+text(x-20,210,'①',blue,24);
+          g+=dot(251,128)+arrow(251,128,297,128+92*cos(30),red)+text(319,213,'②',red,24);
+          g+=arrow(x,y,x-90*cos(30),y+45,teal)+text(128,147,'③',teal,24);
+        }else if(a==='wall'||a==='wallN'||a==='vertical'){
+          g+=box(322,18,42,202,'#dce6ee')+line(322,18,322,220)+block(202,76,119,88,a==='wallN'?'重 3 N':a==='vertical'?'重 4 N':'木块');
+          for(let t=22;t<=200;t+=17)g+=line(323,t+13,339,t,grey,1.5);
+          g+=arrow(68,120,202,120,red)+load(130,101,a==='wall'?'水平推力':a==='wallN'?'推力 8 N':'推力 10 N');
+          if(a==='vertical')g+=arrow(267,176,267,222,blue)+text(205,209,'匀速',blue);
+        }else if(kind==='force'){
+          const contact=a==='contact',up=a==='up',y=contact?126:178;
+          g+=surface(52,y,468)+block(188,y-72,144,71,contact?'木块':up?'重 14 N':'重 12 N');
+          if(contact)g+=dot(260,y)+arrow(260,y,260,215,red)+load(283,189,'F')+text(115,y-14,'桌面',grey,19);
+          else g+=(up?arrow(260,105,260,19,red):arrow(260,19,260,105,red))+load(343,66,up?'拉力 6 N':'压力 5 N');
+        }else if(a==='faster'){
+          for(let i=0;i<2;i++){
+            const x=131+258*i;
+            g+=surface(x-112,153,x+112)+block(x-43,88,86,64,'木块')+arrow(x-48,61,x+42,61,blue)+text(x,42,(i?4:2)+' m/s',blue);
+            g+=arrow(x-45,122,x-102,122,red)+load(x-70,104,i?'?':'4 N')+text(x,209,'甲乙'[i]);
+          }
+        }else{
+          const belt=['fast','slow','locked'].includes(a),left=a==='left';
+          if(belt){
+            g+=box(46,133,428,49,'#d8e8ee',ink,24);
+            for(const x of [71,449])g+=dot(x,157,17,'#fff')+dot(x,157,5);
+            g+=arrow(126,158,383,158,teal)+text(254,214,'带速 '+(a==='fast'?4:a==='slow'?1:2)+' m/s',teal);
+          }else g+=surface(37,133,483);
+          g+=block(200,72,120,60,'木块');
+          const speed=belt?(a==='fast'?1:a==='slow'?4:2)+' m/s':left?'匀速':'运动方向';
+          g+=arrow(left?318:202,50,left?202:318,50,blue)+text(260,32,speed,blue,20);
+          if(left)g+=arrow(200,103,62,103,red)+load(128,84,'拉力 6 N');
+          if(a==='net')g+=arrow(320,103,468,103,red)+load(394,84,'拉力 8 N')+arrow(194,190,292,190,teal)+text(357,197,'合力 3 N',teal);
+          if(a==='right')g+=text(257,186,'粗糙水平地面',grey);
+        }
+      }else if(kind==='float'){
+        // Vessel coordinates are identical in all frames. Only immersion changes.
+        const ys={rise:[144,96],sink:[96,144],emerge:[101,49],enter:[48,71],full:[49,90,143],leave:[143,90,49],half:[135,60],liquids:[124,124]}[a];
+        const n=ys.length,step=n===3?171:249,half=n===3?64:87;
+        ys.forEach((y,i)=>{
+          const x=260+(i-(n-1)/2)*step,liquid=a==='liquids'&&i===1?'盐水':'水';
+          g+=box(x-half,60,2*half,126,water)+`<path d="M${x-half} 21V186H${x+half}V21" fill="none" stroke="${ink}" stroke-width="3"/>`;
+          if(a==='liquids')g+=dot(x,y,27,'#995b29')+dot(x,y,24,'#f8c37d');
+          else{
+            if(a!=='rise'&&a!=='sink')g+=line(x,6,x,y-26,grey,2.6);
+            g+=box(x-26,y-26,52,52,'#f7c17e','#935925',2);
+          }
+          g+=line(x-half+1,60,x+half-1,60,blue,2.8);
+          g+=text(x,222,a==='liquids'?liquid:'甲乙丙'[i],ink,22);
+          if(a!=='liquids')g+=text(x-half+18,87,liquid,blue,17);
+          if(i<n-1&&a!=='liquids')g+=arrow(x+half+6,114,x+step-half-6,114,grey);
+          if(a==='rise'||a==='sink'){
+            const u=x+54;g+=arrow(u,y+(a==='rise'?22:-22),u,y+(a==='rise'?-22:22),red);
+          }
+        });
+      }
+      else if(kind==='wire'){
+        // Positive terminal is the longer plate, on the left. Wires meet only at filled nodes.
+        const lead=(x,y,u,v)=>line(x,y,u,v,ink,3);
+        const resistor=(x,y,t)=>box(x-40,y-18,80,36,'#fff6dc',ink)+text(x,y+8,t,ink,23);
+        const meter=(x,y,t,reverse=false,signs=false)=>{
+          let v=`<circle cx="${x}" cy="${y}" r="24" fill="${pale}" stroke="${blue}" stroke-width="3"/>`+text(x,y+8,t,blue,24);
+          if(signs)v+=text(x-37,y-9,reverse?'−':'+',ink,20)+text(x+37,y-9,reverse?'+':'−',ink,20);
+          return v;
+        };
+        const rail=(l,r,t,y=193)=>lead(l,t,l,y)+lead(r,t,r,y)+lead(l,y,253,y)+lead(267,y,r,y)+line(253,y-24,253,y+24,ink,3.3)+line(267,y-12,267,y+12,ink,5)+text(230,y+28,'+',ink,22)+text(290,y+28,'−',ink,22);
+        const node=(x,y)=>dot(x,y,5,ink);
+        if(['a1','a2','main','okA'].includes(a)){
+          const x=a==='main'?157:94,r=445;
+          const top=a==='a1'||a==='okA',bot=a==='a2';
+          g+=rail(50,477,92)+lead(50,92,x,92)+lead(r,92,477,92)+lead(x,36,x,145)+lead(r,36,r,145);
+          for(const [i,y] of [[0,36],[1,145]]){
+            const am=i?bot:top;
+            g+=lead(x,y,r,y)+resistor(am?331:(x+r)/2,y,i?'R₂':'R₁');
+            if(am)g+=meter(185,y,'A',false,a==='okA');
+          }
+          g+=node(x,92)+node(r,92);
+          if(a==='main')g+=meter(102,92,'A');
+        }else if(a==='parallelV'){
+          g+=rail(71,449,36);
+          for(const y of [36,96,151])g+=lead(71,y,449,y);
+          for(const y of [96,151])g+=node(71,y)+node(449,y);
+          g+=meter(260,36,'V')+resistor(260,96,'R₁')+resistor(260,151,'R₂');
+        }else if(['revA','inline','series'].includes(a)){
+          g+=rail(55,465,69)+lead(55,69,465,69);
+          if(a==='series')g+=resistor(142,69,'R₁')+meter(260,69,'A')+resistor(378,69,'R₂');
+          else g+=meter(172,69,a==='inline'?'V':'A',a==='revA',true)+resistor(343,69,'R');
+        }else{
+          const x=['v1','total','okV'].includes(a)?76:260,r=['v1','okV'].includes(a)?260:444;
+          g+=rail(51,468,117)+lead(51,117,468,117)+resistor(168,117,'R₁')+resistor(352,117,'R₂');
+          g+=lead(x,117,x,37)+lead(x,37,r,37)+lead(r,37,r,117)+node(x,117)+node(r,117);
+          g+=meter((x+r)/2,37,a==='shunt'?'A':'V',a==='revV',['revV','shunt','okV'].includes(a));
+        }
+      }else if(kind==='plot'){
+        // x and y scales are independent. Each tick represents one data interval.
+        const settings={
+          mass:['V / cm³','m / g',2,5],massValue:['V / cm³','m / g',10,18],massCompare:['V / cm³','m / g',2,3],
+          inverse:['m / g','V / cm³',4,2],ui:['I / A','U / V',.1,1],uiValue:['I / A','U / V',.2,2],
+          iu:['U / V','I / A',2,.2],iuCompare:['U / V','I / A',2,.2],uiArea:['I / A','U / V',.1,2],
+          uiPower:['I / A','U / V',.2,1],uiTriangle:['I / A','U / V',1,2],pt:['t / s','P / W',2,50],
+          fs:['s / m','F / N',2,2],vt:['t / s','v / (m/s)',2.5,1],st:['t / s','s / m',2,3],gm:['m / kg','G / N',1,10]
+        };
+        const [X,Y,dx,dy]=settings[a],x=i=>100+93*i,y=i=>194-37*i;
+        const compare=a.endsWith('Compare'),constant=['fs','pt','vt'].includes(a);
+        const area=['uiPower','uiArea','uiTriangle'].includes(a)||constant;
+        const px=2,py=a==='uiTriangle'||a==='gm'?2:3;
+        const num=n=>String(Number(n.toFixed(2)));
+        if(area){
+          if(a==='uiTriangle')g+=poly([[x(0),y(0)],[x(px),y(py)],[x(px),y(0)]].join(' '),'#ffda97');
+          else g+=box(x(0),y(py),x(px)-x(0),y(0)-y(py),'#ffe3ad');
+        }
+        for(let i=1;i<=4;i++){
+          g+=line(x(0),y(i),x(3),y(i),'#d6e3e9',1.5)+line(x(0)-6,y(i),x(0),y(i),ink,2)+text(x(0)-13,y(i)+7,num(i*dy),ink,19,'end');
+          if(i<4)g+=line(x(i),y(0),x(i),y(4),'#d6e3e9',1.5)+line(x(i),y(0),x(i),y(0)+6,ink,2)+text(x(i),y(0)+28,num(i*dx),ink,19);
+        }
+        g+=arrow(x(0),y(0),x(0),13,ink,1,2.6)+arrow(x(0),y(0),425,y(0),ink,1,2.6);
+        g+=text(115,25,Y,ink,21,'start')+text(435,201,X,ink,19,'start')+text(84,216,'0',ink,19);
+        const guide=(m,n)=>line(x(m),y(n),x(m),y(0),grey,2,'6 5')+line(x(0),y(n),x(m),y(n),grey,2,'6 5');
+        if(compare){
+          g+=guide(2,4)+guide(2,2)+line(x(0),y(0),x(2),y(4),blue,3.8)+line(x(0),y(0),x(3),y(3),teal,3.8);
+          g+=text(x(2)+22,y(4)+7,'甲',blue,21)+text(x(3)+22,y(3)+7,'乙',teal,21)+dot(x(2),y(2),4.5,teal)+dot(x(2),y(4),4.5,blue);
+        }else if(constant){
+          g+=line(x(0),y(py),x(px),y(py),blue,4)+line(x(px),y(py),x(px),y(0),red,2.6,'6 4')+dot(x(px),y(py),5,blue);
+        }else{
+          const end=py===2?3:2.64;
+          g+=guide(px,py)+line(x(0),y(0),x(end),y(end*py/px),blue,3.8)+dot(x(px),y(py),5.8,red)+text(x(px)+19,y(py)+19,'P',red,22);
+        }
+      }else throw Error('Unknown classroom diagram '+spec);
+      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 238" data-scene="${kind}" font-family="Arial,Microsoft YaHei,Noto Sans CJK SC,sans-serif" role="img" aria-label="物理题示意图">${g}</svg>`;
+    }
+
+    const heatTopic='电功与电热';
+    formulaHandbook.push({
+      id:'f20b',category:'电学·焦耳定律',categoryIcon:'♨️',expr:'Q = W',name:'纯电阻电路的电热',
+      symbols:'Q 表示产生的热量，W 表示消耗的电能，两者的单位均为焦耳。',
+      unitsDetail:'Q　电流产生的热量（J）\nW　消耗的电能（J）',
+      otherMethods:'纯电阻电路中，电能全部转化为内能，Q = W = UIt = I²Rt。\n电动机正常带动负载时，部分电能用来做机械功，Q < W。\n电热丝给水加热时，只有产生的热量全部被水吸收，才有 Q吸 = Q = W。'
+    });
+    const heatItems=[
+      ['n126','纯电阻电路的电热','纯电阻电路中，电热 Q 与消耗的电能 W 有何关系？',
+        ['W','2W','W/2','0'],'纯电阻电路中的电能全部转化为内能，所以 Q = W。两个量的单位都是焦耳（J）。'],
+      ['n127','电热丝的产热量','纯电阻电热丝两端电压为 12 V，电流为 2 A。通电 5 s 产生多少热量？',
+        ['120 J','24 J','60 J','30 J'],'电热丝消耗的电能全部转化为内能，Q = W = UIt = 12 × 2 × 5 J = 120 J。'],
+      ['n128','电动机的产热量','电动机消耗 500 J 电能，输出机械功 400 J，其余全部转化为内能。产热多少？',
+        ['100 J','500 J','400 J','900 J'],'消耗的电能分为机械功和电热两部分。Q = 500 J − 400 J = 100 J。'],
+      ['n129','产热与吸热','纯电阻电热丝消耗 500 J 电能，水吸收了所产热量的 80%。水吸热多少？',
+        ['400 J','500 J','100 J','625 J'],'电热丝产热 Q = W = 500 J。水只吸收其中的 80%，所以 Q吸 = 500 J × 80% = 400 J。']
+    ];
+    for(const [id,point,prompt,options,why] of heatItems){
+      const path=pathFor('18.4',heatTopic,point),formula=id==='n126',answer=options[0];
+      const linked=formula||id==='n127'?'heat/pure':'heat/'+id;
+      paths.set(id,path);
+      leakage[id]=linked;
+      CONCEPT_MAP[id]={key:linked,max:1};
+      questionBank.push({id,topic:heatTopic,category:'电学',domain:'电学',questionType:formula?'formula':'calculation',
+        conceptId:linked,prompt,components:formula?['Q','=','?']:['?'],blanks:[{idx:formula?2:0,answer,options}],
+        fullFormula:formula?'Q = W':answer,unitInfo:point,otherMethods:why,handbookRef:'f20b',
+        source:['原创课堂变式 · 焦耳定律'],change:'新增电功与电热练习'});
+    }
+
+
     function answerKey(q){
       if(q.numeric)return q.id+'@'+(q.figureCase??'具体参数');
       if(leakage[q.id])return leakage[q.id];
@@ -1527,11 +1889,13 @@ body{min-height:0;}
       return fingerprint(a)!==fingerprint(b);
     }
     function teachingDiagram(kind){
+      if(kind.startsWith('class/'))return sceneSVG(kind.slice(6));
       const line=(x,y,a,b,c='#607790',w=2)=>`<path d="M${x} ${y}L${a} ${b}" stroke="${c}" stroke-width="${w}"/>`;
       const label=(x,y,t,c='#192f4a')=>`<text x="${x}" y="${y}" font-size="18" font-weight="600" fill="${c}" text-anchor="middle">${t}</text>`;
       const arrow=(x,y,b,c='#dd542b')=>line(x,y,b,y,c,3)+`<path d="M${b-10} ${y-6}l11 6 -11 6" fill="${c}"/>`;
       const flame=x=>`<rect x="${x-6}" y="70" width="12" height="41" rx="2" fill="#db623b"/><path d="M${x} 42q-20 28 0 28q16 0 0-28" fill="#ffa321"/>`;
-      const lens=`<path d="M240 12 Q207 80 240 148 Q273 80 240 12" fill="#bfeaff" stroke="#247aad" stroke-width="2"/>`;
+      const halfHeight=kind==='focus'?56:68;
+      const lens=`<path d="M240 ${86-halfHeight} Q207 86 240 ${86+halfHeight} Q273 86 240 ${86-halfHeight}" fill="#bfeaff" stroke="#247aad" stroke-width="2"/>`;
       let b='';
       if(['pitch','amplitude'].includes(kind)){
         for(let j=0;j<2;j++){
@@ -1546,22 +1910,41 @@ body{min-height:0;}
         b='<path d="M55 120v-24h26l14-23h44l16 23h24v24z" fill="#3167ab"/><circle cx="81" cy="121" r="13"/><circle cx="151" cy="121" r="13"/><rect x="232" y="26" width="18" height="109" fill="#1e9384"/><path d="M325 135v-78l56-37 55 37v78" fill="#e5c7a2"/>'+line(25,135,460,135)+label(380,93,'校园')+label(242,159,'隔声屏');
       }else if(kind==='mirror'){
         b+=line(32,132,448,132,'#3c6c8e',6)+line(240,15,240,131)+line(54,25,240,132,'#da533c',3)+'<path d="M157 77l17 17 -23-4" fill="#da533c"/><path d="M181 132a59 59 0 0 1 8-29" fill="none" stroke="#9255cc" stroke-width="2"/>'+label(134,115,'30°')+label(273,28,'法线');
+      }else if(kind==='up'){
+        // u = 132, v = 198. Both the flame and its inverted image lie on the ray through O.
+        b+=line(13,86,472,86,'#607790',1.8)+lens;
+        b+=line(438,12,438,160,'#567797',6)+line(425,86,451,86,'#0c507b',4);
+        b+=label(386,42,'光屏')+line(411,36,435,36)+label(368,75,'光屏中心')+label(107,30,'烛焰');
+        b+='<rect x="102" y="70" width="12" height="72" rx="2" fill="#d36336"/>';
+        const fire='<path d="M0 -12 C-1 -6 -10 1 -7 8 Q0 16 7 8 C11 0 1 -5 0 -12Z" fill="#ffb12b" stroke="#d76a1d" stroke-width="1.5"/>';
+        b+='<g transform="translate(108 58)">'+fire+'</g><g transform="translate(438 128) scale(-1.5)">'+fire+'</g>';
+        b+=line(108,58,438,128,'#c44b25',2.2)+'<path d="M178 67l10 8 -13 3Z M310 95l10 8 -13 3Z" fill="#c44b25"/>';
+        b+='<circle cx="240" cy="86" r="3.5" fill="#1c364c"/>'+label(243,73,'O')+label(360,142,'烛焰的像');
+      }else if(kind==='focus'){
+        // One cm per tick. O and P use the same scale as the principal axis.
+        const X=cm=>240+(cm-20)*14;
+        b+=lens+line(11,86,471,86);
+        for(let cm=5;cm<=35;cm++){
+          const x=X(cm),major=cm%5===0;
+          b+=line(x,86,x,major?100:93,'#26455d',major?2.1:1.3);
+          if(major)b+=label(x,165,cm);
+        }
+        for(const cm of [20,30])b+='<path d="M'+X(cm)+' 100V149" fill="none" stroke="#405d75" stroke-dasharray="4 4" stroke-width="1.6"/>';
+        for(const y of [38,134]){
+          b+=line(14,y,X(20),y,'#dd542b',2.6)+arrow(97,y,122)+line(X(20),y,X(30),86,'#dd542b',2.6);
+        }
+        b+=label(450,136,'cm')+label(X(20),74,'O')+label(X(30)+6,72,'P');
+        for(const cm of [20,30])b+='<circle cx="'+X(cm)+'" cy="86" r="3.7" fill="#15395a"/>';
       }else{
         b+=line(12,86,470,86)+lens;
-        if(kind==='focus'){
-          for(let y of [38,86,134])b+=arrow(22,y,238)+line(240,y,383,86,'#e87430',2);
-          b+=label(239,168,'20 cm')+label(383,122,'30 cm')+label(383,72,'P')+label(269,107,'O');
-        }else{
-          for(const [x,t] of [[80,'2F'],[160,'F'],[320,'F'],[400,'2F']])b+=line(x,81,x,92)+label(x,133,t);
-          if(kind==='move')b+=flame(31)+label(31,34,'甲')+arrow(50,54,119)+label(121,34,'乙')+line(121,62,121,105)+line(370,15,370,150,'#556985',6)+label(376,169,'光屏');
-          if(kind==='near')b+=flame(189)+label(80,56,'甲侧')+label(393,56,'乙侧');
-          if(kind==='between')b+=flame(120);
-          if(kind==='swap'||kind==='cover'||kind==='up'){
-            b+=flame(108)+line(444,10,444,158,'#567797',6)+label(445,169,'光屏');
-            if(kind==='swap')b+=label(125,28,'物')+label(347,40,'原来成放大的像');
-            if(kind==='cover')b+='<rect x="215" y="10" width="48" height="76" fill="#31445c"/>'+label(167,32,'遮光纸');
-            if(kind==='up')b+='<circle cx="443" cy="54" r="9" fill="#d94732"/>'+line(445,86,470,86,'#1a6392',3)+label(368,36,'像偏上')+label(365,77,'中心线');
-          }
+        for(const [x,t] of [[80,'2F'],[160,'F'],[320,'F'],[400,'2F']])b+=line(x,81,x,92)+label(x,133,t);
+        if(kind==='move')b+=flame(31)+label(31,34,'甲')+arrow(50,54,119)+label(121,34,'乙')+line(121,62,121,105)+line(370,15,370,150,'#556985',6)+label(376,169,'光屏');
+        if(kind==='near')b+=flame(189)+label(80,56,'甲侧')+label(393,56,'乙侧');
+        if(kind==='between')b+=flame(120);
+        if(kind==='swap'||kind==='cover'){
+          b+=flame(108)+line(444,10,444,158,'#567797',6)+label(445,169,'光屏');
+          if(kind==='swap')b+=label(125,28,'物')+label(347,40,'原来成放大的像');
+          if(kind==='cover')b+='<rect x="215" y="10" width="48" height="76" fill="#31445c"/>'+label(167,32,'遮光纸');
         }
       }
       return '<svg viewBox="0 0 480 174" xmlns="http://www.w3.org/2000/svg" aria-label="实验示意图">'+b+'</svg>';
@@ -3200,6 +3583,7 @@ body{min-height:0;}
       showModal(`
         <div class="modal-handle"></div>
         <h3>${f.name}</h3>
+        ${f.diagram?'<div class="instrument-figure">'+teachingDiagram(f.diagram)+'</div>':''}
         <div class="handbook-detail-expr">${renderHandbookFormula(f.expr)}</div>
         <div style="white-space:pre-line; background:#F8FAFC; border-radius:12px; padding:12px; margin:10px 0; line-height:1.6;">${escapeHTML(f.unitsDetail || f.symbols)}</div>
         <p style="white-space:pre-line;color:var(--text-secondary);">${escapeHTML(f.otherMethods)}</p>
@@ -4580,7 +4964,7 @@ body{min-height:0;}
       const result=extra.timeout?'超时':ok?'正确':'答错';
       const assisted=!!extra.hint,independent=!assisted&&s.mode!=='错题重练'&&a.opts.parent!=='错题重练';
       const row={id:a.id,studentId:id,className:p?.className||'',name:p?.name||id,number:p?.number||'',at:Date.now(),mode:s.mode,session:s.id,order:a.order,
-        questionId:q.id,path:q.path,variant:q.variantGroup||q.path?.pointId,answerGroup:q.answerGroup||q.id,blank:q.blankIndex,diagram:q.diagram,caseIndex:q.figureCase,
+        questionId:q.id,path:q.path,topic:q.topic,variant:q.variantGroup||q.path?.pointId,answerGroup:q.answerGroup||q.id,blank:q.blankIndex,diagram:q.diagram,caseIndex:q.figureCase,
         instrument:q.figure,range:instrumentRange(q),params:q.figure?instrumentCases[q.figure]?.[q.figureCase]:undefined,answerUnit:q.answerUnit,tolerance:q.numericTolerance,
         prompt:bodyText(q.prompt),components:q.components,choices:a.choices,correctAnswer:String(q.answer),studentAnswer:String(q.rawValue??value??''),result,
         first:true,hint:assisted,independent,limitMs:a.limit,ms:extra.timeout&&a.limit!=null?a.limit:elapsed,...a.opts,...extra};
@@ -4971,6 +5355,9 @@ herein are the property of their respective owners. */
       host.innerHTML=`<div class="tools"><select id="bankGrade" aria-label="年级"><option value="">全部年级</option><option value="8">八年级</option><option value="9">九年级</option></select>
       <select id="bankBook" aria-label="册别"></select><select id="bankChap" aria-label="章节"></select>
       <button id="exportBank">导出分类表</button><button id="drill" class="on">章节练习</button></div>
+      <div id="sceneTools" class="tools"><strong>专题练习</strong>
+        <select id="sceneTopic" aria-label="选择练习专题"></select><button id="sceneDrill" class="on">开始练习</button>
+        <small>按上方范围筛选本批新题，每组最多 10 题。</small></div>
       <div class="tools"><button id="showGaps">查看考查点</button><button id="showOthers">独立读数与换算</button><small>主库 ${questionBank.length} 道，含原题 332 道。新增题不设难度。</small></div>
       <div id="bankCounts" class="deskList"></div><small id="bankHelp"></small>`;
       const grade=$d('#bankGrade'),book=$d('#bankBook'),chapter=$d('#bankChap');
@@ -4993,6 +5380,17 @@ herein are the property of their respective owners. */
       const fields=p=>[p.book,p.chapterTitle,p.sectionTitle,p.core,p.point];
       function render(){
         const n=Number(chapter.value),nums=n?[n]:chapters(),list=questionBank.filter(q=>nums.includes(q.path.chapter));
+        const menu=$d('#sceneTopic'),last=menu.value,subset=list.filter(q=>q.topic);
+        const topics=[...Object.values(diagramTopics),heatTopic].filter(t=>subset.some(q=>q.topic===t));
+        menu.innerHTML=`<option value="">本批新题 · ${subset.length} 题</option>`+topics.map(t=>`<option value="${t}">${t} · ${subset.filter(q=>q.topic===t).length} 题</option>`).join('');
+        if(topics.includes(last))menu.value=last;
+        $d('#sceneTools').hidden=view===2;
+        $d('#sceneDrill').disabled=!subset.length;
+        click('#sceneDrill',()=>{
+          if(!currentUsername)return alert('请先选择答题学生');
+          const chosen=menu.value?subset.filter(q=>q.topic===menu.value):subset;
+          if(chosen.length){desk.close();startDrill(chosen,menu.value||'专题练习')}
+        });
         const rows=nums.map(i=>{
           const qs=list.filter(q=>q.path.chapter===i),inv=inventory(qs),pts=pointsFor(qs);
           return [i+' '+syllabus[i-1][0],qs.length,qs.filter(q=>q.id.startsWith('n')).length,qs.filter(q=>q.numeric).length,inv.pairs,pts.filter(xs=>xs.length===1).length,qs.filter(q=>!q.pkEligible).length];
@@ -5016,7 +5414,7 @@ herein are the property of their respective owners. */
       chapter.onchange=render;book.onchange=fill;grade.onchange=setBooks;setBooks();
     }
 
-    function startDrill(list){
+    function startDrill(list,title='章节练习'){
       const questions=shuffleArray(list).slice(0,10).map(q=>prepareQuestion(q));
       if(!questions.length)return;
       drill=session('专项训练');const s=drill;
@@ -5025,7 +5423,7 @@ herein are the property of their respective owners. */
         if(drill!==s)return;
         if(index===questions.length){drill=null;desk.close();showToast('本次专项训练答对 '+hits+' / '+index+' 题','success');return}
         const q=questions[index++];
-        desk.innerHTML=`<header><strong>章节练习　${esc(labelFor(s.owner))}　${index} / ${questions.length}</strong><button id="quit">退出练习</button></header><main><div class="question-prompt">${q.prompt}</div><div class="formula-display"></div><div class="options-grid"></div><div id="response"></div></main>`;
+        desk.innerHTML=`<header><strong>${esc(title)}　${esc(labelFor(s.owner))}　${index} / ${questions.length}</strong><button id="quit">退出练习</button></header><main><div class="question-prompt">${q.prompt}</div><div class="formula-display"></div><div class="options-grid"></div><div id="response"></div></main>`;
         if(!desk.open)desk.showModal();click('#quit',()=>{drill=null;desk.close()});
         const form=$d('.formula-display'),buttons=$d('.options-grid');
         const submit=(answer,btn)=>{
@@ -5037,7 +5435,7 @@ herein are the property of their respective owners. */
         };
         form.innerHTML=renderComponents(q.components,q.blankIndex);
         shuffleArray(q.options).forEach(opt=>{const b=document.createElement('button');b.className='option-btn';b.dataset.value=opt;b.innerHTML=renderFormulaText(opt);b.onclick=()=>submit(opt,b);buttons.append(b)});
-        mountInstrument(q,form,buttons,submit);mark(s,q,{},buttons);
+        mountInstrument(q,form,buttons,submit);mark(s,q,{practice:title},buttons);
       };next();
     }
     desk.addEventListener('cancel',()=>{drill=null});
