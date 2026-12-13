@@ -353,6 +353,24 @@ body{min-height:0;}
         grid-template-rows: auto 1fr 1fr auto;
         grid-template-areas: "prompt prompt" "figure answer" "figure options" "feedback feedback";
       }
+      .view .card.question-card:has(svg[data-optic="focus"]):has(.numeric-grid) {
+        grid-template-rows: auto auto auto auto;
+        align-items: center;
+      }
+      .view .card.question-card:has(svg[data-optic="camera"]) {
+        grid-template-rows:auto auto auto;
+        grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);
+        grid-template-areas:"prompt prompt" "figure options" "feedback feedback";
+        align-items:center;
+      }
+      .view .card.question-card:has(svg[data-optic="camera"]) .instrument-answer {display:none}
+      .view .card.question-card:has(svg[data-optic="camera"]) > .options-grid {
+        grid-template-columns: minmax(0,1fr) !important;
+      }
+      .view .card.question-card:has(svg[data-optic="camera"]) > .options-grid > button {
+        font-size:clamp(24px,1.92vw,49px) !important;
+        padding:.36em .25em !important;
+      }
       .question-card > .question-prompt { grid-area: prompt; }
       .question-card > .formula-display:has(.instrument-figure) { display: contents !important; }
       .question-card .formula-display .instrument-figure { grid-area: figure; max-width: none; }
@@ -1454,7 +1472,7 @@ body{min-height:0;}
         q.blanks=[{idx:0,answer:opts[q.id==='q256'?2:1],options:opts}];
       }
     }
-    const extraQuestions=`5.3 实验现象分析 遮挡部分透镜|屏上已有清晰实像。用不透光纸挡住凸透镜上半部，像怎样变？|完整但变暗|只剩上半部|只剩下半部|大小变为一半|每个物点仍有光经透镜其余部分到达像点，通过的光减少。|cover
+    const extraQuestions=`5.3 实验现象分析 遮挡部分透镜|屏上已有清晰实像。用不透光纸从前方挡住凸透镜上半部，像怎样变？|完整但变暗|只剩上半部|只剩下半部|大小变为一半|每个物点仍有光经透镜其余部分到达像点，通过的光减少。|cover
 5.3 实验现象分析 物屏对调|屏上原有放大的清晰实像。透镜不动，物屏互换后成什么像？|倒立、缩小的实像|倒立、放大的实像|正立、放大的虚像|不能成像|光路可逆，物距和像距互换，像由放大变为缩小。|swap
 5.3 实验现象分析 物屏对调|照相机原理实验中屏上成缩小的像。透镜不动，物屏互换后呢？|放大的实像|缩小的实像|等大的实像|放大的虚像|物屏互换，光路可逆。原像距变为物距。
 5.3 动态变化 物距与像距|屏上原有清晰像。透镜不动，蜡烛从甲移到乙，光屏应怎样移？|向右移|向左移|保持不动|向上移|物距减小且仍大于焦距，像距增大。|move
@@ -1468,7 +1486,7 @@ body{min-height:0;}
 5.3 成像性质 焦点位置|烛焰恰在凸透镜焦平面上，能在另一侧光屏上得到清晰像吗？|不能|一定能|只能得到等大的像|只能得到缩小的像|同一物点发出的光经透镜后平行，不能在有限远的光屏上会聚。
 5.2 生活中的透镜 照相机成像|照相机正常拍摄远处景物，传感器上成什么像？|倒立缩小的实像|正立缩小的实像|正立放大的虚像|倒立放大的实像|被摄远景位于镜头二倍焦距以外。
 5.2 生活中的透镜 投影仪成像|投影屏上要得到放大的实像，投影片放在哪里？|焦点与二倍焦距之间|焦点内|二倍焦距以外|恰在焦点上|物距大于一倍焦距且小于二倍焦距时，成放大的实像。
-5.1 透镜对光的作用 焦距测量|平行于主光轴的光会聚于图中的 P 点，焦距多大？|10 cm|20 cm|30 cm|50 cm|每小格为 1 cm。光心 O 在 20 cm 处，焦点 P 在 30 cm 处，焦距 OP = 30 cm − 20 cm = 10 cm。|focus
+5.1 透镜对光的作用 焦距测量|平行于主光轴的光会聚于 P。按刻度尺估读要求，焦距应记为多少？|10.0 cm|10 cm|20.0 cm|30.0 cm|分度值为 1 cm，估读到 0.1 cm。光心 O 在 20.0 cm 处，焦点 P 在 30.0 cm 处。焦距 OP = 30.0 cm − 20.0 cm = 10.0 cm，末位的 0 要保留。|focus
 5.3 动态变化 像的大小|固定投影镜头，投影片稍靠近镜头且仍在焦点外，清晰像怎样变？|变大|变小|大小不变|变成虚像|物距减小且仍成实像，像距增大，像变大。
 2.1 声音产生 振动发声|用手按住正在发声的鼓面，声音迅速消失的原因是？|鼓面停止振动|空气消失|声音变成超声|鼓面温度降低|发声体振动停止，发声随之停止。
 2.1 声音传播 固体传声|用拉紧的棉线做土电话，连接两只纸杯传声的主要介质是什么？|棉线|真空|光线|电流|拉紧的棉线能把振动从一个杯底传给另一个杯底。
@@ -1612,6 +1630,37 @@ body{min-height:0;}
       formulaHandbook.push({id:item.handbookRef,name:point+' · '+serial,category:item.category,categoryIcon:'📐',expr:answer,unitsDetail:prompt,symbols:why,otherMethods:why,diagram});
       return item;
     });
+    // The protractor-style square is drawn in the same local frame as the two perpendicular lines.
+    function corner(x,y,dx,dy,color='#465f76',plain=false){
+      return `<path data-right-angle="true" d="M${x+dx} ${y}v${dy}h${-dx}" fill="${plain?'#fff':'none'}" stroke="${color}" stroke-width="2.5" stroke-linejoin="miter"/>`;
+    }
+    function focusDiagram([o,p]){
+      const X=cm=>240+(cm-20)*14;
+      const point=(x,y,txt)=>`<text x="${x}" y="${y}" fill="#19364d" font-size="18" font-weight="600" text-anchor="middle">${txt}</text>`;
+      function ray(x,y,u,v){
+        const a=Math.atan2(v-y,u-x)*180/Math.PI,tx=x+(u-x)*.53,ty=y+(v-y)*.53;
+        return `<path d="M${x} ${y}L${u} ${v}" stroke="#d34820" stroke-width="2.8"/><path data-ray-arrow="true" transform="translate(${tx} ${ty}) rotate(${a})" d="M7 0L-6 -5.5V5.5Z" fill="#d34820"/>`;
+      }
+      let g=`<path d="M${X(o)} 28q-33 58 0 116q33 -58 0 -116Z" fill="#bfeaff" stroke="#247aad" stroke-width="2"/>
+        <path d="M11 86H471" stroke="#415f78" stroke-width="2"/>`;
+      for(let i=5;i<=35;i++){
+        const large=i%5===0;
+        g+=`<path d="M${X(i)} 86v${large?14:8}" stroke="#213e56" stroke-width="${large?2:1.4}"/>`;
+        if(large)g+=point(X(i),168,i);
+      }
+      for(const y of [39,133])g+=ray(14,y,X(o),y)+ray(X(o),y,X(p),86);
+      for(const cm of [o,p])g+=`<path d="M${X(cm)} 86V150" fill="none" stroke="#3c607a" stroke-dasharray="4 4" stroke-width="1.6"/>
+        <circle cx="${X(cm)}" cy="86" r="3.4" fill="#132e42"/>`;
+      g+=point(450,135,'cm')+point(X(o),73,'O')+point(X(p)+6,72,'P');
+      return `<svg viewBox="0 0 480 178" data-optic="focus" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="平行光通过凸透镜会聚于 P，主光轴带有厘米刻度">${g}</svg>`;
+    }
+    function matchesReading(q,raw){
+      const decimals=q.figure==='focalScale'?1:['ruler0','rulerOffset'].includes(q.figure)?2:null;
+      return /^\d+(?:\.\d+)?$/.test(raw)&&(decimals===null||raw.split('.')[1]?.length===decimals)
+        &&Math.abs(Number(raw)-Number(q.answer))<=(q.numericTolerance||0)+1e-8;
+    }
+
+
     function sceneSVG(spec){
       const [kind,a,b,c]=spec.split(' ');
       const ink='#20354c',blue='#145fae',red='#c24d21',teal='#007e77',grey='#647990',pale='#e3f1fc',sand='#fff0da',water='#d9f1fb';
@@ -1634,10 +1683,11 @@ body{min-height:0;}
           const p=on(lo,r),q=on(hi,r),m=on((lo+hi)/2,d);
           return `<path d="M${p} A${r} ${r} 0 0 1 ${q}" stroke="${teal}" stroke-width="2.5" fill="none"/>`+text(m[0],m[1]+7,label,teal,23);
         }
-        g=surface(30,y,490)+line(x,9,x,y,grey,2.4,'7 6')+text(x,224,'O');
+        g=surface(30,y,490)+line(x,9,x,y,grey,2.4,'7 6')+text(x,231,'O');
         if(!D){
-          g+=arrow(x,18,x,y,blue,.61,4)+text(206,68,'入射光',blue)+text(307,141,'法线',grey)+line(x+1,169,x+20,169,grey,2)+line(x+20,169,x+20,188,grey,2);
+          g+=arrow(x,48,x,y,blue,.61,4)+text(205,88,'入射光',blue)+text(302,30,'法线',grey)+corner(x,y,20,-20);
         }else{
+          g+=line(x,y,x,y+21,grey,2.4,'5 3')+corner(x,y,17,17,grey,true);
           const L=Math.min(211,147/cos(D)),p=on(dir*D,L),q=on(-dir*D,L);
           g+=arrow(...p,x,y,blue,.4)+arrow(x,y,...q,red,.75);
           if(b==='labels')g+=sector(-90,-D,46,'①',91)+sector(-D,0,46,'②',91)+sector(0,D,46,'③',91)+sector(D,90,46,'④',91);
@@ -1659,7 +1709,7 @@ body{min-height:0;}
           if(refl){
             const angle=[28,43,34][i],ang=wrong&&a==='reflect'?18:angle;
             const xx=x+108*sin(ang),yy=y-108*cos(ang);
-            g+=surface(x-77,y,x+77)+line(x,y,x,22,grey,2,'6 5')+arrow(x-108*sin(angle),y-108*cos(angle),x,y,blue,.52);
+            g+=surface(x-77,y,x+77)+line(x,22,x,y+20,grey,2,'6 4')+corner(x,y,16,16,grey,true)+arrow(x-108*sin(angle),y-108*cos(angle),x,y,blue,.52);
             g+=wrong&&a==='arrow'?arrow(xx,yy,x,y,red,.52):arrow(x,y,xx,yy,red,.65);
           }else{
             const side=a==='air',top=side?'水':'空气',bottom=side?'空气':a==='water'?'水':'玻璃';
@@ -1668,7 +1718,8 @@ body{min-height:0;}
             if(wrong)out=a==='side'?-out:normal?30:side?16:68;
             const angle=normal?[-18,0,18][i]:0;
             let field=box(-75,-69,150,69,side?water:'#fff')+box(-75,0,150,69,side?'#fff':water)+line(-75,0,75,0,ink,2.2)+line(0,-70,0,70,grey,2,'5 5');
-            const length=d=>Math.min(68/cos(d),70/Math.abs(sin(d)));
+            field+=corner(0,0,15,-15,grey);
+            const length=d=>d===0?51:Math.min(68/cos(d),70/Math.abs(sin(d)));
             field+=arrow(-length(inc)*sin(inc),-length(inc)*cos(inc),0,0,blue,.53)+arrow(0,0,length(out)*sin(out),length(out)*cos(out),red,.72);
             g+=`<g transform="translate(${x} ${y}) rotate(${angle})">${field}</g>`+text(x,22,top,grey,18)+text(x,199,bottom,ink,18);
           }
@@ -1700,43 +1751,53 @@ body{min-height:0;}
       else if(kind==='force'||kind==='slide'){
         const block=(x,y,w,h,label='')=>box(x,y,w,h,sand,'#9a5e32',3)+(label?text(x+w/2,y+h/2+7,label):'');
         const load=(x,y,t,colour=red)=>text(x,y,t,colour,21);
+        // Applied forces on a block start at its centre. Pressure on another body starts at the contact.
+        const applied=(x,y,u,v)=>`<g data-force="block">${arrow(x,y,u,v,red,1,4)}${dot(x,y,5,red)}</g>`;
         if(a==='slope'){
-          // 30° incline. The normal to this surface points down and right into the ramp.
-          g+=`<g transform="translate(251 128) rotate(-30)">${surface(-184,0,184)}${block(-72,-72,144,72)}</g>`;
+          g+=`<g transform="translate(251 128) rotate(-30)">${surface(-184,0,184)}${block(-72,-72,144,72)}${corner(0,0,24,24,red,true)}</g>`;
           const x=233,y=128-36*cos(30);
-          g+=dot(x,y)+arrow(x,y,x,208,blue)+text(x-20,210,'①',blue,24);
-          g+=dot(251,128)+arrow(251,128,297,128+92*cos(30),red)+text(319,213,'②',red,24);
-          g+=arrow(x,y,x-90*cos(30),y+45,teal)+text(128,147,'③',teal,24);
+          g+=arrow(x,y,x,208,blue)+text(x-20,210,'①',blue,24);
+          g+=arrow(251,128,297,128+92*cos(30),red)+dot(251,128)+text(319,213,'②',red,24);
+          g+=arrow(x,y,x-90*cos(30),y+45,teal)+dot(x,y)+text(128,147,'③',teal,24);
         }else if(a==='wall'||a==='wallN'||a==='vertical'){
-          g+=box(322,18,42,202,'#dce6ee')+line(322,18,322,220)+block(202,76,119,88,a==='wallN'?'重 3 N':a==='vertical'?'重 4 N':'木块');
-          for(let t=22;t<=200;t+=17)g+=line(323,t+13,339,t,grey,1.5);
-          g+=arrow(68,120,202,120,red)+load(130,101,a==='wall'?'水平推力':a==='wallN'?'推力 8 N':'推力 10 N');
-          if(a==='vertical')g+=arrow(267,176,267,222,blue)+text(205,209,'匀速',blue);
+          g+=box(358,18,41,203,'#dce6ee')+line(358,18,358,221)+block(166,68,192,104);
+          for(let t=22;t<=200;t+=17)g+=line(359,t+13,375,t,grey,1.5);
+          g+=text(213,127,a==='wallN'?'重 3 N':a==='vertical'?'重 4 N':'木块',ink,20);
+          g+=line(330,120,358,120,grey,2,'4 3')+corner(358,120,-17,17,grey);
+          g+=applied(262,120,334,120)+load(303,102,a==='wall'?'推力':a==='wallN'?'推力 8 N':'推力 10 N');
+          if(a==='vertical')g+=arrow(262,178,262,224,blue)+text(200,209,'匀速',blue);
         }else if(kind==='force'){
-          const contact=a==='contact',up=a==='up',y=contact?126:178;
-          g+=surface(52,y,468)+block(188,y-72,144,71,contact?'木块':up?'重 14 N':'重 12 N');
-          if(contact)g+=dot(260,y)+arrow(260,y,260,215,red)+load(283,189,'F')+text(115,y-14,'桌面',grey,19);
-          else g+=(up?arrow(260,105,260,19,red):arrow(260,19,260,105,red))+load(343,66,up?'拉力 6 N':'压力 5 N');
+          if(a==='contact'){
+            g+=surface(52,126,468)+block(188,54,144,72,'木块')+corner(260,126,22,22,red,true);
+            g+=arrow(260,126,260,215,red)+dot(260,126)+load(283,189,'F')+text(115,112,'桌面',grey,19);
+          }else{
+            const up=a==='up';
+            g+=surface(52,184,468)+block(150,56,220,128);
+            g+=text(203,127,up?'重 14 N':'重 12 N');
+            g+=line(260,120,260,184,grey,1.8,'5 4')+corner(260,184,17,-17,grey);
+            g+=applied(260,120,260,up?16:163)+load(315,up?97:145,up?'拉力 6 N':'下压 5 N');
+          }
         }else if(a==='faster'){
           for(let i=0;i<2;i++){
             const x=131+258*i;
-            g+=surface(x-112,153,x+112)+block(x-43,88,86,64,'木块')+arrow(x-48,61,x+42,61,blue)+text(x,42,(i?4:2)+' m/s',blue);
-            g+=arrow(x-45,122,x-102,122,red)+load(x-70,104,i?'?':'4 N')+text(x,209,'甲乙'[i]);
+            g+=surface(x-112,153,x+112)+block(x-43,89,86,64)+arrow(x-48,61,x+42,61,blue)+text(x,42,(i?4:2)+' m/s',blue);
+            g+=applied(x,121,x-102,121)+load(x-75,104,i?'?':'4 N')+text(x,209,'甲乙'[i]);
           }
         }else{
-          const belt=['fast','slow','locked'].includes(a),left=a==='left';
+          const belt=['fast','slow','locked'].includes(a),left=a==='left',net=a==='net';
           if(belt){
             g+=box(46,133,428,49,'#d8e8ee',ink,24);
             for(const x of [71,449])g+=dot(x,157,17,'#fff')+dot(x,157,5);
             g+=arrow(126,158,383,158,teal)+text(254,214,'带速 '+(a==='fast'?4:a==='slow'?1:2)+' m/s',teal);
           }else g+=surface(37,133,483);
-          g+=block(200,72,120,60,'木块');
+          g+=block(200,73,120,60,left||net?'':'木块');
           const speed=belt?(a==='fast'?1:a==='slow'?4:2)+' m/s':left?'匀速':'运动方向';
           g+=arrow(left?318:202,50,left?202:318,50,blue)+text(260,32,speed,blue,20);
-          if(left)g+=arrow(200,103,62,103,red)+load(128,84,'拉力 6 N');
-          if(a==='net')g+=arrow(320,103,468,103,red)+load(394,84,'拉力 8 N')+arrow(194,190,292,190,teal)+text(357,197,'合力 3 N',teal);
+          if(left)g+=applied(260,103,62,103)+load(128,84,'拉力 6 N');
+          if(net)g+=applied(260,103,468,103)+load(394,84,'拉力 8 N')+arrow(194,190,292,190,teal)+text(357,197,'合力 3 N',teal);
           if(a==='right')g+=text(257,186,'粗糙水平地面',grey);
         }
+
       }else if(kind==='float'){
         // Vessel coordinates are identical in all frames. Only immersion changes.
         const ys={rise:[144,96],sink:[96,144],emerge:[101,49],enter:[48,71],full:[49,90,143],leave:[143,90,49],half:[135,60],liquids:[124,124]}[a];
@@ -1941,6 +2002,39 @@ body{min-height:0;}
     }
 
 
+    const opticsTopic='凸透镜与照相机';
+    const focalPath=paths.get('n15');
+    // Locations on the same 1 cm scale, in cm. The lens centre is on a numbered tick.
+    instrumentCases.focalScale=[[20,30.5],[20,27.5],[20,28.5],[20,29.5],[20,31.5],[20,32.5],[20,28],[20,32]];
+    function focusReading([o,p]){
+      const answer=(p-o).toFixed(1),tolerance=Number.isInteger(p)?0:0.1;
+      const ex=`分度值为 1 cm，估读到 0.1 cm。O 在 ${o.toFixed(1)} cm，P 在 ${p.toFixed(1)} cm。焦距 OP = ${p.toFixed(1)} cm − ${o.toFixed(1)} cm = ${answer} cm。${tolerance?'P 落在两条刻度线之间，允许估读相差 0.1 cm。':'恰好对齐刻度线时也要写出末位的 0。'}`;
+      return {answer,tolerance,ex};
+    }
+    for(const q of questionBank)if(['n1','n15'].includes(q.id))q.topic=opticsTopic;
+    const focalExample=focusReading(instrumentCases.focalScale[0]);
+    paths.set('n145',focalPath);
+    const focusPrompt='平行于主光轴的光会聚于 P。焦距是多少厘米？估读到 0.1 cm。';
+    questionBank.push({id:'n145',topic:opticsTopic,category:focalPath.chapterTitle,domain:'光学',questionType:'reading',
+      conceptId:focalPath.pointId,prompt:focusPrompt,components:['?'],blanks:[{idx:0,answer:focalExample.answer,options:[]}],
+      figure:'focalScale',numeric:true,answerUnit:'cm',fullFormula:'f = OP',unitInfo:'刻度尺估读',otherMethods:focalExample.ex,
+      handbookRef:'abc_n145',source:['原创刻度尺读数题'],change:'焦距测量 · 估读填空'});
+    formulaHandbook.push({id:'abc_n145',category:focalPath.chapterTitle,categoryIcon:'📏',name:'焦距估读（示例）',
+      expr:'f = OP',unitsDetail:focusPrompt,diagram:'focusExample',otherMethods:focalExample.ex});
+    const cameraPath=pathFor('5.2','生活中的透镜','照相机成像');
+    paths.set('n146',cameraPath);
+    const cameraPrompt='拍同一物体，调整后均成清晰、缩小的实像。哪项不能让像变大？';
+    const cameraOptions=['物距不变，换焦距更大的镜头','焦距不变，靠近被摄物体','焦距不变，远离被摄物体','焦距不变，增大像距并调整物距'];
+    const cameraNote='焦距不变时，物体离镜头越远，清晰的像越小。靠近物体并重新对焦，像距增大，像也变大。物距相同时，换用焦距更大的镜头，清晰的像也会变大。';
+    questionBank.push({id:'n146',diagram:'camera',topic:opticsTopic,category:cameraPath.chapterTitle,domain:'光学',questionType:'basic',
+      conceptId:cameraPath.pointId,prompt:cameraPrompt,components:['?'],blanks:[{idx:0,answer:cameraOptions[2],options:cameraOptions}],
+      fullFormula:cameraOptions[2],unitInfo:'照相机成像',otherMethods:cameraNote,handbookRef:'abc_n146',
+      source:['教师提供拍摄情境，补充像距选项'],change:'照相机成像 · 物距、像距与焦距'});
+    formulaHandbook.push({id:'abc_n146',diagram:'camera',category:cameraPath.chapterTitle,categoryIcon:'📷',name:'照相机与像的大小',
+      expr:'物远像小',unitsDetail:cameraPrompt,otherMethods:cameraNote});
+    for(const id of ['n15','n145'])CONCEPT_MAP[id]={key:focalPath.pointId,max:1};
+
+
     function answerKey(q){
       if(q.numeric)return q.id+'@'+(q.figureCase??'具体参数');
       if(leakage[q.id])return leakage[q.id];
@@ -1962,24 +2056,27 @@ body{min-height:0;}
     });
     instrumentCases.rulerOffset.push([100,450],[130,425],[215,485],[170,465]);
     instrumentCases.ruler0.push(335,290,375,145);
-    const meterRanges={ruler0:6,rulerOffset:6,thermo:50,cylinder:100,spring:5,balance:'游码 0–5 g'};
+    const meterRanges={focalScale:35,ruler0:6,rulerOffset:6,thermo:50,cylinder:100,spring:5,balance:'游码 0–5 g'};
     function instrumentRange(q){
       if(!q.figure)return;
       return meterRanges[q.figure]??instrumentCases[q.figure][q.figureCase]?.[0];
     }
     function canCoexist(a,b){
       if(a.answerGroup===b.answerGroup)return false;
+      if(a.path?.pointId===focalPath.pointId&&b.path?.pointId===focalPath.pointId)return false;
       if(a.figure||b.figure)return true;
       const fingerprint=q=>[q.prompt.replace(/<[^>]+>|\s/g,''),q.components.join(''),q.blankIndex??q.blanks[0].idx].join('|');
       return fingerprint(a)!==fingerprint(b);
     }
     function teachingDiagram(kind){
+      if(kind==='focus')return focusDiagram([20,30]);
+      if(kind==='focusExample')return focusDiagram(instrumentCases.focalScale[0]);
       if(kind.startsWith('class/'))return sceneSVG(kind.slice(6));
       const line=(x,y,a,b,c='#607790',w=2)=>`<path d="M${x} ${y}L${a} ${b}" stroke="${c}" stroke-width="${w}"/>`;
       const label=(x,y,t,c='#192f4a')=>`<text x="${x}" y="${y}" font-size="18" font-weight="600" fill="${c}" text-anchor="middle">${t}</text>`;
       const arrow=(x,y,b,c='#dd542b')=>line(x,y,b,y,c,3)+`<path d="M${b-10} ${y-6}l11 6 -11 6" fill="${c}"/>`;
       const flame=x=>`<rect x="${x-6}" y="70" width="12" height="41" rx="2" fill="#db623b"/><path d="M${x} 42q-20 28 0 28q16 0 0-28" fill="#ffa321"/>`;
-      const halfHeight=kind==='focus'?56:68;
+      const halfHeight=68;
       const lens=`<path d="M240 ${86-halfHeight} Q207 86 240 ${86+halfHeight} Q273 86 240 ${86-halfHeight}" fill="#bfeaff" stroke="#247aad" stroke-width="2"/>`;
       let b='';
       if(['pitch','amplitude'].includes(kind)){
@@ -1994,7 +2091,25 @@ body{min-height:0;}
       }else if(kind==='barrier'){
         b='<path d="M55 120v-24h26l14-23h44l16 23h24v24z" fill="#3167ab"/><circle cx="81" cy="121" r="13"/><circle cx="151" cy="121" r="13"/><rect x="232" y="26" width="18" height="109" fill="#1e9384"/><path d="M325 135v-78l56-37 55 37v78" fill="#e5c7a2"/>'+line(25,135,460,135)+label(380,93,'校园')+label(242,159,'隔声屏');
       }else if(kind==='mirror'){
-        b+=line(32,132,448,132,'#3c6c8e',6)+line(240,15,240,131)+line(54,25,240,132,'#da533c',3)+'<path d="M157 77l17 17 -23-4" fill="#da533c"/><path d="M181 132a59 59 0 0 1 8-29" fill="none" stroke="#9255cc" stroke-width="2"/>'+label(134,115,'30°')+label(273,28,'法线');
+        b+=line(32,132,448,132,'#3c6c8e',6)+'<path data-normal="true" d="M240 10V132" stroke="#556f85" stroke-dasharray="6 5" stroke-width="2.2"/>'+corner(240,132,19,-19)+line(54,25,240,132,'#da533c',3)+'<path d="M157 77l17 17 -23-4" fill="#da533c"/><path d="M181 132a59 59 0 0 1 8-29" fill="none" stroke="#9255cc" stroke-width="2"/>'+label(134,115,'30°')+label(273,28,'法线');
+      }else if(kind==='camera'){
+        // u:v = 2:1. The ray through the centre and the parallel ray meet on the sensor.
+        const ray=(x,y,u,v)=>{
+          const angle=Math.atan2(v-y,u-x)*180/Math.PI;
+          return line(x,y,u,v,'#ce4920',2.4)+`<path data-ray-arrow="true" transform="translate(${(x+u)/2} ${(y+v)/2}) rotate(${angle})" d="M7 0L-6 -5V5Z" fill="#ce4920"/>`;
+        };
+        const dimension=(x,u,t)=>{
+          const m=(x+u)/2;
+          return line(x,147,m-26,147)+line(m+26,147,u,147)+label(m,154,t)+`<path d="M${x} 147l9 -4v8z M${u} 147l-9 -4v8z" fill="#607790"/>`;
+        };
+        b+=line(14,84,463,84)+line(424,34,424,128,'#51738f',6);
+        b+='<path d="M296 26Q270 84 296 142Q322 84 296 26Z" fill="#c9f0ff" stroke="#227db0" stroke-width="2"/>';
+        b+=label(40,21,'物体')+label(296,20,'镜头')+label(424,21,'感光面');
+        b+=ray(40,36,296,36)+ray(296,36,424,108)+ray(40,36,296,84)+ray(296,84,424,108);
+        b+='<path d="M40 84V45 M424 84V99" stroke="#087970" stroke-width="5"/><path d="M40 36l-8 13h16z M424 108l-7 -11h14z" fill="#087970"/>';
+        b+='<circle cx="296" cy="84" r="3" fill="#17344b"/>'+label(295,106,'O')+label(446,113,'像');
+        b+='<path d="M40 87V157 M296 142V157 M424 128V157" stroke="#607790" stroke-width="1.6" stroke-dasharray="4 3"/>';
+        b+=dimension(40,296,'物距')+dimension(296,424,'像距');
       }else if(kind==='up'){
         // u = 132, v = 198. Both the flame and its inverted image lie on the ray through O.
         b+=line(13,86,472,86,'#607790',1.8)+lens;
@@ -2005,21 +2120,6 @@ body{min-height:0;}
         b+='<g transform="translate(108 58)">'+fire+'</g><g transform="translate(438 128) scale(-1.5)">'+fire+'</g>';
         b+=line(108,58,438,128,'#c44b25',2.2)+'<path d="M178 67l10 8 -13 3Z M310 95l10 8 -13 3Z" fill="#c44b25"/>';
         b+='<circle cx="240" cy="86" r="3.5" fill="#1c364c"/>'+label(243,73,'O')+label(360,142,'烛焰的像');
-      }else if(kind==='focus'){
-        // One cm per tick. O and P use the same scale as the principal axis.
-        const X=cm=>240+(cm-20)*14;
-        b+=lens+line(11,86,471,86);
-        for(let cm=5;cm<=35;cm++){
-          const x=X(cm),major=cm%5===0;
-          b+=line(x,86,x,major?100:93,'#26455d',major?2.1:1.3);
-          if(major)b+=label(x,165,cm);
-        }
-        for(const cm of [20,30])b+='<path d="M'+X(cm)+' 100V149" fill="none" stroke="#405d75" stroke-dasharray="4 4" stroke-width="1.6"/>';
-        for(const y of [38,134]){
-          b+=line(14,y,X(20),y,'#dd542b',2.6)+arrow(97,y,122)+line(X(20),y,X(30),86,'#dd542b',2.6);
-        }
-        b+=label(450,136,'cm')+label(X(20),74,'O')+label(X(30)+6,72,'P');
-        for(const cm of [20,30])b+='<circle cx="'+X(cm)+'" cy="86" r="3.7" fill="#15395a"/>';
       }else{
         b+=line(12,86,470,86)+lens;
         for(const [x,t] of [[80,'2F'],[160,'F'],[320,'F'],[400,'2F']])b+=line(x,81,x,92)+label(x,133,t);
@@ -2029,15 +2129,16 @@ body{min-height:0;}
         if(kind==='swap'||kind==='cover'){
           b+=flame(108)+line(444,10,444,158,'#567797',6)+label(445,169,'光屏');
           if(kind==='swap')b+=label(125,28,'物')+label(347,40,'原来成放大的像');
-          if(kind==='cover')b+='<rect x="215" y="10" width="48" height="76" fill="#31445c"/>'+label(167,32,'遮光纸');
+          if(kind==='cover')b+='<rect data-mask="front" x="207" y="13" width="9" height="73" rx="1.5" fill="#35495f"/>'+line(190,31,206,31)+label(160,37,'遮光纸');
         }
       }
-      return '<svg viewBox="0 0 480 174" xmlns="http://www.w3.org/2000/svg" aria-label="实验示意图">'+b+'</svg>';
+      return '<svg viewBox="0 0 480 174" '+(kind==='camera'?'data-optic="camera" ':'')+'xmlns="http://www.w3.org/2000/svg" aria-label="实验示意图">'+b+'</svg>';
     }
     const svgLine=(x1,y1,x2,y2,w=1,color='#26323a')=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${color}" stroke-width="${w}"/>`;
     const svgText=(x,y,t,size=14,anchor='middle',color='#24313a')=>`<text x="${x}" y="${y}" font-size="${size}" text-anchor="${anchor}" fill="${color}" font-family="Arial,Microsoft YaHei,sans-serif">${t}</text>`;
     const svgFrame=(w,h,body)=>`<svg viewBox="0 0 ${w} ${h}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="实验仪器示意图">${body}</svg>`;
     function instrumentGraphic(kind,c){
+      if(kind==='focalScale')return {...focusReading(c),svg:focusDiagram(c)};
       let b='',a='',ex='',options;
       if(kind==='ruler0'||kind==='rulerOffset'){
         const [start,end]=kind==='ruler0'?[0,c]:c, X=n=>24+n*.72;
@@ -2178,7 +2279,7 @@ body{min-height:0;}
       const key=(label,action)=>{const btn=document.createElement('button');btn.type='button';btn.className='option-btn';btn.textContent=label;btn.addEventListener('click',()=>{action();refresh();});opts.appendChild(btn);return btn;};
       for(const d of ['0','1','2','3','4','5','6','7','8','9','.','⌫'])key(d,()=>{if(d==='⌫')raw=raw.slice(0,-1);else if(raw.length<8&&(d!=='.'||!raw.includes('.')))raw+=d;});
       const go=document.createElement('button');go.type='button';go.className='option-btn numeric-submit';go.textContent='确认答案';opts.appendChild(go);
-      go.addEventListener('click',()=>{if(go.disabled)return;const n=Number(raw), expected=Number(q.answer);const precise=q.figure==='ruler0'||q.figure==='rulerOffset';const ok=Math.abs(n-expected)<=q.numericTolerance+1e-8&&(!precise||/^\d+\.\d{2}$/.test(raw));let value=ok?q.answer:raw;if(!ok&&value===q.answer)value=raw+'（读数格式不规范）';q.rawValue=raw;submit(value,go);});
+      go.addEventListener('click',()=>{if(go.disabled)return;const ok=matchesReading(q,raw);let value=ok?q.answer:raw;if(!ok&&value===q.answer)value=raw+'（读数格式不规范）';q.rawValue=raw;submit(value,go);});
       refresh();
     }
 
@@ -5466,7 +5567,7 @@ herein are the property of their respective owners. */
       function render(){
         const n=Number(chapter.value),nums=n?[n]:chapters(),list=questionBank.filter(q=>nums.includes(q.path.chapter));
         const menu=$d('#sceneTopic'),last=menu.value,subset=list.filter(q=>q.topic);
-        const topics=[everydayTopic,...Object.values(diagramTopics),heatTopic].filter(t=>subset.some(q=>q.topic===t));
+        const topics=[opticsTopic,everydayTopic,...Object.values(diagramTopics),heatTopic].filter(t=>subset.some(q=>q.topic===t));
         menu.innerHTML=`<option value="">全部专题 · ${subset.length} 题</option>`+topics.map(t=>`<option value="${t}">${t} · ${subset.filter(q=>q.topic===t).length} 题</option>`).join('');
         if(topics.includes(last))menu.value=last;
         $d('#sceneTools').hidden=view===2;
@@ -5524,7 +5625,7 @@ herein are the property of their respective owners. */
           });
           const feedback=q.intuition&&q.questionType==='judge'
             ? (answer===q.answer?'答对了':'再想一想')+'，这句话'+(q.answer==='正确'?'成立。':'不成立。')
-            : (answer===q.answer?'答对了':'正确答案　'+esc(q.answer))+'　'+esc(q.answerUnit);
+            : (answer===q.answer?'答对了'+(q.numeric?'　'+esc(q.rawValue??q.answer):''):'正确答案　'+esc(q.answer))+(q.answerUnit?' '+esc(q.answerUnit):'');
           $d('#response').innerHTML=`<div class="tools"><strong>${feedback}</strong><button id="drillNext" class="on">${index===questions.length?'完成':'下一题'}</button></div>${explanationHTML(q)}`;
           click('#drillNext',next);
         };

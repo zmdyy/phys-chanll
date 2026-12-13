@@ -13,7 +13,7 @@ const start=body.indexOf('function shuffleArray('),end=body.indexOf('    functio
 assert(start>0&&end>start);
 new Function('window','document','localStorage','assert',body.slice(start,end)+String.raw`
 openRoom=()=>{};showToast=()=>{};updateAllUI=()=>{};
-assert.equal(questionBank.length,476);assert.equal(new Set(questionBank.map(x=>x.id)).size,476);
+assert.equal(questionBank.length,478);assert.equal(new Set(questionBank.map(x=>x.id)).size,478);
 
 assert.equal(sceneCards.length,76);
 assert.equal(new Set(sceneCards.map(q=>q.topic)).size,11);
@@ -50,6 +50,35 @@ assert.deepEqual(everyday.filter(q=>q.questionType==='basic').map(q=>lookup(q.id
 assert(!canCoexist(lookup('n130'),lookup('n141')));
 assert(!canCoexist(lookup('n134'),lookup('q277')));
 assert(!canCoexist(lookup('n135'),lookup('n6')));
+const camera=lookup('n146');
+assert.equal(camera.answer,'焦距不变，远离被摄物体');
+assert.equal(camera.options.length,4);
+assert.equal(lookup('n15').answer,'10.0 cm');
+assert(lookup('n1').figureSvg.includes('data-mask="front"'));
+for(const id of [46,...Array.from({length:14},(_,i)=>50+i),72,73,74,75,76,77,78,79,87]){
+  const svg=lookup('n'+id).figureSvg;
+  assert(svg.includes('data-right-angle='),id);
+  if(id<=63)assert(svg.includes('stroke-dasharray'),id);
+}
+assert(lookup('n81').figureSvg.includes('M260 103 L62 103'));
+const readFocus=questionBank.find(q=>q.id==='n145');
+assert(!canCoexist(lookup('n15'),lookup('n145')));
+assert(readFocus.numeric&&readFocus.pkEligible&&readFocus.answerUnit==='cm');
+for(const [i,[o,p]] of instrumentCases.focalScale.entries()){
+  const q=prepareQuestion(readFocus,i);
+  assert.equal(q.answer,(p-o).toFixed(1));
+  assert.equal(q.figureSvg,wrongFigure({questionId:q.id,figureCase:i}).slice('<div class="instrument-figure">'.length,-6));
+  assert.equal(q.figureSvg.match(/data-ray-arrow=/g).length,4);
+  assert(q.otherMethods.includes(q.answer+' cm'));
+  assert(matchesReading(q,q.answer));
+  assert(!matchesReading(q,q.answer+'0'));
+  assert(!matchesReading(q,''));assert(!matchesReading(q,'oops'));
+  assert(!matchesReading(q,(p-o).toFixed(0)));
+  assert(!matchesReading(q,(p-o+.2).toFixed(1)));
+  assert.equal(matchesReading(q,(p-o-.1).toFixed(1)),!Number.isInteger(p));
+}
+
+
 let c=0;
 for(const q of questionBank)for(let i=0;i<(q.figure?instrumentCases[q.figure].length:1);i++){
  const p=prepareQuestion(q,i);
