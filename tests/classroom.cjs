@@ -13,7 +13,7 @@ const start=body.indexOf('function shuffleArray('),end=body.indexOf('    functio
 assert(start>0&&end>start);
 new Function('window','document','localStorage','assert',body.slice(start,end)+String.raw`
 openRoom=()=>{};showToast=()=>{};updateAllUI=()=>{};
-assert.equal(questionBank.length,461);assert.equal(new Set(questionBank.map(x=>x.id)).size,461);
+assert.equal(questionBank.length,476);assert.equal(new Set(questionBank.map(x=>x.id)).size,476);
 
 assert.equal(sceneCards.length,76);
 assert.equal(new Set(sceneCards.map(q=>q.topic)).size,11);
@@ -32,6 +32,24 @@ assert(lookup('n28').options.includes('传递信息'));
 assert.equal(lookup('n33').prompt,'优美的音乐干扰了同学午休，它属于噪声吗？');
 assert.equal(formulaHandbook.find(f=>f.id==='f20b').expr,'Q = W');
 assert.deepEqual(heatItems.map(([id])=>lookup(id).answer),['W','120 J','100 J','400 J']);
+const everyday=questionBank.filter(q=>q.topic===everydayTopic);
+assert.equal(everyday.length,15);
+assert.equal(everyday.filter(q=>q.questionType==='judge').length,10);
+for(const [k,raw] of everyday.entries()){
+  const q=lookup('n'+(130+k));
+  assert.equal(q.id,raw.id);
+  assert(q.intuition && q.otherMethods && q.pkEligible && q.path.sectionTitle,q.id);
+  assert(!q.prompt.includes(q.intuition),q.id);
+  assert.equal(q.options.length,q.questionType==='judge'?2:4);
+  assert.equal(q.options.length,new Set(q.options).size);
+  assert(formulaHandbook.find(f=>f.id===q.handbookRef)?.otherMethods.includes(q.intuition),q.id);
+  if(q.questionType==='judge')assert.equal(q.answer,'错误');
+}
+assert.deepEqual(everyday.filter(q=>q.questionType==='basic').map(q=>lookup(q.id).answer),
+  ['焦点以内','灯丝变细，电阻变大','小水滴，向下飘','质量不变，重力变小','不变']);
+assert(!canCoexist(lookup('n130'),lookup('n141')));
+assert(!canCoexist(lookup('n134'),lookup('q277')));
+assert(!canCoexist(lookup('n135'),lookup('n6')));
 let c=0;
 for(const q of questionBank)for(let i=0;i<(q.figure?instrumentCases[q.figure].length:1);i++){
  const p=prepareQuestion(q,i);

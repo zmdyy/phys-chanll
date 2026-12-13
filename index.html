@@ -492,6 +492,13 @@ body{min-height:0;}
 #classDesk #bankCounts :is(th,td):first-child{position:sticky;left:0;z-index:1;background:#f5f8fc}
 #classDesk #bankCounts th:first-child{z-index:2}
 }
+.everyday-why{text-align:left;line-height:1.6;white-space:normal;font-size:clamp(16px,1.32vw,20px);font-weight:500;color:#163555}
+.everyday-why>div{padding:9px 13px;background:#e8f6f2;border-radius:8px}
+.everyday-why>div:first-child{background:#fff4dd;margin-bottom:8px}
+.everyday-why b{color:#09645c;margin-right:.8em;white-space:nowrap}
+.everyday-why>div:first-child b{color:#914409}
+#classDesk:has(.everyday-why) .option-btn.correct-choice{color:#095b47!important;background:#d8f5e6!important;border-color:#4aad86!important;opacity:1}
+#classDesk:has(.everyday-why) .option-btn.wrong-choice{color:#932820!important;background:#ffe5de!important;border-color:#ca6c5d!important;opacity:1}
 #classDesk #sceneTools{background:#ebf6f5;padding:10px 14px;border-radius:10px;color:#12615e}
 #classDesk #sceneTools[hidden]{display:none}
 #classDesk #sceneDrill{background:#096a64;border-color:#096a64}
@@ -1856,6 +1863,84 @@ body{min-height:0;}
     }
 
 
+    // The misconception belongs to feedback only. Keep the original statement and polarity.
+    const everydayTopic='生活物理辨析';
+    const everydayItems=[
+      ['n130','6.1 天平 月面测量质量','宇航员站在月球表面，无法用调好的等臂天平测出矿石的质量。',
+        '到了月球就失重了，天平肯定没法用。',
+        '月面仍有重力。天平两臂等长，矿石和砝码所受的重力同比例减小，平衡时两边质量仍相等。弹簧测力计也能测力，只是同一矿石静止悬挂时示数变小。'],
+      ['n131','19.2 家庭电路 保险丝的作用','保险丝熔断后，换成导电性更好的普通铜丝会更安全。',
+        '铜丝导电好，做保险丝更安全。',
+        '保险丝需要在电流过大时及时熔断，常用电阻率较大、熔点较低的合金制成。普通铜丝熔点高，不能可靠地起到过流保护作用，严禁代替保险丝。'],
+      ['n132','17.4 串并联应用 并联支路与总电阻','空调、电热水壶和电磁炉都开着，再并联接通电饭锅，电路总电阻变大。',
+        '用电器越多，电阻加起来就越大。',
+        '把各用电器看作电阻，其他支路不变。多接一条并联支路，电流多了一条通路，总电阻变小。电源电压不变时，干路电流变大。'],
+      ['n133','4.2 光的反射 看见物体的条件','夜里关灯后看不清家具，是因为眼睛发出的光太弱。',
+        '眼睛朝物体看，总得发出一点光吧？',
+        '眼睛接收光。我们能看到不发光的家具，是因为它反射的光进入了眼睛。关灯后照到家具上的光少，进入眼睛的反射光也少。'],
+      ['n134','5.4 眼睛和眼镜 远视矫正','爷爷看近处模糊、看远处清楚。已知他有远视，应戴凹透镜矫正。',
+        '近视用凹透镜，远视也用凹透镜吧？',
+        '远视眼看近物时会聚能力不足，像会落在视网膜后方。用凸透镜使光线先会聚一些，就能让像落在视网膜上。凹透镜用于矫正近视。'],
+      ['n135','5.2 生活中的透镜 放大镜的物距','用放大镜看邮票，要得到正立、放大的像，邮票应放在哪里？',
+        '要看放大的像，邮票就得放在焦点外。',
+        '物距小于焦距时，凸透镜成正立、放大的虚像。物距在一倍与二倍焦距之间时，像也放大，却是倒立的实像。关键在“正立”。',
+        ['焦点以内','焦点上','焦点与二倍焦距之间','二倍焦距以外'],0],
+      ['n136','4.3 平面镜成像 像的大小与视角','小华走近穿衣镜，镜中的自己看起来越来越大，说明像的实际大小变大了。',
+        '走近时看起来变大，像一定也变大了。',
+        '平面镜成的像始终与人等大。人走近镜面，眼睛到像的距离减小，像对眼睛所张的角变大，所以看起来更大。'],
+      ['n137','18.2 电功率 灯丝升华与实际功率','电压不变，白炽灯用久后变暗。只考虑钨丝升华，主要原因是什么？',
+        '灯泡用久了自然会老化，为什么会变暗呢？',
+        '钨丝在高温下逐渐升华，灯丝变细，横截面积减小，电阻增大。两端电压不变，由 P = U²/R 可知实际功率减小，灯就变暗。',
+        ['灯丝变粗，电阻变小','灯丝变细，电阻变大','家庭电压变低','通过灯的电流变大'],1],
+      ['n138','3.3 汽化 蒸发吸热','夏天，电风扇吹着出汗的人，室温没变。人觉得凉快，说明风扇把空气吹凉了。',
+        '风吹着凉，说明空气被吹冷了。',
+        '风扇加快皮肤表面的空气流动，汗液蒸发得更快。蒸发要从皮肤吸热，即使室温不变，人也会感到凉快。'],
+      ['n139','3.3 液化 液化现象','夏天从冰柜取出雪糕，周围的“白气”主要是什么，通常往哪儿飘？',
+        '白气就是水蒸气，应该像热气那样往上飘。',
+        '水蒸气本身看不见。雪糕周围空气中的水蒸气遇冷液化，形成可见的小水滴。附近空气冷却后密度增大，通常带着小水滴下沉。',
+        ['水蒸气，向上飘','小水滴，向下飘','水蒸气，向下飘','小水滴，向上飘'],1],
+      ['n140','8.3 摩擦力 静摩擦力与平衡','用水平力推讲台，讲台没动，说明推力小于讲台受到的静摩擦力。',
+        '推不动，说明摩擦力比推力大。',
+        '讲台静止，水平方向受力平衡。水平方向只受推力和静摩擦力时，两力大小相等、方向相反。实际静摩擦力可以小于最大静摩擦力。'],
+      ['n141','7.3 重力 质量与重力的区别','同一块矿石从地球表面带到月球表面，质量和重力怎样变化？',
+        '到了月球，矿石变轻，质量也变小了。',
+        '位置改变，矿石所含物质的多少没有改变，质量不变。月球表面的 g 较小，由 G = mg 可知矿石所受的重力变小。',
+        ['质量变小，重力变小','质量不变，重力变小','质量不变，重力不变','质量变大，重力变小'],1],
+      ['n142','13.2 分子动理论 分子间引力','两块表面光滑的铅块压紧后能吊起重物，主要靠大气压把它们压在一起。',
+        '铅块之间的空气被挤走了，外面的大气压把它们压紧了。',
+        '将干净、平整的铅块表面用力压紧，接触处有许多粒子靠得足够近，彼此间的引力使两块铅块紧密结合。这个实验说明物质的微粒间存在引力。'],
+      ['n143','10.3 浮沉条件 漂浮与悬浮','木块漂在水面上。加盐搅匀后，木块质量不变，仍静止漂浮。浮力怎样变？',
+        '盐水密度更大，木块受到的浮力一定变大。',
+        '两次静止漂浮，浮力都等于木块的重力。重力不变，浮力也不变。盐水密度更大，木块排开的液体体积减小，浸入得更浅。',
+        ['变大','变小','不变','无法判断'],2],
+      ['n144','10.2 阿基米德原理 浮冰熔化与水位','一块纯冰自由漂浮在盛满水的杯中。忽略温度对水密度的影响，冰熔化后水会溢出。',
+        '冰化成了水，杯里的水变多，肯定会溢出来。',
+        '冰漂浮时，排开水的重力等于冰的重力。冰熔化成的水与原来排开的水质量相等，密度也相同，体积恰好相等。水面仍与杯口齐平。']
+    ];
+    for(const [id,classification,prompt,intuition,why,choices,correct] of everydayItems){
+      const [section,core,point]=classification.split(' '),path=pathFor(section,core,point);
+      const options=choices||['正确','错误'],answer=choices?choices[correct]:'错误';
+      const domain=path.chapter===3||path.chapter===13?'热学':[4,5].includes(path.chapter)?'光学':path.chapter>=15?'电学':'力学';
+      const handbookRef='abc_'+id;
+      paths.set(id,path);
+      // Keep related examples apart under the usual draw limits.
+      const linked={n130:'moon',n141:'moon',n135:'n6',n136:'q77'}[id];
+      if(linked)leakage[id]=linked;
+      const concept=linked||path.pointId;
+      CONCEPT_MAP[id]={key:concept,max:1};
+      questionBank.push({id,topic:everydayTopic,category:path.chapterTitle,domain,questionType:choices?'basic':'judge',
+        conceptId:concept,prompt,components:['?'],blanks:[{idx:0,answer,options}],intuition,
+        fullFormula:answer,unitInfo:point,otherMethods:why,handbookRef,
+        source:['教师提供的生活情境题'],change:'生活物理辨析 · 补充条件与解析'});
+      formulaHandbook.push({id:handbookRef,name:point,category:everydayTopic,categoryIcon:'💡',expr:answer,
+        unitsDetail:prompt,otherMethods:'学生直觉　'+intuition+'\n\n解析　'+why});
+    }
+    function explanationHTML(q){
+      if(!q.intuition)return escapeHTML(q.otherMethods);
+      return `<div class="everyday-why"><div><b>学生直觉</b>${escapeHTML(q.intuition)}</div><div><b>解析</b>${escapeHTML(q.otherMethods)}</div></div>`;
+    }
+
+
     function answerKey(q){
       if(q.numeric)return q.id+'@'+(q.figureCase??'具体参数');
       if(leakage[q.id])return leakage[q.id];
@@ -2856,7 +2941,7 @@ body{min-height:0;}
     function showLandscapeRightPanel(q) {
       const panel = document.getElementById('landscapeRightPanel');
       if (!panel) return;
-      if(/^[en]/.test(q.id)) { panel.innerHTML=`<div class="card"><b>参考解析</b><div class="unit-info">${escapeHTML(q.id.startsWith('n')?q.otherMethods:q.unitInfo)}</div></div>`; return; }
+      if(/^[en]/.test(q.id)) { panel.innerHTML=`<div class="card"><b>参考解析</b><div class="unit-info">${q.id.startsWith('n')?explanationHTML(q):escapeHTML(q.unitInfo)}</div></div>`; return; }
       const convKey = formulaConversionMap[q.handbookRef] || 'density';
       const convData = formulaUnitConversions[convKey] || formulaUnitConversions.density;
       const siHtml = convData.si ? `<span style="color:#1565C0; font-weight:800; font-size:15px;">国际制单位：${escapeHTML(convData.si)}</span><br>` : '';
@@ -3190,7 +3275,7 @@ body{min-height:0;}
             ${(()=>{const ck=formulaConversionMap[q.handbookRef]||'density';const cd=formulaUnitConversions[ck]||formulaUnitConversions.density;return (cd.si?'国际制单位：'+escapeHTML(cd.si)+'<br>':'')+cd.conversions.map(c=>escapeHTML(c)).join('<br>');})()}
           </div>`}
           <div style="margin:12px 0; font-size:20px; font-weight:700; color:var(--primary-dark); background:var(--primary-light); padding:10px 14px; border-radius:10px; white-space:pre-line;">
-            🔄 ${escapeHTML(q.otherMethods)}
+            ${q.intuition?'':'🔄 '}${explanationHTML(q)}
           </div></div>
           <button class="btn btn-outline btn-sm feedback-details-link" type="button">查看完整解析</button>
           ` : ''}
@@ -5357,7 +5442,7 @@ herein are the property of their respective owners. */
       <button id="exportBank">导出分类表</button><button id="drill" class="on">章节练习</button></div>
       <div id="sceneTools" class="tools"><strong>专题练习</strong>
         <select id="sceneTopic" aria-label="选择练习专题"></select><button id="sceneDrill" class="on">开始练习</button>
-        <small>按上方范围筛选本批新题，每组最多 10 题。</small></div>
+        <small>生活物理辨析可一次练完 15 题，其他专题每组最多 10 题。</small></div>
       <div class="tools"><button id="showGaps">查看考查点</button><button id="showOthers">独立读数与换算</button><small>主库 ${questionBank.length} 道，含原题 332 道。新增题不设难度。</small></div>
       <div id="bankCounts" class="deskList"></div><small id="bankHelp"></small>`;
       const grade=$d('#bankGrade'),book=$d('#bankBook'),chapter=$d('#bankChap');
@@ -5381,8 +5466,8 @@ herein are the property of their respective owners. */
       function render(){
         const n=Number(chapter.value),nums=n?[n]:chapters(),list=questionBank.filter(q=>nums.includes(q.path.chapter));
         const menu=$d('#sceneTopic'),last=menu.value,subset=list.filter(q=>q.topic);
-        const topics=[...Object.values(diagramTopics),heatTopic].filter(t=>subset.some(q=>q.topic===t));
-        menu.innerHTML=`<option value="">本批新题 · ${subset.length} 题</option>`+topics.map(t=>`<option value="${t}">${t} · ${subset.filter(q=>q.topic===t).length} 题</option>`).join('');
+        const topics=[everydayTopic,...Object.values(diagramTopics),heatTopic].filter(t=>subset.some(q=>q.topic===t));
+        menu.innerHTML=`<option value="">全部专题 · ${subset.length} 题</option>`+topics.map(t=>`<option value="${t}">${t} · ${subset.filter(q=>q.topic===t).length} 题</option>`).join('');
         if(topics.includes(last))menu.value=last;
         $d('#sceneTools').hidden=view===2;
         $d('#sceneDrill').disabled=!subset.length;
@@ -5415,7 +5500,8 @@ herein are the property of their respective owners. */
     }
 
     function startDrill(list,title='章节练习'){
-      const questions=shuffleArray(list).slice(0,10).map(q=>prepareQuestion(q));
+      const limit=title===everydayTopic?list.length:10;
+      const questions=shuffleArray(list).slice(0,limit).map(q=>prepareQuestion(q));
       if(!questions.length)return;
       drill=session('专项训练');const s=drill;
       let index=0,hits=0;
@@ -5429,11 +5515,21 @@ herein are the property of their respective owners. */
         const submit=(answer,btn)=>{
           if(drill!==s||!record(q,answer,answer===q.answer))return;
           if(answer===q.answer)hits++;
-          buttons.querySelectorAll('button').forEach(b=>b.disabled=true);
-          $d('#response').innerHTML=`<div class="tools"><strong>${answer===q.answer?'答对了':'正确答案　'+esc(q.answer)}　${esc(q.answerUnit)}</strong><button id="drillNext" class="on">${index===questions.length?'完成':'下一题'}</button></div>${esc(q.otherMethods)}`;
+          buttons.querySelectorAll('button').forEach(b=>{
+            b.disabled=true;
+            if(q.intuition){
+              if(b.dataset.value===q.answer)b.classList.add('correct-choice');
+              else if(b===btn)b.classList.add('wrong-choice');
+            }
+          });
+          const feedback=q.intuition&&q.questionType==='judge'
+            ? (answer===q.answer?'答对了':'再想一想')+'，这句话'+(q.answer==='正确'?'成立。':'不成立。')
+            : (answer===q.answer?'答对了':'正确答案　'+esc(q.answer))+'　'+esc(q.answerUnit);
+          $d('#response').innerHTML=`<div class="tools"><strong>${feedback}</strong><button id="drillNext" class="on">${index===questions.length?'完成':'下一题'}</button></div>${explanationHTML(q)}`;
           click('#drillNext',next);
         };
-        form.innerHTML=renderComponents(q.components,q.blankIndex);
+        if(q.intuition)form.style.display='none';
+        else form.innerHTML=renderComponents(q.components,q.blankIndex);
         shuffleArray(q.options).forEach(opt=>{const b=document.createElement('button');b.className='option-btn';b.dataset.value=opt;b.innerHTML=renderFormulaText(opt);b.onclick=()=>submit(opt,b);buttons.append(b)});
         mountInstrument(q,form,buttons,submit);mark(s,q,{practice:title},buttons);
       };next();
