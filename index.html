@@ -450,11 +450,10 @@ body{min-height:0;}
 #classDesk{position:fixed;inset:0;margin:auto;width:min(1080px,97vw);height:min(790px,94dvh);max-width:none;max-height:none;padding:0;background:#fff;color:#162d4a;font:16px/1.55 system-ui,"Microsoft YaHei",sans-serif;border:0;border-radius:18px;box-shadow:0 22px 90px #0a1d4040;overflow:hidden}
 #classDesk::backdrop{background:#11284687;backdrop-filter:blur(3px)}
 #classDesk[open],#classDesk main{display:flex;flex-direction:column}
-#classDesk header,#classDesk nav,#classDesk .tools,#classDesk #selection,#classDesk .studentRow,#classDesk .who{display:flex;align-items:center;gap:10px}
-#classDesk header,#classDesk nav{padding:14px 24px;background:#f4f7fc;justify-content:space-between}
+#classDesk header,#classDesk .tools,#classDesk .studentRow,#classDesk .who{display:flex;align-items:center;gap:10px}
+#classDesk header{padding:14px 24px;background:#f4f7fc;justify-content:space-between}
 #classDesk header strong{font-size:22px}
 #classDesk header small{margin-left:16px}
-#classDesk nav{padding-top:0;justify-content:flex-start;overflow:auto;border-bottom:1px solid #dee6f2;flex:none}
 #classDesk button:not(.option-btn),#classDesk :is(input,textarea,select){font:inherit;font-size:16px;border:1px solid #d1dcee;background:white;color:#244064;border-radius:9px;padding:8px 14px;max-width:100%;line-height:1.45}
 #classDesk button{cursor:pointer;white-space:nowrap;font-weight:600}
 #classDesk button.on,#classDesk button.on:hover{background:#315cd1;color:white;border-color:#315cd1}
@@ -462,18 +461,15 @@ body{min-height:0;}
 #classDesk button:disabled{opacity:.5;cursor:default}
 #classDesk main{padding:20px 24px;min-height:0;overflow:auto;flex:auto;gap:14px}
 #classDesk .tools{flex-wrap:wrap}
-#classDesk #nameFind{flex:1;min-width:180px}
-#classDesk #classPick{min-width:110px}
 #classDesk :is(small,p){font-size:14px;color:#526780;margin:0}
 #classDesk .deskList{flex:1 0 150px;overflow:auto;border:1px solid #dce4f0;border-radius:10px}
 #classDesk .studentRow{border-bottom:1px solid #e2e8f0;padding:6px 12px}
 #classDesk .studentRow:last-child{border:0}
-#classDesk .studentRow.selected{background:#e9f6f3;box-shadow:inset 4px 0 #109878}
 #classDesk .who{flex:auto;border:none!important;background:transparent!important;font-size:18px!important;text-align:left;min-width:0;white-space:normal;overflow-wrap:anywhere}
 #classDesk .who span{color:#4265b0;font-variant-numeric:tabular-nums;min-width:60px}
 #classDesk .who small{margin-left:auto}
 #classDesk .empty{padding:42px 10px;text-align:center;color:#526780}
-#classDesk #selection,#classDesk #statsText{background:#edf5ff;border-radius:10px;justify-content:space-between;padding:10px 16px;color:#214886}
+#classDesk #statsText{background:#edf5ff;border-radius:10px;justify-content:space-between;padding:10px 16px;color:#214886}
 #classDesk textarea{min-height:90px;max-height:220px;resize:vertical}
 #classDesk table{border-collapse:collapse;width:100%;font-size:15px;text-align:left}
 #classDesk th,#classDesk td{border-bottom:1px solid #e4ebf4;padding:10px 14px;white-space:nowrap}
@@ -487,23 +483,17 @@ body{min-height:0;}
 #readingModeToolbar .readerWho{font-weight:700}
 @media(max-width:660px){
 #classDesk{width:100vw;height:100dvh;border-radius:0}
-#classDesk main,#classDesk header,#classDesk nav{padding:10px;gap:7px}
+#classDesk main,#classDesk header{padding:10px;gap:7px}
 #classDesk header small{display:block;margin:0}
-#classDesk nav{padding-top:0}
 #classDesk button:not(.option-btn),#classDesk :is(input,select,textarea){padding:8px;font-size:14px}
 #classDesk .tools,#classDesk .studentRow{gap:5px}
 #classDesk .studentRow{padding:4px}
 #classDesk .who{padding:5px!important;flex-wrap:wrap;gap:3px;font-size:16px!important}
 #classDesk .who span{min-width:34px}
 #classDesk .who small{font-size:12px}
-#classDesk #selection{padding:7px;font-size:14px}
-#classDesk #classPick{min-width:60px}
-#classDesk #nameFind{min-width:145px}
 .user-bar{flex-wrap:wrap;gap:5px}
 }
 @media(max-width:660px){
-#classDesk nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding-inline:6px}
-#classDesk nav button:not(.option-btn){min-width:0;font-size:clamp(12px,3.4vw,15px);padding:9px 1px}
 #classDesk .who b{font-size:16px}
 #classDesk .deskList table{font-size:14px}
 #classDesk .deskList :is(th,td){padding:8px}
@@ -554,50 +544,71 @@ body{min-height:0;}
 @media(max-width:570px){.pvp-finish-grid{grid-template-columns:1fr}.play-stats{grid-template-columns:repeat(4,minmax(0,1fr))}.play-stats dt{font-size:11px}.play-stats dd{font-size:15px}.pvp-awards{font-size:14px}}
 
 #classDesk [hidden]{display:none!important}
-#classDesk:has(#studentList){width:min(1320px,96vw);height:min(960px,95dvh)}
-#classDesk header,#classDesk nav{background:white}
-#classDesk nav{gap:22px;padding-bottom:0}
-#classDesk nav button[data-page]{border:0;border-radius:0;background:white;color:#526680;padding:8px 2px 12px;border-bottom:3px solid transparent}
-#classDesk nav button[data-page].on{color:#244ec4;border-bottom-color:#315cd1;font-weight:700}
-#classDesk nav button[data-page]:hover{color:#244ec4}
-#classDesk .quickStart{margin:auto;text-align:center;display:grid;justify-items:center;gap:16px}
-#classDesk .quickStart h2{margin:0}
-#classDesk .quickStart .tools{margin-top:14px;padding-top:20px;border-top:1px solid #dae3ee}
-#classDesk #playMode,#classDesk #drawActions{display:flex;gap:6px}
-#classDesk #playMode{padding:3px;background:#edf2f9;border-radius:11px}
-#classDesk #playMode button{border:0;padding:7px 16px;background:transparent}
-#classDesk #playMode .on{background:white;color:#214aba;box-shadow:0 1px 4px #1c366b26;font-weight:700}
-#classDesk #attendance{font-size:15px;color:#506581;margin-right:auto}
-#classDesk .nameGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));align-content:start;gap:10px;flex:auto;overflow:auto;min-height:138px;padding:2px}
-#classDesk .nameGrid button[data-pick]{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;column-gap:8px;min-height:66px;white-space:normal;padding:6px 8px;color:#152e50;border-color:#dbe4ef;background:#f8fafc;overflow-wrap:anywhere}
-#classDesk .nameGrid b{font-size:clamp(19px,1.45vw,24px)}
-#classDesk .nameGrid span{font-size:14px;color:#607390}
-#classDesk .nameGrid small{width:100%;font-size:12px}
-#classDesk .nameGrid button[data-pick][aria-pressed=true]{border-color:#2a5ad1;background:#eaf1ff;color:#1748ba;box-shadow:inset 0 0 0 1px #2a5ad1}
-#classDesk .nameGrid .empty{grid-column:1/-1}
-#classDesk #selection{font-size:19px;overflow-wrap:anywhere}
-#classDesk #useSelection{font-weight:700;padding-inline:28px}
-@media(min-width:1000px) and (max-height:750px){
- #classDesk:has(#studentList) main{gap:10px;padding-block:12px}
- #classDesk .nameGrid button[data-pick]{min-height:56px;padding-block:2px}
- #classDesk .nameGrid{gap:8px}
+#classDesk .roomBar{background:white;border-bottom:1px solid #e4e9f2;gap:12px;flex:none}
+#classDesk .roomBar strong{font-size:19px;white-space:nowrap}
+#classDesk #classPick{min-width:80px;max-width:28%;font-size:19px;font-weight:700;border:none;background:#f0f4fa;padding:8px 12px}
+#classDesk #nameFind{min-width:0;max-width:300px;flex:1;padding:9px 12px 9px 38px;border-color:transparent;
+ background:#f4f6fa url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23627892' stroke-width='2'%3E%3Ccircle cx='10' cy='10' r='7'/%3E%3Cpath d='M15 15l6 6'/%3E%3C/svg%3E") no-repeat 12px center / 18px}
+#classDesk #moreTools,#classDesk #backRoster{border:none;padding:9px;color:#395370}
+#classDesk #moreTools{margin-left:auto}
+#classDesk #moreTools[aria-expanded=true]{background:#ecf2ff;color:#1a4cbe}
+#classDesk .roomBar #deskClose{border:none;font-size:25px;line-height:1;width:40px;height:40px;padding:0}
+#classDesk #roomMenu{position:absolute;right:24px;top:62px;z-index:9;background:white;display:grid;
+ grid-template-columns:1fr 1fr;gap:4px;border-radius:14px;padding:10px;box-shadow:0 10px 38px #18386529;
+ border:1px solid #dae4f2;max-height:calc(100% - 72px);overflow:auto}
+#classDesk #roomMenu button{border:0;padding:12px 18px}
+#classDesk:has(.quickStart){height:fit-content;max-height:95dvh;width:min(440px,96vw)}
+#classDesk .quickStart{display:grid;gap:12px;padding:10px 0 8px}
+#classDesk .quickStart label{font-size:18px;font-weight:700}
+#classDesk .quickStart :is(button,input){width:100%;font-size:17px;padding:12px}
+#classDesk:has(.nameGrid){width:min(1240px,96vw);height:fit-content;min-height:min(320px,94dvh);max-height:94dvh}
+#classDesk .rosterBody{padding:0;gap:0}
+#classDesk .rosterBody>.tools{padding:12px 24px;justify-content:space-between}
+#classDesk .rosterBody .deskList{margin:0 20px 16px}
+#classDesk .nameGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));align-content:start;flex:auto;
+ gap:9px;overflow:auto;min-height:105px;padding:20px 24px;overscroll-behavior:contain}
+@media(min-width:1180px){
+ #classDesk .nameGrid:has(>:nth-child(43)){grid-template-columns:repeat(8,minmax(0,1fr))}
 }
+#classDesk .nameGrid button[data-pick]{min-height:clamp(58px,8vh,84px);white-space:normal;padding:6px;
+ font-size:clamp(19px,1.45vw,25px);font-weight:600;color:#192f4d;overflow-wrap:anywhere;background:#f3f6fa;border:1px solid transparent}
+#classDesk .nameGrid small{margin-left:6px;color:inherit;font-weight:400}
+#classDesk .nameGrid button[data-pick]:enabled:hover{border-color:#90afe9}
+#classDesk .nameGrid button[data-pick][aria-pressed=true]{background:#285acb;color:#fff}
+#classDesk .nameGrid .empty{grid-column:1/-1}
+#classDesk .pickActions{display:flex;align-items:center;gap:12px;padding:14px 24px;border-top:1px solid #e4e9f2;flex:none}
+#classDesk #playMode{display:flex;gap:2px;padding:3px;background:#eef2f8;border-radius:11px}
+#classDesk #playMode button{border:0;padding:8px 18px;background:transparent}
+#classDesk #playMode button[aria-pressed=true]{background:white;color:#204eb9;box-shadow:0 1px 4px #23335324;font-weight:700}
+#classDesk #pickedNames{margin-inline:auto;font-size:19px;overflow-wrap:anywhere;max-height:3.2em;overflow:auto}
+#classDesk #drawActions{display:flex;border:1px solid #c8d6ee;border-radius:10px}
+#classDesk #drawNow,#classDesk #drawType{border:0;color:#244fac;font-weight:600}
+#classDesk #drawNow{border-radius:9px 0 0 9px}
+#classDesk #drawType{border-left:1px solid #dbe4ef;border-radius:0 9px 9px 0;width:38px;cursor:pointer;
+ appearance:none;padding:0;text-indent:150%;background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23244fac' stroke-width='1.8'%3E%3Cpath d='m3 6 5 5 5-5'/%3E%3C/svg%3E") no-repeat center / 16px}
+#classDesk #drawType option{text-indent:0}
+#classDesk #useSelection{font-weight:700;padding-inline:30px}
 @media(max-width:760px){
- #classDesk nav:has([data-page]){display:grid;grid-template-columns:repeat(4,1fr);gap:2px 6px}
- #classDesk nav button[data-page]{padding:5px 0}
- #classDesk:has(#studentList){width:100vw;height:100dvh}
- #classDesk nav{gap:16px}
- #classDesk #classPick{min-width:76px;max-width:32%}
- #classDesk #nameFind{min-width:105px}
- #classDesk .classSearch #legacy{margin-left:auto}
- #classDesk .rosterActions #attendance{margin-left:auto;margin-right:0}
- #classDesk #drawActions{width:100%}
- #classDesk #drawActions button{flex:1}
- #classDesk .nameGrid{grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:6px}
- #classDesk .nameGrid button[data-pick]{min-height:58px;padding:4px;column-gap:4px}
- #classDesk .nameGrid b{font-size:17px}
- #classDesk #selection{font-size:15px}
- #classDesk #useSelection{padding-inline:12px}
+ #classDesk:has(.nameGrid){width:100vw;height:100dvh;max-height:100dvh}
+ #classDesk .roomBar{padding:10px;gap:6px;flex-wrap:wrap}
+ #classDesk .roomBar strong{font-size:16px}
+ #classDesk #classPick{min-width:65px;padding:8px 4px;font-size:16px}
+ #classDesk #nameFind{max-width:none;padding-left:28px;background-position:6px center}
+ #classDesk #moreTools,#classDesk #backRoster{padding-inline:5px}
+ #classDesk #roomMenu{right:10px;top:55px}
+ #classDesk .roomBar:has(#backRoster) #classPick{order:1}
+ #classDesk .roomBar:has(#backRoster) #nameFind{order:2;flex-basis:62%}
+ #classDesk .nameGrid{grid-template-columns:repeat(auto-fill,minmax(94px,1fr));gap:6px;padding:12px 10px}
+ #classDesk .nameGrid button[data-pick]{min-height:54px;font-size:17px;padding:4px}
+ #classDesk .rosterBody .deskList{margin:0 8px 10px}
+ #classDesk .pickActions{gap:6px;justify-content:space-between;flex-wrap:wrap;padding:10px}
+ #classDesk #pickedNames{order:-1;width:100%;font-size:16px;text-align:center}
+ #classDesk #pickedNames:empty{display:none}
+ #classDesk #playMode button,#classDesk #drawNow,#classDesk #useSelection{padding-inline:8px}
+ #classDesk #drawType{width:30px}
+}
+@media(max-width:355px){
+ #classDesk #playMode button,#classDesk #drawNow,#classDesk #useSelection{padding-inline:5px;font-size:13px}
 }
 </style>
 </head>
@@ -5725,104 +5736,216 @@ herein are the property of their respective owners. */
     const desk=document.createElement('dialog');desk.id='classDesk';document.body.appendChild(desk);
     const $d=selector=>desk.querySelector(selector);
     const click=(selector,fn)=>{$d(selector).onclick=async e=>{try{await fn(e)}catch(err){alert(err.message||'操作失败')}}};
-    const tabs={roster:'课堂选人',import:'名单导入',history:'答题记录',diagnosis:'学情诊断',bank:'题库盘点',records:'班级纪录',backup:'数据备份'};
-    let activeClass='',picked=[],pairMode=false;
-    function openRoom(page='roster',duel=false,diagnosisScope={}){
-      if(busy())return showToast('请先结束当前练习','warning');
-      pairMode=duel;picked=[];
-      const ids=rosterIDs(),classes=[...new Set(ids.map(id=>profile(id).className))].sort((a,b)=>a.localeCompare(b,'zh',{numeric:true}));
-      if(!classes.includes(activeClass))activeClass=profile(currentUsername)?.className||classes[0]||'';
-      desk.innerHTML=`<header><div><strong>课堂管理</strong><small>本机保存 · ${classes.length} 个班 · ${ids.length} 人</small></div><button id="deskClose" aria-label="关闭课堂管理">关闭</button></header>
-      <nav>${Object.entries(tabs).map(([k,v])=>`<button data-page="${k}" class="${page===k?'on':''}">${v}</button>`).join('')}</nav>
-      <main id="deskMain"></main>`;
-      if(!desk.open)desk.showModal();click('#deskClose',()=>desk.close());
-      desk.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>openRoom(b.dataset.page));
-      const host=$d('main');
-      $d('nav .on').scrollIntoView({block:'nearest',inline:'nearest'});
-      if(page==='roster'){
-        const playByNumber=()=>{
-          desk.close();
-          if(Object.keys(allUsers).some(id=>!profile(id)))showSwitchUserDialog(true);
-          else showLoginDialog();
-        };
-        if(!ids.length){
-          host.innerHTML=`<section class="quickStart"><h2>用数字昵称直接玩</h2>
-            <p>无需班级名单，输入 1–4 位数字即可开始。</p>
-            <button id="legacy" class="on">创建或使用数字昵称</button>
-            <div class="tools"><button id="fromFile">导入名单</button><button id="manualAdd">手动添加学生</button></div></section>`;
-          click('#legacy',playByNumber);
-          click('#fromFile',()=>openRoom('import'));
-          click('#manualAdd',()=>editStudent());
+    const tabs={roster:'课堂选人',manage:'考勤与编辑',import:'名单导入',history:'答题记录',diagnosis:'学情诊断',records:'班级纪录',bank:'题库盘点',backup:'数据备份'};
+    let activeClass='',weightedDraw=true;
+
+    function playByNumber(){
+      desk.close();
+      if(Object.keys(allUsers).some(id=>!profile(id)))showSwitchUserDialog(true);
+      else showLoginDialog();
+    }
+
+    function roomMenu(){
+      const toggle=$d('#moreTools'),menu=$d('#roomMenu');
+      function expand(show){
+        menu.hidden=!show;
+        toggle.setAttribute('aria-expanded',String(show));
+      }
+      toggle.onclick=()=>expand(menu.hidden);
+      desk.onclick=e=>{
+        if(!toggle.contains(e.target)&&!menu.contains(e.target))expand(false);
+      };
+      desk.onfocusin=e=>{
+        if(e.target!==toggle&&!menu.contains(e.target))expand(false);
+      };
+      desk.oncancel=e=>{
+        if(menu.hidden)return;
+        e.preventDefault();
+        expand(false);
+        toggle.focus();
+      };
+    }
+
+    function emptyRoom(host){
+      host.innerHTML=`<form class="quickStart">
+        <label for="roomNumber">数字昵称</label>
+        <input id="roomNumber" inputmode="numeric" required pattern="[0-9]{1,4}" maxlength="4" placeholder="输入 1–4 位数字" title="请输入 1–4 位数字">
+        <button class="on">开始游戏</button>
+        <button type="button" id="fromFile">导入班级名单</button>
+      </form>`;
+      $d('form').onsubmit=e=>{
+        e.preventDefault();
+        desk.close();
+        switchToUser($d('#roomNumber').value);
+        switchView('home');
+      };
+      click('#fromFile',()=>openRoom('import'));
+    }
+
+    function rosterPage(host,ids,duel,managing){
+      let picked=[],pairMode=duel;
+      const numberNeeded=()=>pairMode?2:1;
+      const members=()=>ids.filter(id=>profile(id).className===activeClass);
+      const search=$d('#nameFind');
+      host.className='rosterBody';
+      host.innerHTML=managing?`
+        <div class="tools"><b id="attendance"></b><button id="manualAdd">添加学生</button></div>
+        <div id="studentList" class="deskList"></div>`:`
+        <div id="studentList" class="nameGrid"></div>
+        <footer class="pickActions">
+          <div id="playMode" role="group" aria-label="答题方式">
+            <button id="choose1">单人</button><button id="choose2">双人 PK</button>
+          </div>
+          <strong id="pickedNames" aria-live="polite"></strong>
+          <div id="drawActions">
+            <button id="drawNow"></button>
+            <select id="drawType" aria-label="抽取方式" title="切换抽取方式">
+              <option value="weighted">加权抽取</option><option value="random">随机抽取</option>
+            </select>
+          </div>
+          <button id="useSelection" class="on"></button>
+        </footer>`;
+      const list=$d('#studentList');
+      function updateActions(){
+        const all=members(),present=all.filter(id=>profile(id).absent!==nowDay()).length;
+        if(managing){
+          $d('#attendance').textContent='到课 '+present+' / '+all.length;
           return;
         }
-        let managing=false;
-        host.innerHTML=`<div class="tools classSearch">
-          <select id="classPick" aria-label="选择班级">${classes.map(c=>`<option ${c===activeClass?'selected':''}>${esc(c)}</option>`).join('')}</select>
-          <input id="nameFind" type="search" placeholder="搜索学生" title="支持姓名、拼音、首字母或学号" aria-label="搜索学生">
-          <button id="manageRoster">考勤与编辑</button><button id="legacy">数字昵称</button></div>
-          <div class="tools rosterActions">
-            <div id="playMode"><button id="choose1">单人答题</button><button id="choose2">双人 PK</button></div>
-            <span id="attendance"></span><button id="manualAdd">添加学生</button>
-            <div id="drawActions"><button id="simpleDraw">随机抽取</button><button id="fairDraw" class="soft" title="优先抽取久未参与的学生">加权抽取</button></div>
-          </div>
-          <div id="studentList"></div>
-          <div id="selection"></div>`;
-        const filter=()=>ids.filter(id=>profile(id).className===activeClass);
-        const render=()=>{
-          const all=filter(),query=$d('#nameFind').value.toLowerCase().trim();
-          const present=all.filter(id=>profile(id).absent!==nowDay()).length;
-          $d('#attendance').textContent=`到课 ${present} / ${all.length}`;
-          $d('#manageRoster').textContent=managing?'返回选人':'考勤与编辑';
-          $d('#manualAdd').hidden=!managing;
-          for(const el of ['#playMode','#drawActions','#selection'])$d(el).hidden=managing;
-          $d('#studentList').className=managing?'deskList':'nameGrid';
-          for(const [selector,on] of [['#choose1',!pairMode],['#choose2',pairMode]]){
-            $d(selector).className=on?'on':'';
-            $d(selector).setAttribute('aria-pressed',on);
-          }
-          for(const el of ['#simpleDraw','#fairDraw'])$d(el).disabled=present<(pairMode?2:1);
-          $d('#selection').innerHTML=`<b>${picked.length?picked.map(id=>esc(labelFor(id))).join('　与　')+(pairMode&&picked.length===1?'　再选 1 人':''):(pairMode?'选择或抽取 2 人':'选择或抽取 1 人')}</b>
-          <button id="useSelection" class="on" ${picked.length!==(pairMode?2:1)?'disabled':''}>${pairMode?'进入对战设置':'进入答题'}</button>`;
-          click('#useSelection',()=>{
-            if(picked.length!==(pairMode?2:1)||busy())return;
-            const selected=picked.slice();desk.close();switchToUser(selected[0]);switchView('home');
-            if(selected.length===2){showPVPSetupDialog(true);document.getElementById('pvpPlayerA').value=selected[0];document.getElementById('pvpPlayerB').value=selected[1];document.getElementById('pvpPlayerB').dispatchEvent(new Event('change'))}
-          });
-          const show=all.filter(id=>!query||searchKey(profile(id)).includes(query)).sort((a,b)=>profile(a).number.localeCompare(profile(b).number,'zh',{numeric:true})||profile(a).name.localeCompare(profile(b).name,'zh'));
-          const list=$d('#studentList');
-          list.innerHTML=show.length?show.map(id=>{
-            const p=profile(id),absent=p.absent===nowDay(),gap=roll(id,all).gap;
-            if(!managing){
-              const chosen=picked.includes(id);
-              const status=absent?'今日缺勤':chosen?'✓ 已选':gap===Infinity?'':gap===1?'刚刚参与':'间隔 '+(gap-1)+' 人次';
-              return `<button data-pick="${id}" aria-pressed="${chosen}" ${absent?'disabled':''}>
-                ${p.number?`<span>${esc(p.number)}</span>`:''}<b>${esc(p.name)}</b>${status?`<small>${status}</small>`:''}</button>`;
-            }
-            return `<div class="studentRow ${picked.includes(id)?'selected':''}"><div class="who"><span>${esc(p.number)||'—'}</span><b>${esc(p.name)}</b><small>${absent?'今日缺勤':gap===Infinity?'尚未参与':gap===1?'刚刚参与':'间隔 '+(gap-1)+' 人次'}</small></div><button data-absent="${id}">${absent?'到课':'缺勤'}</button><button data-edit="${id}">编辑</button></div>`;
-          }).join(''):'<div class="empty">没有匹配的学生</div>';
-          list.onclick=e=>{
-            const b=e.target.closest('button');if(!b)return;
-            const {pick,absent,edit}=b.dataset;
-            if(edit)return editStudent(edit);
+        $d('#choose1').setAttribute('aria-pressed',!pairMode);
+        $d('#choose2').setAttribute('aria-pressed',pairMode);
+        $d('#drawNow').disabled=present<numberNeeded();
+        $d('#drawNow').textContent=weightedDraw?'加权抽取':'随机抽取';
+        $d('#drawNow').title=weightedDraw?'优先抽取久未参与的学生':'在全班到课学生中等概率抽取';
+        $d('#drawType').value=weightedDraw?'weighted':'random';
+        $d('#pickedNames').textContent=picked.map(id=>labelFor(id)).join('  ·  ')+(pairMode&&picked.length===1?'  ·  再选一人':'');
+        $d('#useSelection').disabled=picked.length!==numberNeeded();
+        $d('#useSelection').textContent=pairMode?'对战设置':'进入答题';
+        for(const button of list.querySelectorAll('[data-pick]')){
+          button.setAttribute('aria-pressed',picked.includes(button.dataset.pick));
+        }
+      }
+      function render(){
+        const all=members(),query=search.value.toLowerCase().trim();
+        const names=new Set(),duplicates=new Set();
+        for(const id of all){
+          const name=profile(id).name;
+          if(names.has(name))duplicates.add(name);
+          names.add(name);
+        }
+        const shown=all.filter(id=>!query||searchKey(profile(id)).includes(query))
+          .sort((a,b)=>profile(a).number.localeCompare(profile(b).number,'zh',{numeric:true})||profile(a).name.localeCompare(profile(b).name,'zh'));
+        list.innerHTML=shown.map(id=>{
+          const p=profile(id),absent=p.absent===nowDay(),gap=roll(id,all).gap;
+          const status=absent?'今日缺勤':gap===Infinity?'尚未参与':gap===1?'刚刚参与':'间隔 '+(gap-1)+' 人次';
+          if(managing)return `<div class="studentRow">
+            <div class="who"><span>${esc(p.number)||'—'}</span><b>${esc(p.name)}</b><small>${status}</small></div>
+            <button data-absent="${id}">${absent?'到课':'缺勤'}</button><button data-edit="${id}">编辑</button></div>`;
+          const detail=duplicates.has(p.name)?p.number:'';
+          return `<button data-pick="${id}" title="${esc(labelFor(id))} · ${status}" ${absent?'disabled':''}>
+            ${esc(p.name)}${detail?'<small>'+esc(detail)+'</small>':''}${absent?'<small>缺勤</small>':''}</button>`;
+        }).join('')||'<div class="empty">没有匹配的学生</div>';
+        updateActions();
+      }
+      list.onclick=e=>{
+        const button=e.target.closest('button');
+        if(!button||button.disabled)return;
+        const {pick,absent,edit}=button.dataset;
+        if(edit)return editStudent(edit);
+        if(absent){
+          const p=profile(absent);
+          p.absent=p.absent===nowDay()?'':nowDay();
+          saveAllUsers();
+          render();
+          return;
+        }
+        picked=picked.includes(pick)?picked.filter(id=>id!==pick):[...picked,pick].slice(-numberNeeded());
+        updateActions();
+      };
+      $d('#classPick').onchange=e=>{
+        activeClass=e.target.value;
+        picked=[];
+        search.value='';
+        list.style.height='';
+        render();
+        list.scrollTop=0;
+      };
+      search.oninput=()=>{
+        // Keep the search field and actions in place as the list shrinks.
+        if(!managing){
+          if(!search.value)list.style.height='';
+          else if(!list.style.height)list.style.height=list.offsetHeight+'px';
+        }
+        render();
+      };
+      render();
+      if(managing){
+        click('#manualAdd',()=>editStudent());
+        return;
+      }
+      for(const mode of [false,true])click(mode?'#choose2':'#choose1',()=>{
+        pairMode=mode;
+        picked=picked.slice(0,numberNeeded());
+        updateActions();
+      });
+      $d('#drawType').onchange=e=>{
+        weightedDraw=e.target.value==='weighted';
+        updateActions();
+      };
+      click('#drawNow',()=>{
+        const found=drawStudents(members(),numberNeeded(),weightedDraw);
+        if(found.length<numberNeeded())return alert('加权抽取人数不足，请切换到随机抽取或手动选人。');
+        search.value='';
+        list.style.height='';
+        picked=found;
+        render();
+        list.querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest'});
+      });
+      click('#useSelection',()=>{
+        if(picked.length!==numberNeeded()||busy())return;
+        desk.close();
+        switchToUser(picked[0]);
+        switchView('home');
+        if(pairMode){
+          showPVPSetupDialog(true);
+          document.getElementById('pvpPlayerA').value=picked[0];
+          const opponent=document.getElementById('pvpPlayerB');
+          opponent.value=picked[1];
+          opponent.dispatchEvent(new Event('change'));
+        }
+      });
+    }
 
-            if(absent){const p=profile(absent);p.absent=p.absent===nowDay()?'':nowDay();picked=picked.filter(k=>k!==absent);saveAllUsers()}
-            if(pick)picked=picked.includes(pick)?picked.filter(k=>k!==pick):[...picked,pick].slice(pairMode?-2:-1);
-            render();
-          };
-        };
-        $d('#classPick').onchange=e=>{activeClass=e.target.value;picked=[];$d('#nameFind').value='';render()};
-        $d('#nameFind').oninput=render;
-        click('#choose1',()=>{pairMode=false;picked=[];render()});click('#choose2',()=>{pairMode=true;picked=[];render()});
-        for(const weighted of [true,false])click(weighted?'#fairDraw':'#simpleDraw',()=>{
-          const n=pairMode?2:1;const found=drawStudents(filter(),n,weighted);
-          if(found.length<n)return alert('在场候选人数不足。可手动选择或改用随机抽取。');
-          $d('#nameFind').value='';picked=found;render();
-        });
-        click('#manageRoster',()=>{managing=!managing;render()});
-        click('#legacy',playByNumber);click('#manualAdd',()=>editStudent());render();
+    function openRoom(page='roster',duel=false,diagnosisScope={}){
+      if(busy())return showToast('请先结束当前练习','warning');
+      const ids=rosterIDs(),classes=[...new Set(ids.map(id=>profile(id).className))].sort((a,b)=>a.localeCompare(b,'zh',{numeric:true}));
+      if(!classes.includes(activeClass))activeClass=profile(currentUsername)?.className||classes[0]||'';
+      const selecting=page==='roster',managing=page==='manage';
+      const filters=(selecting||managing)&&ids.length?`
+        <select id="classPick" aria-label="选择班级">${classes.map(c=>`<option value="${esc(c)}" ${c===activeClass?'selected':''}>${esc(c)}</option>`).join('')}</select>
+        <input id="nameFind" type="search" placeholder="搜索学生" aria-label="搜索学生" title="姓名、拼音、首字母或学号">`:'';
+      const links=Object.entries(tabs).filter(([k])=>k!=='roster'&&k!==page)
+        .map(([k,label])=>`<button data-page="${k}">${k==='manage'&&!ids.length?'添加学生':label}</button>`).join('');
+      desk.innerHTML=`<header class="roomBar">
+        ${selecting?'':'<button id="backRoster" data-page="roster">‹ 选人</button>'}
+        ${selecting&&filters?'':`<strong>${selecting?'课堂管理':tabs[page]}</strong>`}
+        ${filters}
+        <button id="moreTools" aria-label="更多" aria-controls="roomMenu" aria-expanded="false">更多 ▾</button>
+        <div id="roomMenu" hidden>${links}<button id="legacy">数字昵称</button></div>
+        <button id="deskClose" aria-label="关闭课堂管理" title="关闭">×</button>
+      </header><main id="deskMain"></main>`;
+      roomMenu();
+      if(!desk.open)desk.showModal();
+      click('#deskClose',()=>desk.close());
+      click('#legacy',playByNumber);
+      desk.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>openRoom(b.dataset.page));
+      const host=$d('main');
+      if(selecting||managing){
+        if(!ids.length)return managing?editStudent():emptyRoom(host);
+        rosterPage(host,ids,duel,managing);
       }else if(page==='import'){
         host.innerHTML=`<div class="tools"><input type="file" accept=".xlsx,.csv,.tsv,.txt" id="rosterFile"><button id="sampleCSV">下载模板</button><button id="saveCSV">导出现有名单</button></div>
-        <p>首行包含班级、姓名，建议加学号。转班或改名请从选人页编辑，或在导出名单中保留内部编号。学号列建议设为文本。</p>
+        <p>首行包含班级、姓名，建议加学号。转班或改名请从“更多”里的“考勤与编辑”修改，或在导出名单中保留内部编号。学号列建议设为文本。</p>
         <textarea id="pasteData" placeholder="班级&#9;姓名&#9;学号&#10;801&#9;学生甲&#9;001&#10;802&#9;学生乙&#9;001"></textarea>
         <div class="tools"><button id="previewRoster" class="on">预览粘贴内容</button><strong id="planCount"></strong><button id="applyRoster" class="on" disabled>确认导入</button></div><div id="planList" class="deskList"></div>`;
         let plans=[];const clear=()=>{plans=[];$d('#applyRoster').disabled=true;$d('#planCount').textContent='';$d('#planList').textContent=''};
@@ -5857,6 +5980,8 @@ herein are the property of their respective owners. */
       }
     }
     function editStudent(id=''){
+      $d('main').className='';
+      for(const field of desk.querySelectorAll('#classPick,#nameFind'))field.hidden=true;
       const p=profile(id)||{className:activeClass};
       $d('main').innerHTML=`<h3>${id?'编辑学生':'添加学生'}</h3><div class="tools">${['className','name','number'].map((k,i)=>`<label>${['班级','姓名','学号'][i]} <input id="edit${k}" value="${esc(p[k])}" maxlength="48"></label>`).join('')}</div><p>编辑姓名、班级或学号会保留原有答题记录。</p><div class="tools"><button id="returnList">取消</button><button id="editSave" class="on">保存</button></div>`;
       click('#returnList',()=>openRoom('roster'));click('#editSave',()=>{
