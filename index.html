@@ -1661,7 +1661,7 @@ body{min-height:0;}
     }
 
 
-    function sceneSVG(spec){
+    function sceneSVG(spec, plotParams, reverseAxes=false){
       const [kind,a,b,c]=spec.split(' ');
       const ink='#20354c',blue='#145fae',red='#c24d21',teal='#007e77',grey='#647990',pale='#e3f1fc',sand='#fff0da',water='#d9f1fb';
       const line=(x,y,u,v,color=ink,w=3,dash='')=>`<path d="M${x} ${y} L${u} ${v}" stroke="${color}" stroke-width="${w}" fill="none"${dash?' stroke-dasharray="'+dash+'"':''}/>`;
@@ -1865,34 +1865,188 @@ body{min-height:0;}
           uiPower:['I / A','U / V',.2,1],uiTriangle:['I / A','U / V',1,2],pt:['t / s','P / W',2,50],
           fs:['s / m','F / N',2,2],vt:['t / s','v / (m/s)',2.5,1],st:['t / s','s / m',2,3],gm:['m / kg','G / N',1,10]
         };
-        const [X,Y,dx,dy]=settings[a],x=i=>100+93*i,y=i=>194-37*i;
+        let [X,Y,dx,dy]=settings[a];
+        if(reverseAxes)[X,Y]=[Y,X];
+        const [stepX,stepY,px,py,other]=plotParams??[dx,dy,2,a==='uiTriangle'||a==='gm'?2:3];
+        const x=i=>100+93*i,y=i=>194-37*i;
         const compare=a.endsWith('Compare'),constant=['fs','pt','vt'].includes(a);
         const area=['uiPower','uiArea','uiTriangle'].includes(a)||constant;
-        const px=2,py=a==='uiTriangle'||a==='gm'?2:3;
         const num=n=>String(Number(n.toFixed(2)));
         if(area){
           if(a==='uiTriangle')g+=poly([[x(0),y(0)],[x(px),y(py)],[x(px),y(0)]].join(' '),'#ffda97');
           else g+=box(x(0),y(py),x(px)-x(0),y(0)-y(py),'#ffe3ad');
         }
         for(let i=1;i<=4;i++){
-          g+=line(x(0),y(i),x(3),y(i),'#d6e3e9',1.5)+line(x(0)-6,y(i),x(0),y(i),ink,2)+text(x(0)-13,y(i)+7,num(i*dy),ink,19,'end');
-          if(i<4)g+=line(x(i),y(0),x(i),y(4),'#d6e3e9',1.5)+line(x(i),y(0),x(i),y(0)+6,ink,2)+text(x(i),y(0)+28,num(i*dx),ink,19);
+          g+=line(x(0),y(i),x(3),y(i),'#d6e3e9',1.5)+line(x(0)-6,y(i),x(0),y(i),ink,2)+text(x(0)-13,y(i)+7,num(i*stepY),ink,19,'end');
+          if(i<4)g+=line(x(i),y(0),x(i),y(4),'#d6e3e9',1.5)+line(x(i),y(0),x(i),y(0)+6,ink,2)+text(x(i),y(0)+28,num(i*stepX),ink,19);
         }
         g+=arrow(x(0),y(0),x(0),13,ink,1,2.6)+arrow(x(0),y(0),425,y(0),ink,1,2.6);
         g+=text(115,25,Y,ink,21,'start')+text(435,201,X,ink,19,'start')+text(84,216,'0',ink,19);
         const guide=(m,n)=>line(x(m),y(n),x(m),y(0),grey,2,'6 5')+line(x(0),y(n),x(m),y(n),grey,2,'6 5');
-        if(compare){
+        if(compare&&plotParams){
+          const series = (height,color,name) => {
+            const end=Math.min(3,4*px/height);
+            return line(x(0),y(0),x(end),y(end*height/px),color,3.8)
+              +dot(x(px),y(height),5,color)+text(x(px)+21,y(height)+15,name,color,21);
+          };
+          g+=guide(px,py)+guide(px,other)+series(py,blue,'甲')+series(other,teal,'乙');
+        }else if(compare){
           g+=guide(2,4)+guide(2,2)+line(x(0),y(0),x(2),y(4),blue,3.8)+line(x(0),y(0),x(3),y(3),teal,3.8);
           g+=text(x(2)+22,y(4)+7,'甲',blue,21)+text(x(3)+22,y(3)+7,'乙',teal,21)+dot(x(2),y(2),4.5,teal)+dot(x(2),y(4),4.5,blue);
         }else if(constant){
           g+=line(x(0),y(py),x(px),y(py),blue,4)+line(x(px),y(py),x(px),y(0),red,2.6,'6 4')+dot(x(px),y(py),5,blue);
         }else{
-          const end=py===2?3:2.64;
+          const end=plotParams?Math.min(3,4*px/py):py===2?3:2.64;
           g+=guide(px,py)+line(x(0),y(0),x(end),y(end*py/px),blue,3.8)+dot(x(px),y(py),5.8,red)+text(x(px)+19,y(py)+19,'P',red,22);
         }
       }else throw Error('Unknown classroom diagram '+spec);
       return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 238" data-scene="${kind}" font-family="Arial,Microsoft YaHei,Noto Sans CJK SC,sans-serif" role="img" aria-label="物理题示意图">${g}</svg>`;
     }
+
+    // Each row is [x tick, y tick, x index of P, y index of P].
+    // The last value, where present, is the y index for 乙 at the same x.
+    // Append new cases to these lists so saved figureCase indexes remain stable.
+    const graphScales = {
+      mass:      [[10,4,2,3],[4,9,2,4],[5,3,1,4],[2,11,2,3],[20,8,2,3],[10,5,1,4],[5,4,2,2],[4,6,2,4]],
+      massValue: [[10,18,2,3],[5,8,2,3],[10,8,2,2],[5,13,2,3],[5,7,2,3],[10,6,1,2],[5,2,2,3],[5,8,2,4]],
+      massCompare:[[2,3,2,4,2],[5,4,1,1,3],[4,2,2,3,2],[3,5,2,1,2],[4,8,1,4,1],[5,7,2,4,3],[10,4,2,1,4],[2,6,2,2,3]],
+      inverse:   [[4,2,2,3],[3,5,2,3],[5,2,1,3],[2,6,2,4],[8,5,2,3],[3,5,1,3],[7,6,2,2],[10,2,1,4]],
+      ui:        [[.1,1,2,3],[.2,2,1,2],[.25,1,2,4],[.1,3,1,3],[.05,2,2,3],[.5,4,2,2],[.3,3,2,4],[.2,1.5,1,4]],
+      uiValue:   [[.2,2,2,3],[.1,2,2,2],[.25,1,2,3],[.5,2,2,4],[.2,2,1,3],[.5,3,2,4],[.1,1,2,1],[.2,1,1,2]],
+      iu:        [[2,.2,2,3],[3,.1,1,3],[2,.25,2,2],[1,.15,2,3],[4,.2,2,4],[2,.05,1,3],[5,.1,2,2],[3,.3,2,3]],
+      iuCompare: [[2,.2,2,4,2],[3,.1,1,1,3],[2,.25,2,3,2],[1,.15,2,2,4],[4,.2,1,4,1],[2,.05,2,4,3],[5,.1,2,1,4],[3,.3,2,2,3]],
+      uiArea:    [[.1,2,2,3],[.2,1,1,2],[.25,2,2,4],[.2,3,2,2],[.05,2,2,3],[.5,4,2,2],[.3,1,1,4],[.2,1.5,2,3]],
+      uiPower:   [[.2,1,2,3],[.1,1,2,4],[.25,2,2,3],[.5,2,2,2],[.2,4,1,3],[.5,3,2,3],[.1,1,1,2],[.2,1,2,1]],
+      pt:        [[2,50,2,3],[3,40,1,2],[5,20,2,4],[4,25,2,2],[2,30,2,4],[5,50,1,4],[3,20,2,3],[4,10,2,4]],
+      fs:        [[2,2,2,3],[3,1,1,4],[5,3,2,2],[4,5,2,3],[2,4,1,4],[5,2,1,3],[3,4,2,4],[4,3,1,3]],
+      vt:        [[2.5,1,2,3],[3,1,1,4],[5,2,2,3],[4,1,2,2],[2,3,1,4],[5,2,1,4],[3,4,2,2],[4,3,2,4]],
+      st:        [[2,3,2,3],[3,2,1,3],[2,4,2,4],[4,3,2,2],[5,2,1,3],[2,5,1,4],[2,1,2,2],[5,4,2,4]],
+      gm:        [[1,10,2,2],[1,9.8,1,1],[.5,5,2,2],[.5,4.9,2,2],[2,20,2,2],[2,19.6,1,1],[3,30,1,1],[5,49,2,2]],
+      uiTriangle:[[1,2,2,2],[.5,2,2,2],[1,3,1,2],[2,2,2,4],[.25,2,2,3],[1,5,1,1],[.5,6,2,3],[1,1,2,1]]
+    };
+    const graphDraws = new Map();
+    function nextGraphCase(q) {
+      let bag = graphDraws.get(q.id);
+      if (!bag?.remaining.length) {
+        const remaining = shuffleArray(q.plotCases.map((_, i) => i));
+        if (remaining[0] === bag?.last) remaining.push(remaining.shift());
+        bag = {remaining};
+        graphDraws.set(q.id, bag);
+      }
+      bag.last = bag.remaining.shift();
+      return bag.last;
+    }
+    const graphNumber = value => String(Number(value.toFixed(3)));
+    for (const q of sceneCards) {
+      const type = q.diagram.split(' ')[1];
+      if (!q.diagram.startsWith('class/plot ')) continue;
+      q.plotCases = graphScales[type];
+      q.change = '坐标图像 · 多组参数';
+      // Variable templates link to a method, so their handbook card never shows an unrelated result.
+      const reference = formulaHandbook.find(f => f.id === q.handbookRef);
+      reference.name = paths.get(q.id).point;
+      reference.expr = {
+        mass:'ρ = m/V',massValue:'ρ = m/V',massCompare:'ρ甲 / ρ乙',inverse:'V/m = 1/ρ',
+        ui:'R = U/I',uiValue:'R = U/I',iu:'I/U = 1/R',iuCompare:'R = U/I',
+        uiArea:'P = UI',uiPower:'P = UI',pt:'W = Pt',fs:'W = Fs',vt:'s = vt',st:'v = s/t',
+        gm:'g = G/m',uiTriangle:'S = UI / 2'
+      }[type];
+      reference.unitsDetail = '斜率题先辨认纵轴与横轴，再取图上数据。面积题读出阴影对应的底和高，并核对单位。';
+      reference.otherMethods = '从图上读出本次抽到的参数。答题后查看这组数据对应的解析。';
+      delete reference.diagram;
+    }
+
+    function prepareGraph(q, fixedCase) {
+      if (fixedCase === -1) return {...q, figureSvg:teachingDiagram(q.diagram)};
+      const i = Number.isInteger(fixedCase) && q.plotCases[fixedCase] ? fixedCase : nextGraphCase(q);
+      const type = q.diagram.split(' ')[1];
+      const params = q.plotCases[i];
+      const [dx, dy, px, py, other] = params;
+      const x = Number(graphNumber(dx * px)), y = Number(graphNumber(dy * py));
+      const otherY = other ? Number(graphNumber(dy * other)) : null;
+      const f = graphNumber;
+      const read = (left, right) => `P 点对应 ${left.replace('%',x)}、${right.replace('%',y)}。`;
+      let prompt = q.prompt, {answer, options} = q.blanks[0], explanation;
+      const choices = (value, unit, mistakeValues) => {
+        const unique = new Set([value, ...mistakeValues, value * 3, value / 3, value * 4].map(f));
+        options = [...unique].slice(0,4).map(n => unit ? n+' '+unit : n);
+        answer = options[0];
+      };
+      const quotient = (left,right,unit,value=y/x) => {
+        choices(value,unit,[(y+dy)/x,y/(x+dx),y/dx,value/10]);
+        return `${read(left,right)}${y} ÷ ${x} = ${answer}。`;
+      };
+      const product = (formula,unit,half=false) => {
+        const value=x*y/(half?2:1);
+        choices(value,unit,half?[x*y,x*y*2,x+y,x*y/4]:[x+y,x,y,x*y/2]);
+        return `阴影的底为 ${x}、高为 ${y}。${formula} = ${x} × ${y}${half?' ÷ 2':''} = ${answer}。`;
+      };
+      let reverse = false;
+      switch (type) {
+        case 'mass':
+        case 'inverse': {
+          reverse = i % 2 === 1;
+          const volumeFirst = (type === 'mass') !== reverse;
+          prompt = '图线过原点。根据图中的横纵轴，判断直线的斜率表示什么。';
+          answer = volumeFirst ? '密度' : '密度的倒数';
+          explanation = volumeFirst
+            ? `体积为 ${x} cm³ 时，质量为 ${y} g。斜率等于质量除以体积，表示密度。`
+            : `质量为 ${x} g 时，体积为 ${y} cm³。斜率等于体积除以质量，表示密度的倒数。`;
+          break;
+        }
+        case 'ui':
+        case 'iu': {
+          reverse = i % 2 === 1;
+          const currentFirst = (type === 'ui') !== reverse;
+          prompt = '图示为定值电阻的伏安特性。根据横纵轴，判断直线斜率表示什么。';
+          answer = currentFirst ? '电阻' : '电阻的倒数';
+          explanation = currentFirst
+            ? `电流为 ${x} A 时，电压为 ${y} V。斜率等于 U/I，表示电阻。`
+            : `电压为 ${x} V 时，电流为 ${y} A。斜率等于 I/U，表示电阻的倒数。`;
+          break;
+        }
+        case 'massValue': explanation = quotient('体积 % cm³','质量 % g','g/cm³'); break;
+        case 'uiValue': explanation = quotient('电流 % A','电压 % V','Ω'); break;
+        case 'gm': explanation = quotient('质量 % kg','重力 % N','N/kg'); break;
+        case 'massCompare': {
+          const gcd = (a,b) => b ? gcd(b,a%b) : a;
+          const d = gcd(py,other);
+          answer = `${py/d}∶${other/d}`;
+          options = [answer,`${other/d}∶${py/d}`,'1∶1',`${(py/d)**2}∶${(other/d)**2}`];
+          explanation = `同一体积 ${x} cm³ 下，甲为 ${y} g、乙为 ${otherY} g。密度之比等于质量之比 ${answer}。`;
+          break;
+        }
+        case 'iuCompare':
+          answer = py < other ? '甲' : '乙';
+          explanation = `同一电压 ${x} V 下，甲的电流为 ${y} A、乙为 ${otherY} A。由 R = U/I 可知，${answer}的电阻更大。`;
+          break;
+        case 'uiArea':
+          if(i%2===1){
+            prompt='直流电路中，图中阴影矩形对应的电功率是多少？';
+            explanation=product('电功率 P','W');
+            break;
+          }
+          explanation = `矩形的两边对应 ${x} A 和 ${y} V。两者相乘得到 P 点的电功率 ${f(x*y)} W。`;
+          break;
+        case 'uiPower': explanation = product('电功率 P','W'); break;
+        case 'pt': explanation = product('电能 W','J'); break;
+        case 'fs': explanation = product('功 W','J'); break;
+        case 'vt': explanation = product('路程 s','m'); break;
+        case 'uiTriangle': explanation = product('三角形面积的数值','',true); break;
+        case 'st':
+          if(i%2===1){
+            prompt='物体做匀速直线运动。读图计算它的速度。';
+            explanation=quotient('时间 % s','路程 % m','m/s');
+            break;
+          }
+          explanation = `从原点到 P，时间增加 ${x} s，路程增加 ${y} m。斜率为 ${f(y/x)} m/s，表示速度。`;
+          break;
+      }
+      return {...q,prompt,figureCase:i,graphParams:params,
+        figureSvg:sceneSVG(q.diagram.slice(6),params,reverse),fullFormula:answer,otherMethods:explanation,
+        blanks:[{idx:0,answer,options}]};
+    }
+
 
     const heatTopic='电功与电热';
     formulaHandbook.push({
@@ -2264,7 +2418,7 @@ body{min-height:0;}
       return {...q,figureCase:i,figureSvg:g.svg,numericTolerance:g.tolerance||0,blanks:[{idx:0,answer:g.answer,options:q.numeric?[]:(g.options||q.blanks[0].options)}],fullFormula:g.answer+(q.answerUnit?' '+q.answerUnit:''),unitInfo:g.ex,otherMethods:'【解析】'+g.ex};
     }
     function wrongFigure(e){
-      const q=questionBank.find(x=>x.id===e.questionId);if(q?.diagram)return '<div class="instrument-figure">'+teachingDiagram(q.diagram)+'</div>';if(!q?.figure||!Number.isInteger(e.figureCase))return '';
+      const q=questionBank.find(x=>x.id===e.questionId);if(q?.plotCases&&q.plotCases[e.figureCase])return '<div class="instrument-figure">'+prepareGraph(q,e.figureCase).figureSvg+'</div>';if(q?.diagram)return '<div class="instrument-figure">'+teachingDiagram(q.diagram)+'</div>';if(!q?.figure||!Number.isInteger(e.figureCase))return '';
       const cases=instrumentCases[q.figure];if(e.figureCase<0||e.figureCase>=cases.length)return '';
       return `<div class="instrument-figure">${instrumentGraphic(q.figure,cases[e.figureCase]).svg}</div>`;
     }
@@ -2284,7 +2438,8 @@ body{min-height:0;}
     }
 
     function prepareQuestion(q, fixedCase) {
-      if(q.diagram)q={...q,figureSvg:teachingDiagram(q.diagram)};
+      if(q.plotCases)q=prepareGraph(q,fixedCase);
+      else if(q.diagram)q={...q,figureSvg:teachingDiagram(q.diagram)};
       if(q.figure) q=prepareInstrument(q,fixedCase);
       const blank=q.blanks[Math.floor(Math.random()*q.blanks.length)];
       const groups=[blank.options,...(blank.variants||[])];
@@ -3829,7 +3984,7 @@ body{min-height:0;}
               <span style="background:#FEE2E2;color:#DC2626;padding:2px 10px;border-radius:12px;font-size:12px;font-weight:700;">${entries.length}题错</span>
             </div>`;
           const seen = new Set();
-          entries.forEach(e => {
+          [...entries].reverse().forEach(e => {
             if (seen.has(e.questionId)) return;
             seen.add(e.questionId);
             const timeStr = new Date(e.timestamp).toLocaleString('zh-CN', { month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit' });
@@ -3999,7 +4154,7 @@ body{min-height:0;}
       challengeQuestions = [];
       for (const q of matched) {
         const last=[...(currentUserData.wrongHistory||[])].reverse().find(e=>e.questionId===q.id);
-        challengeQuestions.push(prepareQuestion(last?.blankIndex!=null&&q.blanks.some(b=>b.idx===last.blankIndex)?{...q,blanks:q.blanks.filter(b=>b.idx===last.blankIndex)}:q,last?.figureCase));
+        challengeQuestions.push(prepareQuestion(last?.blankIndex!=null&&q.blanks.some(b=>b.idx===last.blankIndex)?{...q,blanks:q.blanks.filter(b=>b.idx===last.blankIndex)}:q,last ? (last.figureCase ?? (q.plotCases ? -1 : undefined)) : undefined));
       }
 
       challengeIndex = 0;
@@ -5151,7 +5306,7 @@ body{min-height:0;}
       const assisted=!!extra.hint,independent=!assisted&&s.mode!=='错题重练'&&a.opts.parent!=='错题重练';
       const row={id:a.id,studentId:id,className:p?.className||'',name:p?.name||id,number:p?.number||'',at:Date.now(),mode:s.mode,session:s.id,order:a.order,
         questionId:q.id,path:q.path,topic:q.topic,variant:q.variantGroup||q.path?.pointId,answerGroup:q.answerGroup||q.id,blank:q.blankIndex,diagram:q.diagram,caseIndex:q.figureCase,
-        instrument:q.figure,range:instrumentRange(q),params:q.figure?instrumentCases[q.figure]?.[q.figureCase]:undefined,answerUnit:q.answerUnit,tolerance:q.numericTolerance,
+        instrument:q.figure,range:instrumentRange(q),params:q.graphParams?{caseIndex:q.figureCase,xStep:q.graphParams[0],yStep:q.graphParams[1],xIndex:q.graphParams[2],yIndex:q.graphParams[3],otherYIndex:q.graphParams[4]}:q.figure?instrumentCases[q.figure]?.[q.figureCase]:undefined,answerUnit:q.answerUnit,tolerance:q.numericTolerance,
         prompt:bodyText(q.prompt),components:q.components,choices:a.choices,correctAnswer:String(q.answer),studentAnswer:String(q.rawValue??value??''),result,
         first:true,hint:assisted,independent,limitMs:a.limit,ms:extra.timeout&&a.limit!=null?a.limit:elapsed,...a.opts,...extra};
       if(s.mode==='错题重练')row.correctionOf=allUsers[id].wrongHistory?.findLast(w=>w.questionId===q.id)?.eventId||null;
@@ -5555,8 +5710,8 @@ herein are the property of their respective owners. */
       const canRead=q=>q.numeric||q.figure||/读数|估读|分度值|砝码与游码|视线方向/.test(q.path.point);
       const gapText=qs=>{
         const flags=[];
-        if(qs.length===1&&!qs[0].figure)flags.push('缺变式');
-        if(qs.length===1&&qs[0].figure)flags.push('仅参数变化');
+        if(qs.length===1&&!qs[0].figure&&!qs[0].plotCases)flags.push('缺变式');
+        if(qs.length===1&&(qs[0].figure||qs[0].plotCases))flags.push('仅参数变化');
         if(!inventory(qs).pairs)flags.push('同考查点配对不足');
         if(qs.some(canRead)&&!qs.some(q=>q.numeric))flags.push('缺数值读数题');
         return flags.join(' · ')||'可配对';
@@ -5589,8 +5744,12 @@ herein are the property of their respective owners. */
         $d('#bankCounts').innerHTML=view===1?grid([...colNames,'题量','可配对','补题建议','题号'],detail):view===2?grid(['题号','来源',...colNames,'内容'],supplement):grid(['章','总题数','新增','读数模板','可配对','单题考查点','暂缓 PK'],rows);
         $d('#drill').disabled=!list.length||view===2;
         click('#exportBank',()=>csvFile('题库盘点',view===2?[['题号','来源',...colNames,'内容'],...supplement]:[['题号',...colNames,'题干','正确答案或示例','题型','变式组','答案关联组','空位索引','变式题量','PK 建议','来源','调整原因','原题干','计数与缺口','参数及答案'],...list.map(q=>{
-          const same=list.filter(x=>q.variantGroup===x.variantGroup),cases=q.figure?instrumentCases[q.figure].map((p,i)=>{const a=prepareQuestion(q,i);return [p,a.answer,a.answerUnit||'',a.numericTolerance]}):[];
-          return [q.id,...fields(q.path),bodyText(q.prompt),cases.length?cases[0][1]:q.blanks[0].answer,q.questionType,q.variantGroup,q.answerGroup,q.blanks[0].idx,same.length,q.pkEligible?'可用':'暂缓',q.source.join(' '),q.change,bodyText(q.previousPrompt),gapText(same),cases.length?JSON.stringify(cases):''];
+          const same=list.filter(x=>q.variantGroup===x.variantGroup),caseList=q.plotCases??(q.figure?instrumentCases[q.figure]:[]);
+          const cases=caseList.map((p,i)=>{
+            const a=prepareQuestion(q,i);
+            return q.plotCases?{case:i,params:p,axesSwapped:['mass','inverse','ui','iu'].includes(q.diagram.split(' ')[1])&&i%2===1,answer:a.answer,options:a.options,explanation:a.otherMethods}:[p,a.answer,a.answerUnit||'',a.numericTolerance];
+          });
+          return [q.id,...fields(q.path),bodyText(q.prompt),q.plotCases?cases[0].answer:cases.length?cases[0][1]:q.blanks[0].answer,q.questionType,q.variantGroup,q.answerGroup,q.blanks[0].idx,same.length,q.pkEligible?'可用':'暂缓',q.source.join(' '),q.change,bodyText(q.previousPrompt),gapText(same),cases.length?JSON.stringify(cases):''];
         })]));
         click('#drill',()=>{if(!currentUsername)return alert('先选择答题学生');desk.close();startDrill(list)});
       }

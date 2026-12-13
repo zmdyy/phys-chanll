@@ -79,6 +79,32 @@ for(const [i,[o,p]] of instrumentCases.focalScale.entries()){
 }
 
 
+const plots=questionBank.filter(q=>q.plotCases);
+assert.equal(plots.length,16);
+for(const q of plots){
+  const prepared=q.plotCases.map((params,i)=>{
+    const p=prepareQuestion(q,i);
+    assert.equal(p.figureCase,i);
+    assert.deepEqual(p.graphParams,params);
+    assert.equal(new Set(p.options).size,4);
+    assert.equal(p.options.filter(o=>o===p.answer).length,1);
+    assert(p.otherMethods && !/NaN|undefined|Infinity/.test(p.figureSvg+p.otherMethods));
+    assert(wrongFigure({questionId:q.id,figureCase:i}).includes(p.figureSvg));
+    return p;
+  });
+  assert.equal(new Set(prepared.map(p=>p.figureSvg)).size,8);
+  assert(new Set(prepared.map(p=>p.answer)).size>1,q.id);
+  graphDraws.delete(q.id);
+  assert.equal(new Set(Array.from({length:8},()=>prepareQuestion(q).figureCase)).size,8);
+  const original=prepareQuestion(q,-1);
+  assert.equal(original.answer,q.blanks[0].answer);
+  assert(wrongFigure({questionId:q.id}).includes(original.figureSvg));
+}
+assert.equal(prepareQuestion(plots.find(q=>q.id==='n109'),0).answer,'2.7 g/cm³');
+assert.equal(prepareQuestion(plots.find(q=>q.id==='n109'),1).answer,'2.4 g/cm³');
+assert.equal(prepareQuestion(plots.find(q=>q.id==='n110'),1).answer,'1∶3');
+assert.equal(prepareQuestion(plots.find(q=>q.id==='n122'),1).answer,'9.8 N/kg');
+
 let c=0;
 for(const q of questionBank)for(let i=0;i<(q.figure?instrumentCases[q.figure].length:1);i++){
  const p=prepareQuestion(q,i);
