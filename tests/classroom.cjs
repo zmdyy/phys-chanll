@@ -138,17 +138,45 @@ assert.equal(prepareQuestion(plots.find(q=>q.id==='n109'),1).answer,'2.4 g/cm³'
 assert.equal(prepareQuestion(plots.find(q=>q.id==='n110'),1).answer,'1∶3');
 assert.equal(prepareQuestion(plots.find(q=>q.id==='n122'),1).answer,'9.8 N/kg');
 
+assert.equal(paths.get('n170').pointId,paths.get('n135').pointId);
+assert.equal(paths.get('n171').pointId,paths.get('n135').pointId);
+assert.equal(pathForRecord({questionId:'n170',path:paths.get('n130')}).chapter,5);
+assert.equal(pathForRecord({questionId:'n130',path:paths.get('n130')}).chapter,6);
+assert(!lookup('n149').prompt.includes('红箭头'));
+assert(lookup('q283').prompt.includes('水平容器底'));
+assert.equal(lookup('q62').options.includes('汇聚'),false);
 let c=0;
-for(const q of questionBank)for(let i=0;i<(q.figure?instrumentCases[q.figure].length:1);i++){
- const p=prepareQuestion(q,i);
- assert(p.path.pointId&&p.answer&&p.answerGroup&&p.variantGroup&&p.source.length,q.id);
- if(!p.numeric)assert(p.options.filter(x=>x===p.answer).length===1,q.id);
- if(p.figure||p.diagram)assert(p.figureSvg.includes('<svg')&&!/NaN|undefined/.test(p.figureSvg),q.id);
- c++;
+for(const q of questionBank){
+  assert(q.prompt&&q.otherMethods,q.id);
+  for(const blank of q.blanks)for(const options of [blank.options,...(blank.variants||[])]){
+    assert.equal(options.length,new Set(options.map(x=>x.trim())).size,q.id);
+    if(options.length)assert.equal(options.filter(x=>x===blank.answer).length,1,q.id);
+  }
+  const cases=q.opticsCases??q.plotCases??instrumentCases[q.figure];
+  for(let i=0;i<(cases?.length??q.blanks.length);i++){
+    const p=prepareQuestion(q,cases?i:undefined,q.blanks[i]?.idx);
+    assert(p.path.pointId&&p.answer&&p.answerGroup&&p.variantGroup&&p.source.length&&p.otherMethods,q.id);
+    if(!p.numeric){
+      assert.equal(p.options.filter(x=>x===p.answer).length,1,q.id);
+      assert.equal(new Set(p.options.map(x=>x.trim())).size,p.options.length,q.id);
+    }
+    if(p.figure||p.diagram)assert(p.figureSvg.includes('<svg')&&!/NaN|undefined|Infinity/.test(p.figureSvg),q.id);
+    c++;
+  }
 }
 for(const g of ['8','9','all'])for(let i=0;i<100;i++){
  window.currentGradeFilter=g;let a=balancedDraw(getFilteredQuestions(),20,{round:1,items:{}});
  assert(a.length===20);
+}
+assert.equal(unitConversionQuestions.length,22);
+const powers='⁰¹²³⁴⁵⁶⁷⁸⁹';
+const numberOf=answer=>Number(answer.replace('×10','e').replaceAll('⁻','-').replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]/g,d=>powers.indexOf(d)));
+const factors={'cm²':1e-4,'m²':1,'kW·h':3.6e6,J:1,cm:.01,m:1,mm:1e-3,nm:1e-9,'μm':1e-6,'cm³':1e-6,'m³':1,mL:1e-6,L:1e-3,g:.001,kg:1,t:1000,'g/cm³':1000,'kg/m³':1,A:1,mA:.001};
+for(const q of unitConversionQuestions){
+  const [,amount,from,to]=q.prompt.match(/^([^ ]+) ([^ ]+) 等于多少 ([^？]+)？$/);
+  const expected=numberOf(amount)*factors[from]/factors[to];
+  assert(Math.abs(numberOf(q.answer)-expected)<=Math.abs(expected)*1e-12,q.id);
+  assert.equal(new Set(q.options.map(numberOf)).size,q.options.length,q.id);
 }
 console.log("Bank forms",c,"conversions",unitConversionQuestions.length,"classes",new Set(questionBank.map(q=>q.path.pointId)).size);
 let header=['班级','学号','姓名'];
