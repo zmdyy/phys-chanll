@@ -1736,6 +1736,10 @@ body{min-height:0;}
     }
 
 
+    function reverseOpticsFigure(content){
+      const readable=content.replace(/<text x="([^"]+)"/g,(_,x)=>`<text transform="translate(${2*Number(x)} 0) scale(-1 1)" x="${x}"`);
+      return `<g transform="translate(520 0) scale(-1 1)">${readable}</g>`;
+    }
     function sceneSVG(spec, plotParams, reverseAxes=false){
       const [kind,a,b,c]=spec.split(' ');
       const ink='#20354c',blue='#145fae',red='#c24d21',teal='#007e77',grey='#647990',pale='#e3f1fc',sand='#fff0da',water='#d9f1fb';
@@ -1766,7 +1770,7 @@ body{min-height:0;}
           const L=Math.min(211,147/cos(D)),p=on(dir*D,L),q=on(-dir*D,L);
           g+=arrow(...p,x,y,blue,.4)+arrow(x,y,...q,red,.75);
           if(b==='labels')g+=sector(-90,-D,46,'①',91)+sector(-D,0,46,'②',91)+sector(0,D,46,'③',91)+sector(D,90,46,'④',91);
-          if(b==='names')g+=text(p[0]+13,p[1]-6,'A',blue)+text(q[0]-13,q[1]-6,'B',red)+text(x+18,25,'N')+text(48,177,'M');
+          if(b==='names')g+=text(p[0]+13,p[1]-6,'A',blue)+text(q[0]-13,q[1]-6,'B',red)+text(x+18,25,'N')+text(left?472:48,177,'M');
           if(b==='b')g+=sector(-D,D,66,D*2+'°',104);
           if(b==='i')g+=sector(left?-D:0,left?0:D,52,D+'°',103);
           if(b==='m'||b==='r'){
@@ -1775,6 +1779,10 @@ body{min-height:0;}
           }
         }
         g+=dot(x,y);
+        if(plotParams?.tilt){
+          g+=arrow(x,y,x,52,red,.32,2);
+          g=`<g transform="translate(260 119) scale(.78) rotate(${plotParams.tilt}) translate(-260 -119)">${g}</g>`;
+        }
       }else if(kind==='panels'){
         const refl=a==='reflect'||a==='arrow',normal=a==='direct';
         for(let i=0;i<3;i++){
@@ -1782,16 +1790,16 @@ body{min-height:0;}
           if(i)g+=line(x-86,12,x-86,223,'#dbe5ed',1.6);
           g+=text(x,229,'甲乙丙'[i]);
           if(refl){
-            const angle=[28,43,34][i],ang=wrong&&a==='reflect'?18:angle;
+            const angle=[28,43,34][i]+(plotParams?.offset||0)*2,ang=wrong&&a==='reflect'?18:angle;
             const xx=x+108*sin(ang),yy=y-108*cos(ang);
             g+=surface(x-77,y,x+77)+line(x,22,x,y+20,grey,2,'6 4')+corner(x,y,16,16,grey,true)+arrow(x-108*sin(angle),y-108*cos(angle),x,y,blue,.52);
             g+=wrong&&a==='arrow'?arrow(xx,yy,x,y,red,.52):arrow(x,y,xx,yy,red,.65);
           }else{
             const side=a==='air',top=side?'水':'空气',bottom=side?'空气':a==='water'?'水':'玻璃';
-            const inc=normal?0:side?[21,30,36][i]:[49,42,53][i];
+            const inc=normal?0:(side?[21,30,36][i]:[49,42,53][i])+(plotParams?.offset||0);
             let out=Math.asin(sin(inc)*(side?4/3:a==='water'?.75:2/3))*180/Math.PI;
             if(wrong)out=a==='side'?-out:normal?30:side?16:68;
-            const angle=normal?[-18,0,18][i]:0;
+            const angle=normal||plotParams?.offset?[-18,0,18][(i+(plotParams?.offset||0))%3]:0;
             let field=box(-75,-69,150,69,side?water:'#fff')+box(-75,0,150,69,side?'#fff':water)+line(-75,0,75,0,ink,2.2)+line(0,-70,0,70,grey,2,'5 5');
             field+=corner(0,0,15,-15,grey);
             const length=d=>d===0?51:Math.min(68/cos(d),70/Math.abs(sin(d)));
@@ -1802,26 +1810,43 @@ body{min-height:0;}
         }
       }else if(kind==='lens'){
         // All rays are evaluated at the thin-lens plane. Dashed lines are extensions.
-        const cv=a==='convex',bad=Number(b),ox=260,oy=120,f=120,L=186;
+        const cv=a==='convex',bad=Number(b),ox=260,oy=120,f=plotParams?.focal||120,L=186,hOverF=36/f;
         g+=line(16,oy,504,oy,grey,1.8);
         g+=cv?'<path d="M260 12 Q212 120 260 228 Q308 120 260 12 Z" fill="#d9f4ff" stroke="#468aaa" stroke-width="2.5"/>':
           '<path d="M229 17 Q271 120 229 223 H291 Q249 120 291 17 Z" fill="#d9f4ff" stroke="#468aaa" stroke-width="2.5"/>';
         const ray=(n,h,slopeIn,slopeOut,color)=>{
           const y=oy+h,yi=y-L*slopeIn,yo=y+L*slopeOut;
           g+=arrow(ox-L,yi,ox,y,color,.46,3.2)+arrow(ox,y,ox+L,yo,color,.51,3.2);
-          g+=text(48,yi+7+(cv?(n===1?-7:n===3?9:0):0),'①②③'[n-1],color,23);
+          g+=text(48,yi+7+(cv?(n===1?-7:n===3?9:0):0),'①②③'[(n-1+(plotParams?.labelShift||0))%3],color,23);
         };
         if(!cv){
           if(bad!==1)g+=line(ox,84,ox-f,oy,blue,2.2,'7 5');
           g+=line(ox,156,ox+f,oy,teal,2.2,'7 5');
         }
-        ray(1,-36,0,bad===1?(cv?0:.3):(cv?.3:-.3),blue);
+        ray(1,-36,0,bad===1?(cv?0:.3):(cv?hOverF:-hOverF),blue);
         ray(2,0,-.29,bad===2?.48:-.29,red);
-        ray(3,36,cv?.3:-.3,bad===3?(cv?-.30:.26):0,teal);
+        ray(3,36,cv?hOverF:-hOverF,bad===3?(cv?-.30:.26):0,teal);
         for(let p of [-1,0,1]){
           const x=ox+f*p;
           g+=dot(x,oy,4.4)+text(x+(p?0:14),oy+(p===1?25:24),p?'F':'O',ink,19);
         }
+        if(plotParams?.reverse)g=reverseOpticsFigure(g);
+      }else if(kind==='imaging'){
+        const f=plotParams.focal,u=plotParams.distance,v=f*u/(u-f),ox=210,y=124;
+        const scale=Math.min(150/u,218/v),object=ox-u*scale,screen=ox+v*scale,height=26,imageHeight=height*v/u;
+        g+=line(20,y,500,y,grey,1.7)+line(ox,26,ox,218,blue,3);
+        g+=poly([[ox,17],[ox-7,29],[ox+7,29]].join(' '),blue)+poly([[ox,224],[ox-7,212],[ox+7,212]].join(' '),blue);
+        g+=line(screen,29,screen,218,grey,3)+text(screen,23,'光屏');
+        g+=arrow(object,y,object,y-height,teal)+text(object,86,'烛焰',teal);
+        g+=arrow(object,y-height,ox,y-height,red,.55,2)+arrow(ox,y-height,screen,y+imageHeight,red,.58,2);
+        g+=arrow(object,y-height,ox,y,red,.46,2)+arrow(ox,y,screen,y+imageHeight,red,.55,2);
+        g+=dot(screen,y+imageHeight,3,red);
+        for(const sign of [-1,1]){
+          const x=ox+sign*f*scale;
+          g+=dot(x,y,3)+text(x,y+23,'F');
+        }
+        g+=text(80,226,`物距 ${u} cm`)+text(362,226,`焦距 ${f} cm`);
+        if(plotParams.reverse)g=reverseOpticsFigure(g);
       }
       else if(kind==='force'||kind==='slide'){
         const block=(x,y,w,h,label='')=>box(x,y,w,h,sand,'#9a5e32',3)+(label?text(x+w/2,y+h/2+7,label):'');
@@ -2000,10 +2025,10 @@ body{min-height:0;}
       uiTriangle:[[1,2,2,2],[.5,2,2,2],[1,3,1,2],[2,2,2,4],[.25,2,2,3],[1,5,1,1],[.5,6,2,3],[1,1,2,1]]
     };
     const graphDraws = new Map();
-    function nextGraphCase(q) {
+    function nextDiagramCase(q,cases) {
       let bag = graphDraws.get(q.id);
       if (!bag?.remaining.length) {
-        const remaining = shuffleArray(q.plotCases.map((_, i) => i));
+        const remaining = shuffleArray(cases.map((_, i) => i));
         if (remaining[0] === bag?.last) remaining.push(remaining.shift());
         bag = {remaining};
         graphDraws.set(q.id, bag);
@@ -2033,7 +2058,7 @@ body{min-height:0;}
 
     function prepareGraph(q, fixedCase) {
       if (fixedCase === -1) return {...q, figureSvg:teachingDiagram(q.diagram)};
-      const i = Number.isInteger(fixedCase) && q.plotCases[fixedCase] ? fixedCase : nextGraphCase(q);
+      const i = Number.isInteger(fixedCase) && q.plotCases[fixedCase] ? fixedCase : nextDiagramCase(q,q.plotCases);
       const type = q.diagram.split(' ')[1];
       const params = q.plotCases[i];
       const [dx, dy, px, py, other] = params;
@@ -2286,6 +2311,155 @@ body{min-height:0;}
     leakage.n148='diagram/grazing';
     CONCEPT_MAP.n148={key:'diagram/grazing',max:1};
 
+    function taggedChoices(answer, distractors){
+      const options=[answer],misconceptions=Object.create(null);
+      for(const [option,label] of distractors){
+        if(options.includes(option))continue;
+        options.push(option);
+        if(label)misconceptions[option]=label;
+        if(options.length===4)break;
+      }
+      return {idx:0,answer,options,misconceptions};
+    }
+
+    const opticsVariants=`n50|用红箭头标出反射光，反射角由哪两条线夹成？|反射光线与法线|反射光线与镜面^以镜面为角的基准|入射光线与法线^混淆入射角与反射角|入射光线与反射光线^把两光线夹角当反射角|反射角从法线量到反射光线。
+n52|潜望镜的平面镜上，入射光与法线成 27°。反射角多大？|27°|63°^把反射角量到镜面|54°^把两光线夹角当反射角|90°^把法线与镜面夹角当反射角|反射角等于入射角，均以法线为基准。
+n52|反光板上的入射角从 35° 增至 50°，新的反射角是多大？|50°|35°^沿用反射角的旧值|40°^把反射角量到镜面|15°^把变化量当成反射角|每次都用当时的入射角确定反射角。
+n54|激光照向平面镜，两条实际光线在入射点夹成 80°。反射角多大？|40°|80°^把两光线夹角当反射角|50°^把反射角量到镜面|20°^对夹角重复平分|法线平分入射光线与反射光线的夹角，80° ÷ 2 = 40°。
+n54|观察到入射光线与反射光线互相垂直，反射角是多少？|45°|90°^把两光线夹角当反射角|0°^混淆两光线垂直与垂直入射|180°^将两光线夹角相加两次|两光线夹角为 90°，法线将其平分。
+n56|入射角原为 21°。镜面不动，入射光远离法线转过 14°，反射角是？|35°|7°^把远离法线误作靠近|14°^把变化量当成反射角|21°^忽略入射角变化|入射角增大到 21° + 14°，反射角等于入射角。
+n57|手电光沿平面镜的法线射入，反射光怎样传播？|沿来路返回|沿镜面传播^把法线方向与镜面方向混淆|穿过镜面^把反射当成透射|向一侧偏转^认为垂直入射也改变反射角|入射角和反射角均为 0°，反射光背向入射光沿原路返回。
+n60|空气中的激光斜射入鱼缸水面，水中的光线怎样偏折？|靠近法线|远离法线^把空气入水与水入空气的偏折方向混淆|沿原方向^把斜入射当成垂直入射|沿水面^把折射方向误判为界面方向|空气斜射入水时折射角小于入射角。
+n60|光从空气斜射入水，入射角为 40°。哪个可能是折射角？|29°|51°^误以为折射角大于入射角|40°^认为斜入射方向保持不变|0°^认为斜射入水必沿法线|折射角小于 40° 且大于 0°。
+n61|水下灯光斜着射出水面，并且有光进入空气。折射光怎样偏折？|远离法线|靠近法线^把水出空气与空气入水的偏折方向混淆|沿原方向^把斜入射当成垂直入射|沿法线^误以为出水光总垂直水面|从水斜射入空气且有折射光时，折射角大于入射角。
+n62|光沿玻璃表面的法线射入玻璃。玻璃内的光线指向哪里？|沿原来方向|沿玻璃表面^把法线与界面混淆|向左偏转^误认为垂直入射也偏折|向右偏转^误认为垂直入射也偏折|垂直入射的折射角为零，传播方向不变。
+n63|图中玻璃在下方。入射光从左上斜射，折射光位于法线哪一方？|右下方|左下方^误画在法线同侧|右上方^把折射画在入射介质|左上方^把折射画在入射介质|玻璃在界面下方，入射和折射光线分居法线两侧。
+n64|太阳光平行于凸透镜主光轴，经透镜后会聚在哪里？|透镜另一侧的焦点|入射一侧的焦点^混淆入射侧与出射侧焦点|透镜光心^把光心当作焦点|透镜另一侧 2F 处^混淆焦点和二倍焦距处|与主光轴平行的光经凸透镜后会聚于出射侧焦点。
+n64|平行主光轴的激光从右向左射向凸透镜，出射光经过哪里？|左焦点|右焦点^把焦点固定在右侧|光心^把光心当作焦点|左侧 2F 处^混淆焦点和二倍焦距处|平行入射时，折射光通过传播方向前方的焦点。
+n65|一条光线斜着穿过薄凸透镜的光心，出射方向如何？|沿原方向|向主光轴弯折^把过光心光线当作平行光|平行主光轴^把过光心光线当作焦点来光|沿原路返回^混淆折射和反射|薄透镜模型中，过光心光线保持传播方向。
+n66|灯泡恰在凸透镜左焦点，照到透镜的光从右侧怎样射出？|平行于主光轴|会聚到右焦点^把经过焦点的光当作平行入射|在右侧发散^忽略焦点入射条件|只沿主光轴射出^混淆平行主光轴与重合|从物方焦点发出的光，经凸透镜后平行于主光轴。
+n68|一束平行于主光轴的光射向凹透镜，出射光的反向延长线经过？|入射侧焦点|出射侧焦点^混淆物方与像方焦点|光心^把光心当作虚焦点|入射侧 2F 处^混淆焦点与二倍焦距处|凹透镜使平行光发散，反向延长线交于入射侧焦点。
+n69|凹透镜的光心恰在一条斜射光线上。经过透镜后，这条光线怎样走？|沿原方向|向主光轴偏折^将过光心光线当作会聚光|远离主光轴偏折^认为凹透镜使每条光都偏折|与主光轴平行^误用过焦点的规律|薄透镜模型中，过凹透镜光心的光线不改变方向。
+n70|射向凹透镜的光线，其延长线经过出射侧焦点。折射光方向如何？|平行于主光轴|继续射向该焦点^忽略透镜的折射作用|经过入射侧焦点^误套平行入射时的虚焦点规则|沿主光轴返回^把折射当作反射|朝向出射侧焦点的入射光，经凹透镜折射后平行于主光轴。
+n146|手机拍同一物体，焦距固定，人向前走近后重新对焦，实像怎样变？|变大|变小^把物距减小误判为像变小|大小不变^把焦距不变当作放大率不变|变成正立虚像^忽略重新对焦得到实像的条件|成实像时，物距减小，像距增大，像变大。
+n146|合照有人未入画。焦距不变，怎样让同一群人的像变小？|后退并重新对焦|靠近并重新对焦^把物距增大误判为像变大|增大像距再对焦^混淆像距和成像大小的关系|降低相机高度^把位置变化当作缩小画面|相机后退使物距增大，实像变小，可纳入更多人。
+n130|用放大镜看细小文字，要看到正立放大的虚像，物距应怎样？|小于一倍焦距|等于一倍焦距^混淆焦点与虚像区|介于一倍与二倍焦距^混淆放大实像与放大虚像|大于二倍焦距^误用照相机成像范围|放大镜正常观察时，物体位于凸透镜的一倍焦距以内。
+n130|用焦距 8 cm 的凸透镜观察邮票，哪个物距能看到正立放大的像？|6 cm|8 cm^误以为在焦点可以得到有限距离的像|12 cm^把放大实像当成正立虚像|20 cm^误用照相机成像范围|物距小于 8 cm 才成正立放大的虚像。
+n4|烛焰向凸透镜靠近且仍能成实像。要重新对焦，光屏应怎样移动？|远离透镜|靠近透镜^误认为实像的物距和像距同向变化|保持不动^忽略物距变化需要重新对焦|左右均可^忽略清晰像的位置唯一|实像区物距减小，像距增大。
+n5|实验中物体向透镜靠近，重新找到清晰实像。像的大小怎样变？|变大|变小^把实像物距减小误判为像缩小|不变^把透镜不变误当成放大率不变|无法判断^忽略仍成实像的条件|物距减小、像距增大，实像放大率增大。
+n14|投影画面太小，镜头焦距不变。怎样使投影片的实像变大？|略靠近镜头，仍在焦点外并对焦|投影片远离镜头再对焦^反转物距与实像大小的关系|投影片放在焦点内^把投影实像当成虚像|投影片放在焦点上^认为焦点处能在屏上成像|在一至二倍焦距间减小物距，再增大像距对焦，可放大实像。
+n14|放映机已在屏上成放大的实像，屏距镜头所在的位置是？|二倍焦距外|焦点以内^把虚像条件用于屏距|一至二倍焦距间^交换投影片与屏的距离范围|恰在二倍焦距处^把放大误当作等大|放大实像的物距在一至二倍焦距之间，像距大于二倍焦距。
+n11|凸透镜焦距 10 cm。烛焰距透镜 20 cm，像与烛焰相比多大？|等大|放大^把二倍焦距边界算入放大区|缩小^把二倍焦距边界算入缩小区|不能成像^把二倍焦距误认为焦点|物距恰为二倍焦距时，像距也为二倍焦距，成倒立等大实像。
+n11|凸透镜在光屏上成倒立等大的像，烛焰应放在哪儿？|二倍焦距处|焦点处^混淆焦点和二倍焦距|焦点以内^把等大实像误作虚像|二倍焦距以外^把等大实像误作缩小实像|等大实像对应物距为二倍焦距。
+n1|蜡烛在屏上成像，从透镜边缘盖住一小块，屏上发生什么？|像完整，亮度降低|像少一块^认为透镜不同部位只负责像的对应部分|像缩小^把光通量减小当成像缩小|完全无像^认为遮挡任一区域就阻断成像|各物点仍有光经未遮挡的透镜部分到达像点。
+n2|光具座上已成放大的清晰像，交换光屏与发光物位置，像怎样？|成缩小实像|仍成放大实像^认为交换物距与像距后放大率不变|成放大虚像^忽略光路可逆且屏能接收实像|光屏上无像^忽略光路可逆|原物距小于像距。对调后物距大于像距，成缩小实像。
+n136|人走近穿衣镜后，镜中自己的像与原来相比怎样？|大小不变|变大^把视角增大当作像变大|变小^把物到镜的距离当成像高|先大后小^把像大小和人镜距离混淆|平面镜成等大的像。走近时像看起来更大，实际像高不变。
+n136|同一支铅笔先后放在平面镜前 20 cm 和 40 cm 处。两次的像哪个更长？|一样长|20 cm 处的更长^把视角当像大小|40 cm 处的更长^把像距较大当成像较大|无法比较^忘记平面镜的等大规律|平面镜中像和物等大，与物距无关。
+n57|激光与水平镜面成 90°，此时反射角多大？|0°|90°^把光线与镜面夹角当反射角|45°^把镜面夹角误当成两光线夹角|180°^把反射后的方向改变当成反射角|垂直镜面意味着沿法线入射，反射角为零。
+n61|水中光斜射入空气，入射角为 30°，以下可能的折射角是哪一个？|42°|22°^把折射角误判为小于入射角|30°^把斜入射误判为不偏折|0°^把折射光误判为沿法线|有光折射到空气中时，折射角大于水中的入射角。
+n62|激光垂直射向平静水面。看水下光斑，入水的光偏离原方向多少？|0°|90°^把水面与光线的夹角当作偏角|45°^认为换介质必定偏折|180°^把反射方向当作折射方向|垂直入射时，入射角和折射角都是零。
+n65|用激光从右侧斜照凸透镜的光心。光到达左侧后怎么走？|沿原直线继续|经过左焦点^套用平行入射的规律|平行主光轴^套用焦点入射的规律|沿原路返回^误把透镜当成平面镜|薄透镜的过光心规律也适用于从右侧入射。
+n66|光从凸透镜右焦点射向透镜，下列哪条描述正确？|在左侧平行主光轴射出|在左侧向焦点会聚^将焦点入射误看成平行入射|从右侧原路返回^混淆折射与反射|所有出射光都走主光轴^混淆平行和重合|从入射侧焦点发出的光在另一侧形成平行光。
+n68|平行于主光轴的光从右射向凹透镜。出射光的反向延长线过哪里？|右焦点|左焦点^把虚焦点固定在左侧|光心^混淆光心与焦点|右侧 2F 处^混淆焦点与二倍焦距|平行光经凹透镜后发散，反向延长线过入射侧焦点。
+n69|一束光沿凹透镜主光轴通过光心，经透镜后光束怎样传播？|沿主光轴继续|偏离主光轴^认为所有光线必经凹透镜发散|沿主光轴返回^混淆反射和折射|在焦点停下^把虚焦点误当作光终点|过光心的光线方向不变。
+n70|从右侧照向凹透镜，入射光的延长线经过左焦点。折射后怎么走？|在左侧平行主光轴|经过左焦点^将入射光的延长线当作实际折射光|朝右侧焦点^误用平行入射的虚焦点规律|沿入射方向继续^把过另一侧焦点与过光心混淆|瞄向出射侧焦点的光经凹透镜后平行于主光轴。`.split('\n').map((line,i)=>{
+      const [anchor,prompt,answer,...rest]=line.split('|');
+      const explanation=rest.pop(),path=paths.get(anchor),id='n'+(149+i);
+      paths.set(id,path);
+      return {id,category:path.chapterTitle,domain:'光学',topic:path.chapter===4?'光路变式':'透镜成像变式',
+        questionType:'basic',prompt,components:['?'],blanks:[taggedChoices(answer,rest.map(s=>s.split('^')))],
+        fullFormula:answer,otherMethods:explanation,source:['原创光学变式'],change:'同一考查点的不同情境'};
+    });
+    questionBank.push(...opticsVariants);
+
+    // Keep variant zero reproducible for records made before dynamic diagrams were added.
+    const rayQuestions=questionBank.filter(q=>/^class\/(mirror|panels|lens) /.test(q.diagram||''));
+    for(const q of rayQuestions){
+      const [kind,a,b,c]=q.diagram.slice(6).split(' ');
+      q.opticsCases=Array.from({length:6},(_,i)=>{
+        const reverse=i%2===1;
+        if(kind==='mirror')return {tilt:+a===0?[0,8,-10,14,-16,20][i]:0,spec:i?`mirror ${+a===0?0:[26,34,42,53,66][i-1]} ${b} ${reverse?'R':'L'}`:q.diagram.slice(6)};
+        if(kind==='panels')return {spec:`panels ${a} ${(+b+i)%3}`,offset:i};
+        return {spec:`lens ${a} ${b}`,focal:i?[110,128,144,134,116][i-1]:120,labelShift:i%3,reverse};
+      });
+    }
+
+    const imagingCases=[[8,12],[10,15],[6,9],[8,14],[10,16],[12,18]];
+    const imageAnchor=questionBank.find(q=>q.id==='n10');
+    const imageVariant={id:'n190',domain:'光学',topic:'透镜成像变式',category:paths.get('n10').chapterTitle,
+      questionType:'experiment',prompt:'根据光具座标注，光屏上的清晰像是什么样的？',components:['?'],
+      blanks:[taggedChoices('倒立、放大的实像',[['倒立、缩小的实像','把焦点至二倍焦距间误作缩小区'],
+        ['正立、放大的虚像','混淆放大实像与放大虚像'],['倒立、等大的实像','将物距范围误作二倍焦距']])],
+      fullFormula:'倒立、放大的实像',source:['原创光具座读图'],change:'焦距、物距和光屏位置同步变化',
+      diagram:'class/imaging',opticsCases:imagingCases.map(([focal,distance],i)=>({spec:'imaging',focal,distance,reverse:i%2===1}))};
+    paths.set(imageVariant.id,paths.get(imageAnchor.id));
+    questionBank.push(imageVariant);
+
+    function renderOptics(q,c){
+      const [kind,a,b,direction]=c.spec.split(' ');
+      let {prompt,otherMethods}=q;
+      let blank=q.blanks[0];
+      if(kind==='mirror' && +a){
+        const angle=+a,complement=90-angle,sides=angle*2,toDegree=n=>n+'°';
+        if(b==='labels'){
+          const answer=direction==='L'?'③':'②';
+          blank=taggedChoices(answer,['①','②','③','④'].filter(v=>v!==answer).map(v=>
+            [v,(v==='②'||v==='③')?'混淆入射角与反射角':'把反射角量到镜面']));
+          otherMethods=`入射光从${direction==='L'?'左':'右'}侧来，${answer} 位于反射光与法线之间。`;
+        }else if(b==='names'){
+          blank=taggedChoices('∠BON',[['∠AON','混淆入射角与反射角'],['∠AOB','把两光线夹角当反射角'],['∠BOM','把反射角量到镜面']]);
+          otherMethods='OB 是反射光线，ON 是法线，两线夹角 ∠BON 是反射角。';
+        }else{
+          const change=q.id==='n56',answer=angle-(change?12:0);
+          const pairs=change?[[angle+12,'把靠近法线误作远离'],[angle,'忽略入射角变化'],[12,'把变化量当反射角']]:
+            [[complement,'混淆镜面角和法线角'],[sides,'把两光线夹角当反射角'],[angle/2,'错误地再次平分角度'],[90,'把法线与镜面夹角当反射角'],[0,'误用垂直入射情况']];
+          blank=taggedChoices(toDegree(answer),pairs.map(([v,label])=>[toDegree(v),label]));
+          if(change)otherMethods=`入射角由 ${angle}° 减小 12°，反射角等于新的入射角 ${answer}°。`;
+          else if(b==='m'||b==='r'){
+            prompt=q.id==='n53'?`入射光与镜面夹角为 ${complement}°。反射角是多少？`:prompt;
+            otherMethods=`光线与镜面夹角为 ${complement}°，对应法线角为 90° − ${complement}° = ${angle}°。反射角为 ${angle}°。`;
+          }else if(b==='b')otherMethods=`法线平分 ${sides}°，所以反射角为 ${sides}° ÷ 2 = ${angle}°。`;
+          else{
+            prompt=`图中标出的入射角为 ${angle}°。反射角是多少？`;
+            otherMethods=`反射角等于入射角，均为 ${angle}°。`;
+          }
+        }
+      }
+      if(kind==='mirror' && !+a){
+        blank=taggedChoices('0°',[['45°','误把镜面角当两光线夹角'],['90°','把光线与镜面的夹角当反射角'],['180°','把转向角当反射角']]);
+      }
+      if(kind==='panels'){
+        const answer='甲乙丙'[+b];
+        const rule={reflect:'反射角应等于入射角。',arrow:'入射箭头指向入射点，反射箭头背离入射点。',
+          water:'从空气斜射入水时，折射角应小于入射角。',air:'从水斜射入空气且有折射光时，折射角应大于入射角。',
+          direct:'垂直入射时，传播方向保持不变。',side:'入射光线与折射光线分居法线两侧。'}[a];
+        blank=taggedChoices(answer,[...'甲乙丙'].filter(v=>v!==answer).map(v=>[v,'错判'+v+'图']).concat([['三图都对','漏判'+answer+'图违反的规则']]));
+        otherMethods=answer+'图有误。'+rule;
+      }
+      if(kind==='lens'){
+        const marks=[0,1,2].map(i=>'①②③'[(i+c.labelShift)%3]);
+        const cv=a==='convex',bad=+b,correct=bad?marks[bad-1]:'三条都对';
+        const rules=[cv?'平行光折射后通过出射侧焦点。':'平行光折射后发散，反向延长线过入射侧焦点。',
+          '在薄透镜模型中，过光心的光线保持传播方向。',
+          cv?'从入射侧焦点射来的光经折射后平行于主光轴。':'朝出射侧焦点入射的光经折射后平行于主光轴。'];
+        blank=taggedChoices(correct,[...marks,'三条都对'].filter(v=>v!==correct).map(v=>[v,v==='三条都对'?'漏判'+correct+'的异常光路':'错判'+v+'的光线路径']));
+        otherMethods=bad?correct+'有误。'+rules[bad-1]:rules.map((r,i)=>marks[i]+' '+r).join(' ');
+      }
+      if(kind==='imaging'){
+        const {focal:f,distance:u}=c;
+        otherMethods=`物距 ${u} cm 大于焦距 ${f} cm，小于二倍焦距 ${2*f} cm，因此成倒立、放大的实像。`;
+      }
+      return {prompt,otherMethods,blank};
+    }
+
+    function prepareOptics(q,index){
+      const i=index===-1?0:Number.isInteger(index)&&q.opticsCases[index]?index:nextDiagramCase(q,q.opticsCases);
+      const params=q.opticsCases[i], rendered=renderOptics(q,params);
+      return {...q,figureCase:i,opticsParams:params,figureSvg:sceneSVG(params.spec,params),
+        prompt:rendered.prompt,fullFormula:rendered.blank.answer,
+        otherMethods:rendered.otherMethods,blanks:[rendered.blank]};
+    }
+
     function answerKey(q){
       if(q.numeric)return q.id+'@'+(q.figureCase??'具体参数');
       if(leakage[q.id])return leakage[q.id];
@@ -2515,7 +2689,9 @@ body{min-height:0;}
       return {...q,figureCase:i,figureSvg:g.svg,numericTolerance:g.tolerance||0,blanks:[{idx:0,answer:g.answer,options:q.numeric?[]:(g.options||q.blanks[0].options)}],fullFormula:g.answer+(q.answerUnit?' '+q.answerUnit:''),unitInfo:g.ex,otherMethods:'【解析】'+g.ex};
     }
     function wrongFigure(e){
-      const q=questionBank.find(x=>x.id===e.questionId);if(q?.plotCases&&q.plotCases[e.figureCase])return '<div class="instrument-figure">'+prepareGraph(q,e.figureCase).figureSvg+'</div>';if(q?.diagram)return '<div class="instrument-figure">'+teachingDiagram(q.diagram)+'</div>';if(!q?.figure||!Number.isInteger(e.figureCase))return '';
+      const q=questionBank.find(x=>x.id===e.questionId);
+      if(q?.opticsCases)return '<div class="instrument-figure">'+prepareOptics(q,e.figureCase??-1).figureSvg+'</div>';
+      if(q?.plotCases&&q.plotCases[e.figureCase])return '<div class="instrument-figure">'+prepareGraph(q,e.figureCase).figureSvg+'</div>';if(q?.diagram)return '<div class="instrument-figure">'+teachingDiagram(q.diagram)+'</div>';if(!q?.figure||!Number.isInteger(e.figureCase))return '';
       const cases=instrumentCases[q.figure];if(e.figureCase<0||e.figureCase>=cases.length)return '';
       return `<div class="instrument-figure">${instrumentGraphic(q.figure,cases[e.figureCase]).svg}</div>`;
     }
@@ -2535,12 +2711,13 @@ body{min-height:0;}
     }
 
     function prepareQuestion(q, fixedCase, fixedBlank) {
-      if(q.plotCases)q=prepareGraph(q,fixedCase);
+      if(q.opticsCases)q=prepareOptics(q,fixedCase);
+      else if(q.plotCases)q=prepareGraph(q,fixedCase);
       else if(q.diagram)q={...q,figureSvg:teachingDiagram(q.diagram)};
       if(q.figure) q=prepareInstrument(q,fixedCase);
       const blank=q.blanks.find(b=>b.idx===fixedBlank)??q.blanks[Math.floor(Math.random()*q.blanks.length)];
       const groups=[blank.options,...(blank.variants||[])];
-      return {...q,answerGroup:q.figure?q.figure+'@'+JSON.stringify(instrumentCases[q.figure][q.figureCase]):q.answerGroup,blankIndex:blank.idx,answer:blank.answer,options:groups[Math.floor(Math.random()*groups.length)]};
+      return {...q,answerGroup:q.figure?q.figure+'@'+JSON.stringify(instrumentCases[q.figure][q.figureCase]):q.answerGroup,blankIndex:blank.idx,answer:blank.answer,misconceptions:blank.misconceptions,options:groups[Math.floor(Math.random()*groups.length)]};
     }
     function weightedPick(items,weight) {
       const weights=items.map(weight); let r=Math.random()*weights.reduce((a,b)=>a+b,0);
@@ -4326,7 +4503,7 @@ body{min-height:0;}
       challengeQuestions = [];
       for (const q of matched) {
         const last=[...(currentUserData.wrongHistory||[])].reverse().find(e=>e.questionId===q.id);
-        challengeQuestions.push(prepareQuestion(last?.blankIndex!=null&&q.blanks.some(b=>b.idx===last.blankIndex)?{...q,blanks:q.blanks.filter(b=>b.idx===last.blankIndex)}:q,last ? (last.figureCase ?? (q.plotCases ? -1 : undefined)) : undefined));
+        challengeQuestions.push(prepareQuestion(last?.blankIndex!=null&&q.blanks.some(b=>b.idx===last.blankIndex)?{...q,blanks:q.blanks.filter(b=>b.idx===last.blankIndex)}:q,last ? (last.figureCase ?? (q.plotCases || q.opticsCases ? -1 : undefined)) : undefined));
       }
 
       challengeIndex = 0;
@@ -5485,8 +5662,8 @@ body{min-height:0;}
       const assisted=!!extra.hint,independent=!assisted&&s.mode!=='错题重练'&&a.opts.parent!=='错题重练'&&a.opts.practiceKind!=='原题订正'&&a.opts.practiceKind!=='巩固练习';
       const row={id:a.id,studentId:id,className:p?.className||'',name:p?.name||id,number:p?.number||'',at:Date.now(),mode:s.mode,session:s.id,order:a.order,
         questionId:q.id,path:q.path,topic:q.topic,variant:q.variantGroup||q.path?.pointId,answerGroup:q.answerGroup||q.id,blank:q.blankIndex,diagram:q.diagram,caseIndex:q.figureCase,
-        instrument:q.figure,range:instrumentRange(q),params:q.graphParams?{caseIndex:q.figureCase,xStep:q.graphParams[0],yStep:q.graphParams[1],xIndex:q.graphParams[2],yIndex:q.graphParams[3],otherYIndex:q.graphParams[4]}:q.figure?instrumentCases[q.figure]?.[q.figureCase]:undefined,answerUnit:q.answerUnit,tolerance:q.numericTolerance,
-        prompt:bodyText(q.prompt),components:q.components,choices:a.choices,correctAnswer:String(q.answer),studentAnswer:String(q.rawValue??value??''),result,
+        instrument:q.figure,range:instrumentRange(q),params:q.opticsParams??(q.graphParams?{caseIndex:q.figureCase,xStep:q.graphParams[0],yStep:q.graphParams[1],xIndex:q.graphParams[2],yIndex:q.graphParams[3],otherYIndex:q.graphParams[4]}:q.figure?instrumentCases[q.figure]?.[q.figureCase]:undefined),answerUnit:q.answerUnit,tolerance:q.numericTolerance,
+        prompt:bodyText(q.prompt),components:q.components,choices:a.choices,optionFeedback:result==='答错'?q.misconceptions?.[value]:undefined,correctAnswer:String(q.answer),studentAnswer:String(q.rawValue??value??''),result,
         first:true,hint:assisted,independent,limitMs:a.limit,ms:extra.timeout&&a.limit!=null?a.limit:elapsed,...a.opts,...extra};
       if(s.mode==='错题重练')row.correctionOf=allUsers[id].wrongHistory?.findLast(w=>w.questionId===q.id)?.eventId||null;
       if(!assisted){
@@ -5995,11 +6172,13 @@ herein are the property of their respective owners. */
       const line=(r,t)=>'<tr>'+r.map(x=>'<'+t+'>'+esc(x)+'</'+t+'>').join('')+'</tr>';
       return '<table><thead>'+line(head,'th')+'</thead><tbody>'+rows.map(r=>line(r,'td')).join('')+'</tbody></table>';
     }
+    const opticsCaseIds=new Set(questionBank.filter(q=>q.opticsCases).map(q=>q.id));
     const reviewIntervals=[1,3,7,14,30];
     const reviewDay=86400000;
     const masteryLabels=['尚未检测','需要巩固','已订正','初步掌握','基本掌握','稳定掌握'];
 
     function evidenceVariant(row){
+      if(row.caseIndex===0&&opticsCaseIds.has(row.questionId))return row.questionId;
       return Number.isInteger(row.caseIndex)?row.questionId+'@'+row.caseIndex:row.questionId;
     }
 
@@ -6075,11 +6254,11 @@ herein are the property of their respective owners. */
     function diagnosisCandidates(row){
       const candidates=[];
       for(const q of row.questions){
-        const count=q.plotCases?.length ?? instrumentCases[q.figure]?.length ?? 1;
+        const count=q.opticsCases?.length ?? q.plotCases?.length ?? instrumentCases[q.figure]?.length ?? 1;
         for(let i=0;i<count;i++){
           const index=count>1?i:undefined;
           const variant=evidenceVariant({questionId:q.id,caseIndex:index});
-          const isOriginal=row.source?.questionId===q.id && (index===undefined || index===row.source.caseIndex);
+          const isOriginal=row.source?.questionId===q.id && (index===undefined || index===(row.source.caseIndex??(q.opticsCases?0:undefined)));
           const repeats=row.used.has(variant);
           const newTemplate=q.id!==row.proof?.questionId && q.id!==row.source?.questionId;
           candidates.push({q,index,isOriginal,repeats,newTemplate});
@@ -6171,8 +6350,8 @@ herein are the property of their respective owners. */
         const data=[...entries.values()].filter(e=>e.studentId===who&&(!mode||mode===e.mode)).sort((a,b)=>b.at-a.at);
         const s=statsFor(data);
         $d('#statsText').textContent=`有效 ${s.total} 题　正确 ${s.right}　主动答错 ${s.wrong}　超时 ${s.timeout}　合计错误 ${s.errors}　正确率 ${s.accuracy}　最快 ${s.fast}　平均答对 ${s.avg}`;
-        const head=['时间','模块','具体考查点','我的答案','正确答案','结果','用时 / 秒'];
-        const rows=data.map(e=>[new Date(e.at).toLocaleString('zh-CN'),e.mode,e.path?.point,e.studentAnswer,e.correctAnswer,(e.hint?'已提示 · ':e.independent?'':'订正 · ')+e.result,(e.ms/1000).toFixed(2)]);
+        const head=['时间','模块','具体考查点','我的答案','正确答案','结果','用时 / 秒','所选干扰项线索'];
+        const rows=data.map(e=>[new Date(e.at).toLocaleString('zh-CN'),e.mode,e.path?.point,e.studentAnswer,e.correctAnswer,(e.hint?'已提示 · ':e.independent?'':'订正 · ')+e.result,(e.ms/1000).toFixed(2),e.optionFeedback]);
         $d('#logBody').innerHTML=data.length?grid(head,rows.slice(0,300)):'<div class="empty">暂无作答记录</div>';
         click('#eventCSV',()=>csvFile('答题记录_'+labelFor(who),[[...head,'记录编号','当时班级','姓名','题号','题干','章节','小节','核心知识点','图面参数','局次','题序','实际限时毫秒','扣时秒数','结果详情','学生编号','学号','对手编号','轮次','加赛','实际选项','图示','对应考查点编号','关联组','提示','首答','独立统计','重试','公式及填空位置','练习类型','订正关联记录编号'],...rows.map((r,i)=>{const e=data[i];return [...r,e.id,e.className,e.name,e.questionId,e.prompt,e.path?.chapterTitle,e.path?.sectionTitle,e.path?.core,JSON.stringify(e.params),e.session,e.order,e.limitMs,e.penalty,JSON.stringify(room.matches[e.session]||{}),e.studentId,e.number,e.opponentId,e.round,e.suddenDeath,JSON.stringify(e.choices),e.diagram||e.instrument,e.path?.pointId,e.answerGroup,e.hint,e.first,e.independent,JSON.stringify(e.retries||[]),JSON.stringify([e.components,e.blank]),e.practiceKind,e.correctionOf]})]));
       }
@@ -6208,8 +6387,8 @@ herein are the property of their respective owners. */
       const canRead=q=>q.numeric||q.figure||/读数|估读|分度值|砝码与游码|视线方向/.test(q.path.point);
       const gapText=qs=>{
         const flags=[];
-        if(qs.length===1&&!qs[0].figure&&!qs[0].plotCases)flags.push('缺变式');
-        if(qs.length===1&&(qs[0].figure||qs[0].plotCases))flags.push('仅参数变化');
+        if(qs.length===1&&!qs[0].figure&&!qs[0].plotCases&&!qs[0].opticsCases)flags.push('缺变式');
+        if(qs.length===1&&(qs[0].figure||qs[0].plotCases||qs[0].opticsCases))flags.push('仅参数变化');
         if(!inventory(qs).pairs)flags.push('同考查点配对不足');
         if(qs.some(canRead)&&!qs.some(q=>q.numeric))flags.push('缺数值读数题');
         return flags.join(' · ')||'可配对';
@@ -6220,7 +6399,7 @@ herein are the property of their respective owners. */
       function render(){
         const n=Number(chapter.value),nums=n?[n]:chapters(),list=questionBank.filter(q=>nums.includes(q.path.chapter));
         const menu=$d('#sceneTopic'),last=menu.value,subset=list.filter(q=>q.topic);
-        const topics=[opticsTopic,everydayTopic,...Object.values(diagramTopics),heatTopic].filter(t=>subset.some(q=>q.topic===t));
+        const topics=[opticsTopic,"光路变式","透镜成像变式",everydayTopic,...Object.values(diagramTopics),heatTopic].filter(t=>subset.some(q=>q.topic===t));
         menu.innerHTML=`<option value="">全部专题 · ${subset.length} 题</option>`+topics.map(t=>`<option value="${t}">${t} · ${subset.filter(q=>q.topic===t).length} 题</option>`).join('');
         if(topics.includes(last))menu.value=last;
         $d('#sceneTools').hidden=view===2;
@@ -6241,13 +6420,13 @@ herein are the property of their respective owners. */
         $d('#bankHelp').textContent=['配对数按本章同题型、不同答案关联组估算。每个模板只用一次。点击“查看考查点”可定位缺题。小屏可左右滑动表格。','小节和考查点按教材顺序排列。仅能更换数值的题目仍需补充不同情境。','独立读数涵盖 9 类器材。单位换算共 22 题。两类均单独列出，不重复计入主库。'][view];
         $d('#bankCounts').innerHTML=view===1?grid([...colNames,'题量','可配对','补题建议','题号'],detail):view===2?grid(['题号','来源',...colNames,'内容'],supplement):grid(['章','总题数','新增','读数模板','可配对','单题考查点','暂缓 PK'],rows);
         $d('#drill').disabled=!list.length||view===2;
-        click('#exportBank',()=>csvFile('题库盘点',view===2?[['题号','来源',...colNames,'内容'],...supplement]:[['题号',...colNames,'题干','正确答案或示例','题型','变式组','答案关联组','空位索引','变式题量','PK 建议','来源','调整原因','原题干','计数与缺口','参数及答案'],...list.map(q=>{
-          const same=list.filter(x=>q.variantGroup===x.variantGroup),caseList=q.plotCases??(q.figure?instrumentCases[q.figure]:[]);
+        click('#exportBank',()=>csvFile('题库盘点',view===2?[['题号','来源',...colNames,'内容'],...supplement]:[['题号',...colNames,'题干','正确答案或示例','题型','变式组','答案关联组','空位索引','变式题量','PK 建议','来源','调整原因','原题干','计数与缺口','参数及答案','干扰项线索'],...list.map(q=>{
+          const same=list.filter(x=>q.variantGroup===x.variantGroup),caseList=q.opticsCases??q.plotCases??(q.figure?instrumentCases[q.figure]:[]);
           const cases=caseList.map((p,i)=>{
             const a=prepareQuestion(q,i);
-            return q.plotCases?{case:i,params:p,axesSwapped:['mass','inverse','ui','iu'].includes(q.diagram.split(' ')[1])&&i%2===1,answer:a.answer,options:a.options,explanation:a.otherMethods}:[p,a.answer,a.answerUnit||'',a.numericTolerance];
+            return q.opticsCases?{case:i,params:p,prompt:a.prompt,answer:a.answer,options:a.options,explanation:a.otherMethods,misconceptions:a.misconceptions}:q.plotCases?{case:i,params:p,axesSwapped:['mass','inverse','ui','iu'].includes(q.diagram.split(' ')[1])&&i%2===1,answer:a.answer,options:a.options,explanation:a.otherMethods}:[p,a.answer,a.answerUnit||'',a.numericTolerance];
           });
-          return [q.id,...fields(q.path),bodyText(q.prompt),q.plotCases?cases[0].answer:cases.length?cases[0][1]:q.blanks[0].answer,q.questionType,q.variantGroup,q.answerGroup,q.blanks[0].idx,same.length,q.pkEligible?'可用':'暂缓',q.source.join(' '),q.change,bodyText(q.previousPrompt),gapText(same),cases.length?JSON.stringify(cases):''];
+          return [q.id,...fields(q.path),bodyText(q.prompt),(q.opticsCases||q.plotCases)?cases[0].answer:cases.length?cases[0][1]:q.blanks[0].answer,q.questionType,q.variantGroup,q.answerGroup,q.blanks[0].idx,same.length,q.pkEligible?'可用':'暂缓',q.source.join(' '),q.change,bodyText(q.previousPrompt),gapText(same),cases.length?JSON.stringify(cases):'',q.blanks[0].misconceptions?JSON.stringify(q.blanks[0].misconceptions):''];
         })]));
         click('#drill',()=>{if(!currentUsername)return alert('先选择答题学生');desk.close();startDrill(list)});
       }

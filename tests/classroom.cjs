@@ -13,7 +13,7 @@ const start=body.indexOf('function shuffleArray('),end=body.indexOf('    functio
 assert(start>0&&end>start);
 new Function('window','document','localStorage','assert',body.slice(start,end)+String.raw`
 openRoom=()=>{};showToast=()=>{};updateAllUI=()=>{};
-assert.equal(questionBank.length,480);assert.equal(new Set(questionBank.map(x=>x.id)).size,480);
+assert.equal(questionBank.length,522);assert.equal(new Set(questionBank.map(x=>x.id)).size,522);
 
 assert.equal(sceneCards.length,76);
 assert.equal(new Set(sceneCards.map(q=>q.topic)).size,11);
@@ -24,8 +24,26 @@ for(const [i,q] of sceneCards.entries()){
   assert.equal(new Set(p.options).size,4,q.id);
   assert(p.figureSvg.includes('data-scene=')&&!/Infinity|<script|<image|href=/.test(p.figureSvg),q.id);
 }
+const dynamicOptics=questionBank.filter(q=>q.opticsCases);
+assert.equal(dynamicOptics.length,24);
+for(const template of dynamicOptics){
+  const cases=template.opticsCases.map((params,index)=>prepareQuestion(template,index));
+  assert(cases.length>=6,template.id);
+  for(const q of cases){
+    assert.equal(q.options.length,4,template.id);
+    assert.equal(new Set(q.options).size,4,template.id);
+    assert(q.options.includes(q.answer),template.id);
+    assert(q.options.filter(o=>o!==q.answer).every(o=>q.misconceptions[o]),template.id);
+    assert(!q.misconceptions[q.answer],template.id);
+    assert(!/NaN|Infinity/.test(q.figureSvg),template.id);
+    assert(wrongFigure({questionId:q.id,figureCase:q.figureCase}).includes(q.figureSvg),template.id);
+  }
+  assert(new Set(cases.map(q=>q.figureSvg)).size>1,template.id);
+}
+assert.equal(evidenceVariant({questionId:'n53',caseIndex:0}),evidenceVariant({questionId:'n53'}));
+assert.equal(prepareQuestion(dynamicOptics.find(q=>q.id==='n53'),2).answer,'34°');
 assert.equal(heatItems.length,4);
-const lookup=id=>prepareQuestion(questionBank.find(q=>q.id===id));
+const lookup=id=>prepareQuestion(questionBank.find(q=>q.id===id),0);
 const dayMs=86400000, testedAt=1700000000000;
 const evidence=(id,day,result='正确',extra={})=>({id:id+'_'+day,questionId:id,at:testedAt+day*dayMs,first:true,independent:true,result,...extra});
 const missed=evidence('n53',0,'答错');
@@ -192,5 +210,15 @@ assert.deepEqual(playStats([{result:'正确',ms:1000,order:2,peak:1},
   {result:'正确',ms:3000,order:4,peak:2},{result:'超时',ms:25000,order:6,peak:2}]),
   {right:2,total:3,streak:2,fast:1000,fastOrder:2,avg:2000});
 
+const taggedQuestion=()=>prepareQuestion(questionBank.find(q=>q.id==='n53'),2);
+const tagged=taggedQuestion(),pickedDistractor=tagged.options.find(x=>x!==tagged.answer);
+mark(session('练习'),tagged);
+assert(record(tagged,pickedDistractor,false));
+assert.equal([...entries.values()].at(-1).optionFeedback,tagged.misconceptions[pickedDistractor]);
+assert.equal([...entries.values()].at(-1).params.spec,tagged.opticsParams.spec);
+const timedOptic=taggedQuestion();
+mark(session('练习'),timedOptic);
+assert(record(timedOptic,pickedDistractor,false,{timeout:true}));
+assert.equal([...entries.values()].at(-1).optionFeedback,undefined);
 console.log('Classroom checks passed.');
 `)(window,document,localStorage,assert);
