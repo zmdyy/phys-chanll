@@ -7,7 +7,9 @@ for (const app of [body,reader]) {
   for (const m of app.matchAll(/<script>([\s\S]*?)<\/script>/g)) new Function(m[1]);
 }
 const window={addEventListener(){}};
-const document={createElement:()=>({addEventListener(){}}),body:{appendChild(){}}};
+const document={createElement:()=>({addEventListener(){},
+  get innerHTML(){return (this.textContent??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')}
+}),body:{appendChild(){}}};
 const store=new Map(),localStorage={setItem:(k,s)=>store.set(k,s),getItem:k=>store.get(k)};
 const start=body.indexOf('function shuffleArray('),end=body.indexOf('    function init() {');
 assert(start>0&&end>start);
@@ -178,6 +180,30 @@ for(const q of unitConversionQuestions){
   assert(Math.abs(numberOf(q.answer)-expected)<=Math.abs(expected)*1e-12,q.id);
   assert.equal(new Set(q.options.map(numberOf)).size,q.options.length,q.id);
 }
+for(const template of unitConversionQuestions){
+  const prompts=new Set();
+  for(let digit=11;digit<=99;digit++){
+    const q=conversionVariant(template,digit);
+    const {amount,from,to}=q.conversionParams;
+    const exact=amount*factors[from]/factors[to];
+    assert(Math.abs(numberOf(q.answer)-exact)<=Math.abs(exact)*1e-12,q.id);
+    assert(q.options.includes(q.answer)&&new Set(q.options.map(numberOf)).size===4,q.id);
+    prompts.add(q.prompt);
+  }
+  assert.equal(prompts.size,89,template.id);
+}
+for(const id of ['e01','e02']){
+  const q=questionBank.find(q=>q.id===id);
+  for(let i=0;i<35;i++){
+    const index=prepareQuestion(q).figureCase, value=instrumentCases[q.figure][index];
+    const [left,right]=q.figure==='ruler0'?[0,value]:value;
+    assert((left%10===0)!==(right%10===0),id);
+  }
+}
+assert(prepareQuestion(questionBank.find(q=>q.id==='e02'),12).figureSvg.includes('起点局部放大'));
+assert(renderFormulaText('9.8 N/kg').includes('9.8 N/kg'));
+assert(!renderFormulaText('9.8 N/kg').includes('class="frac"'));
+assert(renderFormulaText('m/V').includes('class="frac"'));
 console.log("Bank forms",c,"conversions",unitConversionQuestions.length,"classes",new Set(questionBank.map(q=>q.path.pointId)).size);
 let header=['班级','学号','姓名'];
 let rows=[header,...Array.from({length:50},(_,i)=>['801',String(i+1).padStart(3,'0'),i?'学生'+i:'曾晨']),['802','001','曾晨']];
