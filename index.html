@@ -3818,12 +3818,9 @@ n70|从右侧照向凹透镜，入射光的延长线经过左焦点。折射后�
         saveAllUsers();
         updateAllUI();
         renderProgressDots();
+        revealChallengeNext();
         showFeedback(q, true);
         refreshChallengeSidebar();
-        document.getElementById('btnNextQuestion').style.display = 'flex';
-        if (challengeIndex >= challengeQuestions.length-1) {
-          document.getElementById('btnNextQuestion').textContent = '查看结果 🏁';
-        }
 
         if (forceLandscape) showLandscapeRightPanel(q);
       } else {
@@ -3847,17 +3844,13 @@ n70|从右侧照向凹透镜，入射光的延长线经过左焦点。折射后�
         saveAllUsers();
         updateAllUI();
         renderProgressDots();
+        if (challengeDifficulty === 'hell' || challengeLives <= 0) {
+          setTimeout(() => challengeActive&&challengeQuestions[challengeIndex]===q&&finishChallenge(), 1000);
+        } else {
+          revealChallengeNext();
+        }
         showFeedback(q, false);
         refreshChallengeSidebar();
-        if (challengeDifficulty === 'hell' || challengeLives <= 0) {
-          if (forceLandscape) showLandscapeRightPanel(q);
-          setTimeout(() => challengeActive&&challengeQuestions[challengeIndex]===q&&finishChallenge(), 1000);
-          return;
-        }
-        document.getElementById('btnNextQuestion').style.display = 'flex';
-        if (challengeIndex >= challengeQuestions.length-1) {
-          document.getElementById('btnNextQuestion').textContent = '查看结果 🏁';
-        }
         if (forceLandscape) showLandscapeRightPanel(q);
       }
     }
@@ -3929,6 +3922,14 @@ n70|从右侧照向凹透镜，入射光的延长线经过左焦点。折射后�
       saveAllUsers();
       updateAllUI();
       refreshChallengeSidebar();
+    }
+
+    // Navigation is independent of optional handbook/feedback rendering.
+    function revealChallengeNext() {
+      const button = document.getElementById('btnNextQuestion');
+      if (!button) return;
+      button.textContent = challengeIndex >= challengeQuestions.length-1 ? '查看结果 🏁' : '下一题 ➤';
+      button.style.display = 'flex';
     }
 
     function nextQuestion() {
@@ -4090,15 +4091,17 @@ n70|从右侧照向凹透镜，入射光的延长线经过左焦点。折射后�
 
     function showFeedback(q, isCorrect) {
       const area = document.getElementById('feedbackArea');
-      const bookmarked = isBookmarked(q.handbookRef);
+      // Dynamically generated questions may have no corresponding handbook card.
+      const hasHandbookRef = typeof q.handbookRef === 'string' && q.handbookRef.length > 0 && formulaHandbook.some(f=>f.id===q.handbookRef);
+      const bookmarked = hasHandbookRef && isBookmarked(q.handbookRef);
       const showDetails = !forceLandscape;
       area.innerHTML = `
         <div class="feedback-card ${isCorrect?'correct':'wrong'}" style="padding:16px 18px;">
           <div style="font-weight:900; font-size:20px; text-align:center;">${isCorrect?'✅ 正确！':'❌ 错误，答案是 '+q.answer+(q.numeric?' '+q.answerUnit:'')}</div>
           ${showDetails ? `
           <div class="feedback-details">
-          <div style="font-size:24px; font-weight:900; margin:10px 0; color:var(--primary-dark);">${renderFormulaText(q.fullFormula)}</div>
-          <div class="unit-info">${escapeHTML(q.unitInfo)}</div>
+          <div style="font-size:24px; font-weight:900; margin:10px 0; color:var(--primary-dark);">${renderFormulaText(String(q.fullFormula ?? q.answer ?? ''))}</div>
+          <div class="unit-info">${escapeHTML(q.unitInfo ?? q.path?.point ?? '')}</div>
           ${/^[en]/.test(q.id)?'':`<div style="margin:12px 0; padding:10px; background:#F0F9FF; border-radius:10px; border:1px solid #BAE6FD; font-size:12px; color:var(--text-secondary); line-height:1.7;">
             <strong>📏 单位换算</strong><br>
             ${(()=>{const ck=formulaConversionMap[q.handbookRef]||'density';const cd=formulaUnitConversions[ck]||formulaUnitConversions.density;return (cd.si?'国际制单位：'+escapeHTML(cd.si)+'<br>':'')+cd.conversions.map(c=>escapeHTML(c)).join('<br>');})()}
@@ -4109,9 +4112,9 @@ n70|从右侧照向凹透镜，入射光的延长线经过左焦点。折射后�
           <button class="btn btn-outline btn-sm feedback-details-link" type="button">查看完整解析</button>
           ` : ''}
           <div style="margin-top:12px; display:flex; gap:8px; flex-wrap:wrap;">
-            <button class="btn btn-sm btn-bookmark ${bookmarked?'bookmarked':''}" onclick="toggleBookmark('${escapeAttr(q.handbookRef)}');updateFeedbackBookmark(this,'${escapeAttr(q.handbookRef)}')">
+            ${hasHandbookRef ? `<button class="btn btn-sm btn-bookmark ${bookmarked?'bookmarked':''}" onclick="toggleBookmark('${escapeAttr(q.handbookRef)}');updateFeedbackBookmark(this,'${escapeAttr(q.handbookRef)}')">
               <span class="star">${bookmarked?'⭐':'☆'}</span> ${bookmarked?'已收藏':'收藏'}
-            </button>
+            </button>` : ''}
             <button class="btn btn-sm btn-outline" onclick="switchView('handbook')">📖 手册</button>
           </div>
         </div>`;
