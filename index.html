@@ -3453,9 +3453,18 @@ n70|从右侧照向凹透镜，入射光的延长线经过左焦点。折射后�
         conversionParams:{amount:Number(amount.toPrecision(9)),from,to}
       };
     }
-    function pickConversion(){
-      let available=unitConversionQuestions.filter(q=>!conversionUsed.has(q.id));
-      if(!available.length){conversionUsed.clear();available=unitConversionQuestions;}
+    function scopedConversionPool(pool){
+      const sections=new Set(pool.map(challengeSectionKey));
+      return unitConversionQuestions.filter(q=>sections.has(challengeSectionKey(q)));
+    }
+
+    function pickConversion(eligible=unitConversionQuestions){
+      if(!eligible.length)return null;
+      let available=eligible.filter(q=>!conversionUsed.has(q.id));
+      if(!available.length){
+        for(const q of eligible)conversionUsed.delete(q.id);
+        available=eligible;
+      }
       const q=available[Math.floor(Math.random()*available.length)];
       conversionUsed.add(q.id);
       let digits=conversionAmounts.get(q.id);
@@ -4604,7 +4613,8 @@ n70|从右侧照向凹透镜，入射光的延长线经过左焦点。折射后�
 
     function triggerUnitConversionChallenge(onComplete) {
       if (!currentUserData) { if (onComplete) onComplete(); return; }
-      const q = pickConversion();
+      const q = pickConversion(challengeActive?scopedConversionPool(activeChallengePool):unitConversionQuestions);
+      if(!q){if(onComplete)onComplete();return;}
       const overlay = document.createElement('div');
       overlay.className = 'modal-overlay';
       overlay.innerHTML = `
@@ -4677,10 +4687,12 @@ n70|从右侧照向凹透镜，入射光的延长线经过左焦点。折射后�
       const bonusPool = activeChallengePool.filter(q=>['judge','formula','calculation'].includes(q.questionType)
         && !q.numeric && !q.figure && !q.diagram && !q.opticsCases && !q.plotCases
         && !mainIds.has(q.id) && !challengeBonusIds.has(q.id));
-      const bonus = normalSession?.mode==='闯关' && challengeDifficulty!=='hell' && bonusPool.length && Math.random()<.2
+      const conversionPool=scopedConversionPool(activeChallengePool);
+      const bonus = normalSession?.mode==='闯关' && challengeDifficulty!=='hell' && bonusPool.length
+        && (!conversionPool.length || Math.random()<.2)
         ? prepareQuestion(bonusPool[Math.floor(Math.random()*bonusPool.length)]) : null;
       if(bonus)challengeBonusIds.add(bonus.id);
-      const convQ = bonus ? {...bonus, explanation:explanationHTML(bonus)} : pickConversion();
+      const convQ = bonus ? {...bonus, explanation:explanationHTML(bonus)} : pickConversion(conversionPool);
 
       const overlay = document.createElement('div');
       overlay.className = 'modal-overlay modal-overlay-center';
@@ -4695,18 +4707,23 @@ n70|从右侧照向凹透镜，入射光的延长线经过左焦点。折射后�
           </div>
           <div style="font-size:15px; color:var(--text-secondary);">✅ ${correctCount}/5 正确</div>
           <hr style="margin:16px 0; border:none; border-top:1px solid var(--border);">
+          ${convQ ? `
           <h4 style="margin-bottom:10px;">⚡ ${bonus ? ({judge:"快速辨析",formula:"公式补全",calculation:"短题计算"})[bonus.questionType] : "进阶单位换算试炼"}</h4>
           <p style="font-size:18px; font-weight:600; margin:12px 0;">${convQ.prompt}${bonus?.components.length>1?`<br>${renderFormulaText(bonus.components.join(" "))}`:""}</p>
           <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:16px 0;" id="sectionConvOptions"></div>
-          <p id="sectionConvResult" style="font-weight:600; margin:8px 0;"></p>
+          <p id="sectionConvResult" style="font-weight:600; margin:8px 0;"></p>` : '<p style="color:var(--text-secondary);font-size:14px;margin:12px 0;">所选范围暂无适合的额外试炼题，本节结算后直接继续闯关。</p>'}
           <button class="btn btn-primary" id="btnSectionContinue" style="margin-top:12px;">继续闯关 →</button>
         </div>
       `;
       document.body.appendChild(overlay);
 
+      const continueBtn = overlay.querySelector('#btnSectionContinue');
+      if(!convQ){
+        continueBtn.onclick=()=>{if(!overlay.isConnected)return;overlay.remove();if(onComplete)onComplete();};
+        return;
+      }
       const optsContainer = overlay.querySelector('#sectionConvOptions');
       const resultDiv = overlay.querySelector('#sectionConvResult');
-      const continueBtn = overlay.querySelector('#btnSectionContinue');
       let answered = false;
 
       continueBtn.onclick = () => {
