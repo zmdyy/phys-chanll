@@ -516,12 +516,33 @@ for(const template of unitConversionQuestions){
 }
 for(const id of ['e01','e02']){
   const q=questionBank.find(q=>q.id===id);
-  for(let i=0;i<35;i++){
-    const index=prepareQuestion(q).figureCase, value=instrumentCases[q.figure][index];
-    const [left,right]=q.figure==='ruler0'?[0,value]:value;
-    assert((left%10===0)!==(right%10===0),id);
+  for(const division of [0.1,1]){
+    const fractions=new Set();
+    for(const i of rulerPracticeCases[q.figure]){
+      const card=prepareQuestion(q,i);
+      const {left,right,division:step}=card.rulerSpec;
+      if(step!==division)continue;
+      const aligned=value=>Math.abs(value/step-Math.round(value/step))<1e-8;
+      assert(aligned(left)||aligned(right),id);
+      fractions.add(Math.round(Number(card.answer)/step*10)%10);
+      assert(matchesReading(card,card.answer));
+      assert(!matchesReading(card,card.answer+'0'));
+      assert.equal(readingReviewRequest({questionId:id,caseIndex:i,correctAnswer:card.answer,params:card.numberParams}).rulerMode,division===1?'cm1':'mm1');
+    }
+    assert.equal(fractions.size,10,id+' '+division);
   }
 }
+const thermometer=questionBank.find(q=>q.id==='e03');
+assert.equal(prepareQuestion(thermometer,0).answer,'27');
+const thermometers=instrumentCases.thermo.map((_,i)=>prepareQuestion(thermometer,i));
+const belowZero=thermometers.find(card=>Number(card.answer)<0);
+assert(matchesReading(belowZero,belowZero.answer));
+assert(!matchesReading(belowZero,belowZero.answer.slice(1)));
+assert(readingReviewRequest({questionId:'e03',caseIndex:belowZero.figureCase,correctAnswer:belowZero.answer}).negative);
+const clinical=thermometers.find(card=>card.numberParams.thermoMode==='clinical');
+assert(matchesReading(clinical,clinical.answer));
+assert(!matchesReading(clinical,clinical.answer+'0'));
+assert.equal(readingReviewRequest({questionId:'e03',caseIndex:clinical.figureCase,correctAnswer:clinical.answer}).thermoMode,'clinical');
 assert(prepareQuestion(questionBank.find(q=>q.id==='e02'),12).figureSvg.includes('起点局部放大'));
 assert(renderFormulaText('9.8 N/kg').includes('9.8 N/kg'));
 assert(!renderFormulaText('9.8 N/kg').includes('class="frac"'));
