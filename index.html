@@ -529,11 +529,28 @@ body{min-height:0;}
 .pvp-scope{border:1px solid var(--border);border-radius:9px;margin:8px 0 12px;padding:9px 12px}
 .pvp-scope legend{padding:0 6px;font-weight:750}.pvp-scope label{font-size:15px;font-weight:600}
 .pvp-scope-tools{display:flex;gap:9px;align-items:center;margin-bottom:8px;flex-wrap:wrap}.pvp-scope select{padding:5px 8px;border:1px solid #aabbd0;border-radius:6px;background:#fff;font:inherit}
-#pvpScope{max-height:min(32dvh,282px);overflow:auto;overscroll-behavior:contain;border:1px solid #dce7f1;border-radius:7px}
-#pvpScope summary{display:list-item;cursor:pointer;padding:6px 9px;border-bottom:1px solid #ebf1f7}#pvpScope summary span{float:right;font-size:12px;color:#526882}
+#pvpScope,#challengeScope{max-height:min(32dvh,282px);overflow:auto;overscroll-behavior:contain;border:1px solid #dce7f1;border-radius:7px}
+#pvpScope summary,#challengeScope summary{display:list-item;cursor:pointer;padding:6px 9px;border-bottom:1px solid #ebf1f7}#pvpScope summary span,#challengeScope summary span{float:right;font-size:12px;color:#526882}
 .pvp-section-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));padding:6px 9px;background:#f3f7fb;gap:4px 8px}
 .pvp-scope input{vertical-align:middle;accent-color:#156e65;margin-right:5px}.pvp-scope small{display:block;margin-top:7px;color:#455d75}
-#pvpScopeNote{font-weight:650;color:#166960;margin:8px 0;font-size:14px}
+#pvpScopeNote,#challengeScopeNote{font-weight:650;color:#166960;margin:8px 0;font-size:14px}
+
+.challenge-setup{width:100%;max-width:620px;text-align:left}
+.challenge-setup-title{text-align:center;font-size:24px;margin:4px 0 12px}
+.challenge-setup .pvp-scope{min-width:0;margin-bottom:10px}
+#challengeScope{max-height:min(34dvh,310px);touch-action:pan-y}
+#challengeScope summary{padding:8px 10px;min-height:35px}
+#challengeScope summary label{cursor:pointer}
+#challengeScope details[open] summary .scope-expand{font-size:0}
+#challengeScope details[open] summary .scope-expand::after{content:"收起小节";font-size:12px}
+#challengeScope .pvp-section-list label{display:flex;align-items:center;min-height:30px;cursor:pointer;font-size:14px}
+#challengeScope input[type=checkbox]{width:16px;height:16px;flex-shrink:0}
+.challenge-attempts{text-align:center;font-size:14px;color:var(--text-secondary);margin:8px 0 10px}
+.challenge-mode-actions{display:grid;gap:8px}
+.challenge-mode-actions .btn{width:100%;justify-content:center;border-radius:14px;padding:12px 10px;font-size:15px}
+.challenge-mode-actions .btn:disabled{opacity:.45;cursor:not-allowed}
+@media(max-height:600px){#challengeScope{max-height:28dvh}.challenge-setup-title{font-size:20px;margin:0 0 6px}.challenge-mode-actions{gap:5px}.challenge-mode-actions .btn{padding:8px 6px;font-size:14px}}
+
 .pvp-finish header{text-align:center;margin-bottom:12px}.pvp-finish header p{color:#475e77;margin:4px 0}
 .pvp-finish-grid,.pvp-awards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:9px 0}
 .pvp-finish-grid section,.pvp-awards>div{padding:10px;background:#f1f6fc;border:1px solid #dde7f1;border-radius:8px}
@@ -3953,60 +3970,98 @@ n70|从右侧照向凹透镜，入射光的延长线经过左焦点。折射后�
       };
     }
 
-    function showDifficultyDialog() {
-      const overlay = document.createElement('div');
-      overlay.className = 'modal-overlay';
-      overlay.innerHTML = `
-        <div class="modal-sheet" style="text-align:center;">
-          <div class="modal-handle"></div>
-          <h3>闯关设置</h3>
-          <label>章节 <select id="challengeChapter"></select></label>
-          <label>小节 <select id="challengeSection"></select></label>
-          <p id="challengeScopeNote" role="status"></p>
-          <p style="margin:10px 0; color:var(--text-secondary);">今日剩余次数：🟢${getRemainingAttempts('easy')}  🔴${getRemainingAttempts('hard')}  ☠${getRemainingAttempts('hell')}</p>
-          <button class="btn btn-primary" style="width:100%; margin-bottom:10px;" id="btnEasy">🟢 简单模式 · 3条命 · ${getDiffAttemptsLabel('easy')}</button>
-          <button class="btn btn-outline" style="width:100%; margin-bottom:10px;" id="btnHard">🔴 复杂模式 · 1条命 · ${getDiffAttemptsLabel('hard')}</button>
-          <button class="btn btn-outline" style="width:100%;" id="btnHell">☠️ 地狱模式 · 1条命 · 每题6s · ${getDiffAttemptsLabel('hell')}</button>
-          <button class="btn btn-outline btn-exit-back" style="width:100%;margin-top:8px;padding:10px;font-size:14px;" onclick="this.closest('.modal-overlay').remove()">返回主页</button>
-        </div>
-      `;
-      document.body.appendChild(overlay);
-      const gradePool = getFilteredQuestions();
-      const chapters = [...new Map(gradePool.map(q => [q.path.chapter, q.path.chapterTitle]))].sort((a,b)=>a[0]-b[0]);
-      const chapter = overlay.querySelector('#challengeChapter');
-      const section = overlay.querySelector('#challengeSection');
-      const note = overlay.querySelector('#challengeScopeNote');
-      chapter.innerHTML = '<option value="">当前年级范围</option>' + chapters.map(([id,name]) =>
-        `<option value="${id}">${esc(name)}</option>`).join('');
-      const scope = () => ({chapter:Number(chapter.value), section:Number(section.value)});
-      const updateCount = () => {
-        const count = scopedChallengePool(gradePool, scope()).length;
-        note.textContent = count ? `本轮 ${Math.min(count,20)} 题` : '所选范围暂无可用题目';
-      };
-      chapter.onchange = () => {
-        const sections = chapter.value ? [...new Map(gradePool.filter(q=>q.path.chapter===Number(chapter.value))
-          .map(q=>[q.path.section,q.path.sectionTitle]))].sort((a,b)=>a[0]-b[0]) : [];
-        section.innerHTML = '<option value="">全部小节</option>' + sections.map(([id,name]) =>
-          `<option value="${id}">${esc(name)}</option>`).join('');
-        section.disabled = !chapter.value;
-        updateCount();
-      };
-      section.onchange = updateCount;
-      chapter.onchange();
-      ['easy','hard','hell'].forEach(d => {
-        const btn = overlay.querySelector('#btn' + d.charAt(0).toUpperCase() + d.slice(1));
-        if (btn) {
-          btn.onclick = () => {
-            if (getRemainingAttempts(d) <= 0) {
-              showToast(`${d==='easy'?'简单':d==='hard'?'复杂':'地狱'}次数已用完，请补充`, 'warning');
-              return;
-            }
-            const selected = scope();
-            if (!scopedChallengePool(gradePool,selected).length) return;
-            overlay.remove();
-            showOrientationDialog(d,selected);
-          };
+    function challengeGradePool(scope) {
+      const grade=scope?.grade||window.currentGradeFilter;
+      return grade==='all'?questionBank:questionBank.filter(q=>q.grade===grade);
+    }
+
+    function challengeSectionKey(q){return q.path.chapter+'.'+q.path.section;}
+
+    function setupChallengeScope(overlay){
+      const grade=overlay.querySelector('#challengeGrade'),tree=overlay.querySelector('#challengeScope');
+      const note=overlay.querySelector('#challengeScopeNote');
+      const buttons=['#btnEasy','#btnHard','#btnHell'].map(sel=>overlay.querySelector(sel));
+      function chapterState(details){
+        const master=details.querySelector('[data-chapter]'),children=[...details.querySelectorAll('[data-section]')];
+        const count=children.filter(c=>c.checked).length;
+        master.checked=count===children.length;
+        master.indeterminate=count>0&&count<children.length;
+      }
+      function plan(){
+        const sections=[...tree.querySelectorAll('[data-section]:checked')].map(input=>input.value);
+        const scope={grade:grade.value,sections};
+        overlay.challengeScope=scope;
+        const count=scopedChallengePool(challengeGradePool(scope),scope).length;
+        const chapterCount=new Set(sections.map(k=>k.split('.')[0])).size;
+        note.textContent=count?`已选 ${chapterCount} 个章节 · ${sections.length} 个小节 · 可抽 ${count} 题 · 本轮 ${Math.min(count,20)} 题`:'请选择至少一个有题目的小节。';
+        buttons.forEach(btn=>btn.disabled=!count);
+      }
+      function render(){
+        const chapterMap=new Map();
+        for(const q of challengeGradePool({grade:grade.value})){
+          const p=q.path;
+          if(!chapterMap.has(p.chapter))chapterMap.set(p.chapter,{title:p.chapterTitle,sections:new Map()});
+          chapterMap.get(p.chapter).sections.set(p.section,p.sectionTitle);
         }
+        tree.innerHTML=[...chapterMap.entries()].sort((a,b)=>a[0]-b[0]).map(([chapter,data])=>`<details><summary><label><input type="checkbox" data-chapter checked aria-label="整章 ${esc(data.title)}">${chapter}　${esc(data.title)}</label><span class="scope-expand">展开小节</span></summary><div class="pvp-section-list">${[...data.sections.entries()].sort((a,b)=>a[0]-b[0]).map(([id,name])=>`<label><input type="checkbox" data-section checked value="${chapter}.${id}">${esc(name)}</label>`).join('')}</div></details>`).join('');
+        plan();
+      }
+      tree.onchange=e=>{
+        const item=e.target,details=item.closest('details');
+        if(!details)return;
+        if(item.hasAttribute('data-chapter'))details.querySelectorAll('[data-section]').forEach(c=>c.checked=item.checked);
+        chapterState(details);
+        plan();
+      };
+      overlay.querySelectorAll('[data-challenge-scope-all]').forEach(button=>button.onclick=()=>{
+        tree.querySelectorAll('[data-section]').forEach(c=>c.checked=button.dataset.challengeScopeAll==='yes');
+        tree.querySelectorAll('details').forEach(chapterState);
+        plan();
+      });
+      grade.value=window.currentGradeFilter;
+      grade.onchange=render;
+      render();
+    }
+
+    function showDifficultyDialog(){
+      const overlay=document.createElement('div');
+      overlay.className='modal-overlay modal-overlay-center';
+      overlay.innerHTML=`
+        <div class="modal-sheet modal-sheet-center challenge-setup">
+          <div class="modal-handle"></div>
+          <h3 class="challenge-setup-title">闯关设置</h3>
+          <fieldset class="pvp-scope">
+            <legend>闯关范围</legend>
+            <div class="pvp-scope-tools">
+              <label>年级 <select id="challengeGrade"><option value="all">全部</option><option value="8">八年级</option><option value="9">九年级</option></select></label>
+              <button type="button" class="btn btn-sm btn-outline" data-challenge-scope-all="yes">全选</button>
+              <button type="button" class="btn btn-sm btn-outline" data-challenge-scope-all="no">清空</button>
+            </div>
+            <div id="challengeScope" role="group" aria-label="章节和小节"></div>
+            <div id="challengeScopeNote" role="status"></div>
+          </fieldset>
+          <p class="challenge-attempts">今日剩余次数：🟢${getRemainingAttempts('easy')}　🔴${getRemainingAttempts('hard')}　☠${getRemainingAttempts('hell')}</p>
+          <div class="challenge-mode-actions">
+            <button class="btn btn-primary" id="btnEasy">🟢 简单模式 · 3条命 · ${getDiffAttemptsLabel('easy')}</button>
+            <button class="btn btn-outline" id="btnHard">🔴 复杂模式 · 1条命 · ${getDiffAttemptsLabel('hard')}</button>
+            <button class="btn btn-outline" id="btnHell">☠️ 地狱模式 · 1条命 · 每题6s · ${getDiffAttemptsLabel('hell')}</button>
+            <button class="btn btn-outline btn-exit-back" onclick="this.closest('.modal-overlay').remove()">返回主页</button>
+          </div>
+        </div>`;
+      document.body.appendChild(overlay);
+      setupChallengeScope(overlay);
+      ['easy','hard','hell'].forEach(d=>{
+        const btn=overlay.querySelector('#btn'+d.charAt(0).toUpperCase()+d.slice(1));
+        btn.onclick=()=>{
+          if(getRemainingAttempts(d)<=0){
+            showToast(`${d==='easy'?'简单':d==='hard'?'复杂':'地狱'}次数已用完，请补充`,'warning');
+            return;
+          }
+          const selected=overlay.challengeScope;
+          if(!scopedChallengePool(challengeGradePool(selected),selected).length)return;
+          overlay.remove();
+          showOrientationDialog(d,selected);
+        };
       });
     }
 
@@ -4020,8 +4075,27 @@ n70|从右侧照向凹透镜，入射光的延长线经过左焦点。折射后�
       showDifficultyDialog();
     }
 
-    function scopedChallengePool(pool, {chapter=0,section=0}={}) {
+    function scopedChallengePool(pool,scope={}){
+      if(Array.isArray(scope?.sections)){
+        const allowed=new Set(scope.sections);
+        return pool.filter(q=>allowed.has(challengeSectionKey(q)));
+      }
+      const {chapter=0,section=0}=scope||{};
       return pool.filter(q=>(!chapter||q.path.chapter===chapter)&&(!section||q.path.section===section));
+    }
+
+    function challengeScopeHistoryKey(gradePool,scope,grade=scope?.grade||window.currentGradeFilter){
+      if(!Array.isArray(scope?.sections))return scope?.chapter?`${grade}/${scope.chapter}/${scope.section||0}`:grade;
+      const keys=[...new Set(scopedChallengePool(gradePool,scope).map(challengeSectionKey))].sort();
+      const all=[...new Set(gradePool.map(challengeSectionKey))].sort();
+      if(keys.length===all.length&&keys.every((k,i)=>k===all[i]))return grade;
+      if(keys.length===1){const [c,t]=keys[0].split('.');return `${grade}/${c}/${t}`;}
+      const chapters=new Set(keys.map(k=>k.split('.')[0]));
+      if(chapters.size===1){
+        const c=keys[0].split('.')[0],chapterKeys=all.filter(k=>k.split('.')[0]===c);
+        if(keys.length===chapterKeys.length)return `${grade}/${c}/0`;
+      }
+      return `${grade}|${keys.join(',')}`;
     }
 
     let activeChallengePool = [];
@@ -4034,14 +4108,15 @@ n70|从右侧照向凹透镜，入射光的延长线经过左焦点。折射后�
         showToast('今日次数已用完','warning');
         return;
       }
-      const pool = scopedChallengePool(getFilteredQuestions(),scope);
+      const gradePool = challengeGradePool(scope);
+      const pool = scopedChallengePool(gradePool,scope);
       if (!pool.length) return showToast('所选范围暂无可用题目','warning');
       activeChallengePool = pool;
       challengeBonusIds = new Set();
       consumeAttempt(challengeDifficulty);
       if (challengeDifficulty === 'easy') challengeLives = 3;
       else challengeLives = 1;
-      const historyScope=scope?.chapter?`${window.currentGradeFilter}/${scope.chapter}/${scope.section||0}`:window.currentGradeFilter;
+      const historyScope=challengeScopeHistoryKey(gradePool,scope);
       normalDrawHistory=beginDraw(currentUserData,'normal',historyScope);
       conversionUsed=new Set();
       normalSession=session('闯关');
