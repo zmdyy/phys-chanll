@@ -15,7 +15,33 @@ const start=body.indexOf('function shuffleArray('),end=body.indexOf('    functio
 assert(start>0&&end>start);
 new Function('window','document','localStorage','assert',body.slice(start,end)+String.raw`
 openRoom=()=>{};showToast=()=>{};updateAllUI=()=>{};
-assert.equal(questionBank.length,522);assert.equal(new Set(questionBank.map(x=>x.id)).size,522);
+assert.equal(questionBank.length,854);assert.equal(new Set(questionBank.map(x=>x.id)).size,854);
+const pulleyReverse=questionBank.find(q=>q.id==='n341');
+const pulleySection={sections:[challengeSectionKey(pulleyReverse)],grade:'8'};
+assert(pulleyReverse.numberCases.some(c=>c.prompt.includes('动滑轮重力 160 N，效率 20 %')&&c.answer==='40 N'));
+assert.equal(pulleyReverse.pkEligible,false);
+assert(scopedChallengePool(challengeGradePool(pulleySection,'easy'),pulleySection).includes(pulleyReverse));
+assert(scopedChallengePool(challengeGradePool(pulleySection,'hard'),pulleySection).includes(pulleyReverse));
+assert(!scopedChallengePool(challengeGradePool(pulleySection,'hell'),pulleySection).includes(pulleyReverse));
+assert(!timedQuestionPool(questionBank).includes(pulleyReverse));
+assert(questionBank.filter(q=>['n342','n343'].includes(q.id)).every(q=>!q.untimedOnly));
+const divergingRay=prepareQuestion(questionBank.find(q=>q.id==='n167'));
+assert(divergingRay.prompt.includes('折射光线的反向延长线'));
+assert.equal(divergingRay.answer,'入射侧焦点');
+assert.equal(divergingRay.path.pointId,paths.get('n68').pointId);
+const scope = {chapter:4,section:2};
+const scoped = scopedChallengePool(questionBank,scope);
+assert(scoped.length && scoped.every(q=>q.path.chapter===4&&q.path.section===2));
+assert.equal(scopedChallengePool(questionBank).length,questionBank.length);
+assert.deepEqual([0,39,40,79,80,149,150,219,220,299,300].map(n=>getExpressGrade(n).grade),
+  ['C','C','B','B','A','A','S','S','SS','SS','SSS']);
+assert.equal(rulerReadingResult('2.60','2.60',0,2.6,0.1),'正确');
+assert.equal(rulerReadingResult('2.61','2.60',0,2.6,0.1),'读数错误');
+assert.equal(rulerReadingResult('2.6','2.60',0,2.6,0.1),'读数格式不规范');
+assert.equal(rulerReadingResult('2.64','2.65',0,2.65,0.1),'正确');
+assert.equal(rulerReadingResult('2.6','2.6',0,2.6,1),'正确');
+assert.equal(rulerReadingResult('2.60','2.6',0,2.6,1),'读数格式不规范');
+
 
 assert.equal(sceneCards.length,76);
 assert.equal(new Set(sceneCards.map(q=>q.topic)).size,11);
@@ -57,8 +83,8 @@ assert.equal(masteryFor([missed,corrected,...delayed],testedAt+dayMs).level,3);
 assert.equal(masteryFor([missed,corrected,...delayed],testedAt+2*dayMs).level,4);
 assert.equal(masteryFor([missed,corrected,...delayed],testedAt+5*dayMs).level,5);
 const timed=masteryFor([missed,...delayed,evidence('n148',6,'超时')],testedAt+6*dayMs);
-assert.deepEqual([timed.level,timed.wrong,timed.timeout],[1,1,1]);
-assert.equal(masteryFor([evidence('n109',0,'正确',{caseIndex:0}),evidence('n109',1,'正确',{caseIndex:1}),evidence('n109',4,'正确',{caseIndex:2})],testedAt+4*dayMs).level,4);
+assert.deepEqual([timed.level,timed.wrong,timed.timeout],[4,1,1]);
+assert.equal(masteryFor([evidence('n109',0,'正确',{caseIndex:0}),evidence('n109',1,'正确',{caseIndex:1}),evidence('n109',4,'正确',{caseIndex:2})],testedAt+4*dayMs).level,5);
 assert.equal(lookup('n148').answer,'34°');
 assert(lookup('n148').figureSvg.includes('56°'));
 assert.equal(lookup('n8').answer,'向下移');
@@ -66,7 +92,7 @@ assert(lookup('n15').figureSvg.includes('>25</text>'));
 assert(lookup('n28').options.includes('传递信息'));
 assert.equal(lookup('n33').prompt,'优美的音乐干扰了同学午休，它属于噪声吗？');
 assert.equal(formulaHandbook.find(f=>f.id==='f20b').expr,'Q = W');
-assert.deepEqual(heatItems.map(([id])=>lookup(id).answer),['W','120 J','100 J','400 J']);
+assert.deepEqual(heatItems.map(([id])=>prepareQuestion(questionBank.find(q=>q.id===id),-1).answer),['W','120 J','100 J','400 J']);
 const everyday=questionBank.filter(q=>q.topic===everydayTopic);
 assert.equal(everyday.length,15);
 assert.equal(everyday.filter(q=>q.questionType==='judge').length,10);
@@ -147,6 +173,262 @@ assert.equal(pathForRecord({questionId:'n130',path:paths.get('n130')}).chapter,6
 assert(!lookup('n149').prompt.includes('红箭头'));
 assert(lookup('q283').prompt.includes('水平容器底'));
 assert.equal(lookup('q62').options.includes('汇聚'),false);
+assert.equal(mixedVariations.length,32);
+assert.equal(new Set(mixedVariations.map(q=>q.variationType)).size,5);
+assert.equal(evidenceTemplate('n191'),evidenceTemplate('n94'));
+assert.equal(paths.get('n191').pointId,paths.get('n94').pointId);
+assert.notEqual(paths.get('n211').pointId,paths.get('n53').pointId);
+assert.notEqual(paths.get('n210').pointId,paths.get('n127').pointId);
+assert.equal(variationCoverage(['n127','n205'].map(id=>questionBank.find(q=>q.id===id))).label,'仅可换参数或图面');
+assert.equal(lookup('n203').answer,'R₂');
+assert(lookup('n204').figureSvg.includes('cx="421"'));
+const coveredFormulaIds=new Set(formulaFamilies.flatMap(row=>row[0].split(' '))
+  .concat(['q1','q2','q3','q4','q5','q16','q17','q18','n49']));
+assert(questionBank.filter(q=>q.questionType==='formula').every(q=>coveredFormulaIds.has(q.id)));
+const pressureTemplate=questionBank.find(q=>q.id==='q204');
+assert.equal(prepareQuestion(pressureTemplate,3).answer,'5625 Pa');
+assert(!pressureTemplate.shortCases.includes(3));
+assert(diagnosisCandidates({questions:[pressureTemplate],source:{questionId:'q204',caseIndex:3},used:new Set()})
+  .some(c=>c.index===3&&c.isOriginal));
+const numericTemplates=questionBank.filter(q=>q.numberCases&&q.topic!==conditionVariationTopic);
+assert.equal(numericTemplates.length,185);
+for(const q of numericTemplates){
+  const original=prepareQuestion(q,-1);
+  assert.equal(original.answer,q.blanks[0].answer,q.id);
+  assert.equal(original.prompt,q.prompt,q.id);
+  assert(q.numberCases.length>=3,q.id);
+  assert.equal(new Set(q.numberCases.map(item=>item.answer)).size,q.numberCases.length,q.id);
+  const rule=numericalRules[q.id];
+  for(const [i,c] of q.numberCases.entries()){
+    const version=prepareQuestion(q,i);
+    assert.equal(version.answer,(typeof rule.answer(c.params)==='number'?rounded(rule.answer(c.params)):rule.answer(c.params))+' '+rule.unit,q.id);
+    assert.equal(version.prompt,rule.prompt(c.params),q.id);
+    assert.equal(new Set(version.options).size,4,q.id);
+    assert(version.options.includes(version.answer),q.id);
+    assert(version.otherMethods.includes(version.answer),q.id);
+    if(q.diagram)assert(wrongFigure({questionId:q.id,figureCase:i}).includes(version.figureSvg),q.id);
+    if(q.id==='n81'||q.id==='n86')assert(version.figureSvg.includes('拉力 '+c.params.pull+' N'),q.id);
+    if(q.id==='n86')assert(version.figureSvg.includes('合力 '+c.params.net+' N'),q.id);
+  }
+  graphDraws.delete(q.id);
+  const active=q.shortCases??q.numberCases.map((_,i)=>i);
+  assert(active.length>=3,q.id);
+  const drawn=Array.from({length:active.length},()=>prepareQuestion(q).figureCase);
+  assert.deepEqual(new Set(drawn),new Set(active),q.id);
+  if(q.shortCases)assert(active.every(i=>shortRoundCases[q.id](q.numberCases[i].params)),q.id);
+}
+// Condition variants are assessed at the original point, with reproducible figures.
+assert.equal(conditionVariants.length,139);
+assert.equal(conditionVariants.filter(q=>q.numberCases).length,34);
+for(const q of conditionVariants){
+  assert.equal(q.path.pointId,paths.get(q.id.slice(2)).pointId,q.id);
+  for(let index=0;index<(q.numberCases?.length??1);index++){
+    const prepared=prepareQuestion(q,index);
+    assert.equal(new Set(prepared.options).size,4,q.id);
+    assert(prepared.options.includes(prepared.answer),q.id);
+    if(q.numberCases)assert.equal(prepared.figureCase,index,q.id);
+    assert.equal(prepared.options.filter(x=>x===prepared.answer).length,1,q.id);
+    assert(prepared.prompt.trim()&&prepared.otherMethods.trim(),q.id);
+    assert(prepared.prompt.length<=72&&prepared.options.every(x=>x.length<=30),q.id);
+    assert(!/NaN|Infinity|undefined/.test(prepared.prompt),q.id);
+    if(q.diagram){
+      assert(prepared.figureSvg.startsWith('<svg'),q.id);
+      assert(!/NaN|Infinity|undefined/.test(prepared.figureSvg),q.id);
+      assert(wrongFigure({questionId:q.id,figureCase:index}).includes(prepared.figureSvg),q.id);
+    }
+    const params=prepared.numberParams;
+    if(q.id==='j-n38')assert.equal(prepared.answer,10/params.divisions+' mm');
+    if(q.id==='j-q194')assert.equal(prepared.answer,params.reverse?params.speed+' m/s':+(params.speed*3.6).toFixed(1)+' km/h');
+    if(q.id==='j-q271'){
+      const {first,second}=params;
+      assert.equal(prepared.answer,first===second?(first===0?'全程静止':'两个时段速度相同'):
+        first<second?'前一时段速度较小':'前一时段速度较大');
+      assert(prepared.figureSvg.includes('cx="254" cy="'+(187-16*first)+'"'));
+      assert(prepared.figureSvg.includes('cx="412" cy="'+(187-16*(first+second))+'"'));
+    }
+    if(q.id==='j-n8'){
+      const {offset,target}=q.numberCases[index].params;
+      assert.equal(prepared.answer,'向'+(target==='凸透镜'?oppositeDirection[offset]:offset)+'移');
+      assert(prepared.figureSvg.includes('烛焰像'),q.id);
+      assert(wrongFigure({questionId:q.id,figureCase:index}).includes(prepared.figureSvg),q.id);
+    }
+  }
+}
+const ninthGradeRows=diagnosisRows('unused').filter(row=>row.path.chapter>=13&&row.questions.length);
+assert.equal(ninthGradeRows.length,192);
+assert(ninthGradeRows.every(row=>diagnosisCandidates(row).length>=2));
+assert.equal(conditionVariants.filter(q=>q.path.chapter>=13).length,71);
+for(const [key,student,correct,params,error] of [
+  ['e02','2.6','2.60',{rulerLeft:2,rulerMode:'mm1'},'estimate'],
+  ['e02','4.60','2.60',{rulerLeft:2},'origin'],
+  ['e03','8','-8',{thermoMode:'lab'},'negative'],
+  ['e06',['20','35','35'],[20,35,15],{before:20,after:35},'cylinderDifference'],
+  ['e46','1.0','0.2',{range:.6},'meterRange'],
+  ['e48','30','32.4',{weights:[20,10],reading:2.4},'rider'],
+  ['rTime','12.5','72.5',{},'watchMinute'],
+  ['rEnergy','1234','123.4',{},'energyPoint']
+]){
+  assert.equal(readingError(key,student,correct,params),error);
+  const request=readingReviewRequest({questionId:key,studentAnswer:student,correctAnswer:correct,params});
+  assert.equal(request.error,error);
+  assert.equal(request.tab,readingReviewTabs[key]);
+}
+const timedMeter=readingReviewRequest({questionId:'e46',caseIndex:0,correctAnswer:'0.24'});
+assert.equal(timedMeter.range,.6);
+const readingE=(value,day,result,hint=false)=>({
+  id:'reader-'+day,questionId:'rEnergy',mode:'独立读数',at:testedAt+day*dayMs,
+  first:true,independent:!hint,hint,correctAnswer:value,result
+});
+const readingMiss=readingE('3.20',0,'答错');
+const readingRepeat=readingE('3.2',1,'正确');
+const readingFresh=readingE('4.22',1,'正确');
+assert.equal(evidenceVariant(readingMiss),evidenceVariant(readingRepeat));
+assert.equal(masteryFor([readingMiss,readingRepeat],readingRepeat.at).level,1);
+assert.equal(masteryFor([readingMiss,readingFresh],readingFresh.at).level,3);
+assert.equal(masteryFor([readingMiss,readingE('4.22',1,'正确',true)],readingFresh.at).level,1);
+const focusChapters=new Set([1,2,3,4,5,6]);
+assert(diagnosisRows('unused').filter(r=>focusChapters.has(r.path.chapter)&&r.questions.length)
+  .every(r=>diagnosisCandidates(r).length>=2));
+const conditionMiss={id:'j-smoke',questionId:'n8',at:Date.parse('2026-12-15T15:00:00+08:00'),result:'答错',independent:true};
+const conditionDue=reviewDueAt(conditionMiss.at,1);
+const screenQuestions=questionBank.filter(q=>q.path.pointId===paths.get('n8').pointId);
+const screenReview={path:paths.get('n8'),questions:screenQuestions,events:[conditionMiss],...masteryFor([conditionMiss],conditionDue)};
+const screenRetake=personalPractice([screenReview],screenReview,null,conditionDue);
+assert.equal(screenRetake.question.id,'j-n8');
+assert.equal(screenRetake.practiceKind,'换题复测');
+// Limited content must still support spaced review through mastery.
+const reviewStudent='limited-vision';
+const reviewPoint=paths.get('q277');
+const reviewBank=questionBank.filter(q=>q.path.pointId===reviewPoint.pointId);
+const saveReview=(id,day,result='正确',extra={})=>{
+  const row=evidence(id,day,result,{studentId:reviewStudent,path:reviewPoint,...extra});
+  entries.set(row.id,row);
+  return row;
+};
+const reviewAt=day=>testedAt+day*dayMs;
+const visionAt=day=>diagnosisRows(reviewStudent,reviewAt(day)).find(row=>row.path.pointId===reviewPoint.pointId);
+saveReview('q277',0,'超时');
+const visionNew=visionAt(1);
+assert.equal(personalPractice([visionNew],visionNew,null,reviewAt(1)).practiceKind,'换题复测');
+saveReview('n134',1);
+assert.deepEqual([visionAt(2).level,visionAt(2).dueNow,visionAt(2).timeout],[3,false,1]);
+assert.equal(visionAt(2).due,reviewAt(7));
+assert.equal(todayReviewPlan([visionAt(2)],reviewAt(2)).length,0);
+const visionFirstRepeat=todayReviewPlan([visionAt(7)],reviewAt(7))[0];
+assert.equal(visionFirstRepeat.practiceKind,'原题复测');
+assert.equal(visionFirstRepeat.question.id,'q277');
+saveReview('q277',7);
+assert.equal(visionAt(7).level,4);
+const visionSecondRepeat=todayReviewPlan([visionAt(10)],reviewAt(10))[0];
+assert.equal(visionSecondRepeat.practiceKind,'原题复测');
+assert.equal(visionSecondRepeat.question.id,'n134');
+saveReview('n134',10);
+assert.equal(visionAt(10).level,5);
+assert.equal(visionAt(10).transferAt,reviewAt(1));
+assert.equal(visionAt(10).lastRepeatedRetest.at,reviewAt(10));
+const earlierMiss=evidence('q277',0,'答错');
+const earlyRepeat=evidence('q277',2);
+const lateRepeat=evidence('q277',9);
+assert.equal(masteryFor([earlierMiss,earlyRepeat],reviewAt(2),[reviewBank[0]]).level,1);
+const singleTemplate=reviewBank.filter(q=>q.id==='q277');
+assert.equal(masteryFor([earlierMiss,lateRepeat],reviewAt(9),reviewBank).level,1);
+const lateState=masteryFor([earlierMiss,lateRepeat],reviewAt(9),singleTemplate);
+assert.equal(lateState.level,3);
+assert.equal(lateState.transferAt,null);
+for(const row of [...entries.values()].filter(row=>row.studentId===reviewStudent))entries.delete(row.id);
+
+// 北京时间跨日复测，晚间出错还须留出至少八小时。
+const schoolAfternoon=Date.parse('2026-12-15T16:00:00+08:00');
+const schoolEvening=Date.parse('2026-12-15T23:00:00+08:00');
+assert.equal(reviewDueAt(schoolAfternoon,1),Date.parse('2026-12-16T00:00:00+08:00'));
+assert.equal(reviewDueAt(schoolEvening,1),Date.parse('2026-12-16T07:00:00+08:00'));
+const itemAt=(id,at,caseIndex,result='正确')=>
+  ({id:id+'@'+at,questionId:id,at,caseIndex,result,independent:true,first:true});
+const versions=[itemAt('n109',schoolAfternoon,0),itemAt('n109',schoolAfternoon+dayMs,1),itemAt('n109',schoolAfternoon+4*dayMs,2)];
+assert.equal(masteryFor(versions,schoolAfternoon+4*dayMs).transferAt,null);
+const eveningMiss=itemAt('n109',schoolEvening,0,'答错');
+const tooEarly=itemAt('n109',schoolEvening+7*reviewHour,1);
+const onTime=itemAt('n109',schoolEvening+9*reviewHour,2);
+assert.equal(masteryFor([eveningMiss,tooEarly],tooEarly.at).level,1);
+assert.equal(masteryFor([eveningMiss,tooEarly,onTime],onTime.at).level,3);
+const relapse=itemAt('n109',schoolAfternoon+5*dayMs,3,'超时');
+const relapseAgain=itemAt('n109',schoolAfternoon+5*dayMs+1,4,'答错');
+assert.equal(masteryFor([...versions,relapse],relapse.at).level,4);
+assert.equal(masteryFor([...versions,relapse,relapseAgain],relapseAgain.at).level,1);
+const fixedEarlyLog=[itemAt('n104',schoolEvening,undefined,'答错')];
+const fixedQuestions=questionBank.filter(q=>['n104','n217'].includes(q.id));
+const fixedRow={path:fixedQuestions[0].path,questions:fixedQuestions,events:fixedEarlyLog,...masteryFor(fixedEarlyLog,tooEarly.at)};
+assert.equal(personalPractice([fixedRow],fixedRow,null,tooEarly.at).practiceKind,'原题订正');
+const dueRow={...fixedRow,...masteryFor(fixedEarlyLog,onTime.at)};
+assert.equal(todayReviewPlan([dueRow],onTime.at)[0].practiceKind,'换题复测');
+assert.equal(wrongReviewStatus({timestamp:schoolEvening},dueRow),'待复测');
+const wrongStatusResolved={...dueRow,...masteryFor([...fixedEarlyLog,itemAt('n217',onTime.at)],onTime.at)};
+assert.equal(wrongReviewStatus({timestamp:schoolEvening},wrongStatusResolved),'已巩固');
+for(const key of new Set(questionBank.map(challengeSectionKey))){
+  const pool=scopedChallengePool(questionBank,{sections:[key]});
+  assert(scopedConversionPool(pool).every(q=>challengeSectionKey(q)===key),key);
+}
+assert.deepEqual(scopedConversionPool(scopedChallengePool(questionBank,{sections:['2.1','4.2']})),[]);
+
+const emptyHeatmap=mapRows(diagnosisRows('never-attempted'));
+assert.equal(emptyHeatmap.length,530);
+assert.equal(emptyHeatmap.filter(row=>row.path.chapter===5).length,30);
+assert(!emptyHeatmap.some(row=>row.path.point.endsWith('辨错')&&!row.questions.length));
+assert.equal(mapAction(emptyHeatmap.find(row=>row.path.point==='电能表读数'),Date.now()).label,'练习电能表读数');
+const heatTemplate=questionBank.find(q=>q.id==='n127');
+const oldMiss=evidence('n127',0,'答错');
+const newMiss=evidence('n127',0,'答错',{caseIndex:6});
+for(const miss of [oldMiss,newMiss]){
+  const reviewTime=testedAt+dayMs/2;
+  const row={...masteryFor([miss],reviewTime),questions:[heatTemplate]};
+  const retake=personalPractice([row],row,null,reviewTime);
+  assert.equal(retake.practiceKind,'巩固练习');
+  assert.notEqual(retake.question.answer,prepareQuestion(heatTemplate,miss.caseIndex??-1).answer);
+  const retest=personalPractice([row],{...row,dueNow:true},null,testedAt+dayMs);
+  assert.equal(retest.practiceKind,'换参复测');
+  assert.notEqual(retest.question.answer,prepareQuestion(heatTemplate,miss.caseIndex??-1).answer);
+}
+const echo=lookup('n20');
+assert(echo.figureSvg.includes('往返 '+echo.numberParams.t+' s'));
+assert.equal(paths.get('n223').pointId,paths.get('q5').pointId);
+assert.notEqual(paths.get('n224').pointId,paths.get('n44').pointId);
+const polarity=questionBank.filter(q=>['n104','n217'].includes(q.id));
+const polarityMiss=evidence('n104',0,'答错');
+const sameDay=evidence('n217',0.5,'正确',{independent:false,practiceKind:'巩固练习'});
+const polarityLog=[polarityMiss,sameDay];
+const polarityRow={path:polarity[0].path,questions:polarity,events:polarityLog,...masteryFor(polarityLog,testedAt+dayMs)};
+assert.equal(personalCandidates(polarityRow,null,testedAt+dayMs).length,0);
+assert.equal(personalPractice([polarityRow],polarityRow,null,testedAt+dayMs).practiceKind,'原题订正');
+assert.equal(personalPractice([polarityRow],polarityRow,null,testedAt+8*dayMs).practiceKind,'原题复测');
+assert.equal(masteryFor([...polarityLog,evidence('n217',8)],testedAt+8*dayMs).level,3);
+const modes=['PK','独立读数','专项训练','单位换算'];
+const wrongIds=['n104','rEnergy','n219','unit1'];
+for(const [i,id] of wrongIds.entries()){
+  const row=evidence(id,i,'答错',{studentId:'mistake-pupil',mode:modes[i],path:paths.get(id)});
+  entries.set(row.id,row);
+}
+assert.deepEqual(wrongHistoryFor('mistake-pupil').map(w=>w.mode),modes);
+assert.equal(wrongHistoryFor('other-pupil').length,0);
+entries.clear();
+assert.equal(paths.get('n217').pointId,paths.get('n104').pointId);
+assert.equal(paths.get('n218').pointId,paths.get('n105').pointId);
+assert(lookup('n217').figureSvg.includes('data-scene="wire"'));
+const scopeForReview=questionBank.filter(q=>q.grade==='8');
+const baselineForReview=scopeForReview.filter(q=>['basic','calculation'].includes(q.questionType)&&
+  !['n53','n140','n95','n79'].some(id=>paths.get(id).pointId===q.path.pointId)).slice(0,20);
+for(const id of ['n53','n140','n95','n79']){
+  const row=evidence(id,0,'答错',{studentId:'review-pupil',path:paths.get(id)});
+  entries.set(row.id,row);
+}
+const blankRound=nextChallengeQuestions(scopeForReview,baselineForReview,'other-pupil',testedAt+2*dayMs);
+const reviewRound=nextChallengeQuestions(scopeForReview,baselineForReview,'review-pupil',testedAt+2*dayMs);
+assert(!blankRound.some(q=>q.reviewSelection));
+assert(reviewRound.some(q=>q.reviewSelection));
+assert(reviewRound.filter(q=>q.reviewSelection).length<=3);
+assert.deepEqual(reviewRound.map(q=>q.questionType),baselineForReview.map(q=>q.questionType));
+assert.equal(new Set(reviewRound.map(q=>q.id)).size,reviewRound.length);
+assert(!nextChallengeQuestions([],baselineForReview,'review-pupil',testedAt+2*dayMs).some(q=>q.reviewSelection));
+entries.clear();
 let c=0;
 for(const q of questionBank){
   assert(q.prompt&&q.otherMethods,q.id);
