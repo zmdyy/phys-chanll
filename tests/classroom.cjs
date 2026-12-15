@@ -15,7 +15,7 @@ const start=body.indexOf('function shuffleArray('),end=body.indexOf('    functio
 assert(start>0&&end>start);
 new Function('window','document','localStorage','assert',body.slice(start,end)+String.raw`
 openRoom=()=>{};showToast=()=>{};updateAllUI=()=>{};
-assert.equal(questionBank.length,854);assert.equal(new Set(questionBank.map(x=>x.id)).size,854);
+assert.equal(questionBank.length,921);assert.equal(new Set(questionBank.map(x=>x.id)).size,921);
 const pulleyReverse=questionBank.find(q=>q.id==='n341');
 const pulleySection={sections:[challengeSectionKey(pulleyReverse)],grade:'8'};
 assert(pulleyReverse.numberCases.some(c=>c.prompt.includes('动滑轮重力 160 N，效率 20 %')&&c.answer==='40 N'));
@@ -68,6 +68,39 @@ for(const template of dynamicOptics){
   }
   assert(new Set(cases.map(q=>q.figureSvg)).size>1,template.id);
 }
+// Normals stop at the reflecting surface. Rotated drawings use the same local geometry.
+function opticalGeometry(svg){
+  const normals=[...svg.matchAll(/data-normal="true" d="M(-?\d+) (-?\d+) L(-?\d+) (-?\d+)"/g)].map(m=>m.slice(1).map(Number));
+  const corners=[...svg.matchAll(/data-right-angle="true" d="M(-?\d+) (-?\d+)v(-?\d+)h(-?\d+)"/g)].map(m=>m.slice(1).map(Number));
+  return {normals,corners};
+}
+function assertMirrorSide(svg,number){
+  const {normals,corners}=opticalGeometry(svg);
+  assert.equal(normals.length,number);
+  assert.equal(corners.length,number);
+  for(const [i,[x,top,endX,y]] of normals.entries()){
+    const [cornerX,cornerY,dy,dx]=corners[i];
+    assert.equal(x,endX);
+    assert(top<y);
+    assert.equal(cornerY,y);
+    assert(dx!==0&&dy<0&&cornerX+dx===x&&Math.abs(dx)===-dy);
+    assert(!svg.includes('M'+x+' '+y+' L'+x+' '+(y+21)));
+  }
+}
+assertMirrorSide(teachingDiagram('mirror'),1);
+for(const q of dynamicOptics){
+  for(const [i,variant] of q.opticsCases.entries()){
+    const svg=prepareQuestion(q,i).figureSvg;
+    if(variant.spec.startsWith('mirror '))assertMirrorSide(svg,1);
+    else if(/^panels (reflect|arrow) /.test(variant.spec))assertMirrorSide(svg,3);
+    else if(variant.spec.startsWith('panels ')){
+      const {normals,corners}=opticalGeometry(svg);
+      assert.equal(normals.length,3);
+      assert(normals.every(([,top,,bottom])=>top<0&&bottom>0));
+      assert(corners.every(([,y,dy])=>y===0&&dy<0));
+    }
+  }
+}
 assert.equal(evidenceVariant({questionId:'n53',caseIndex:0}),evidenceVariant({questionId:'n53'}));
 assert.equal(prepareQuestion(dynamicOptics.find(q=>q.id==='n53'),2).answer,'34°');
 assert.equal(heatItems.length,4);
@@ -95,7 +128,7 @@ assert.equal(formulaHandbook.find(f=>f.id==='f20b').expr,'Q = W');
 assert.deepEqual(heatItems.map(([id])=>prepareQuestion(questionBank.find(q=>q.id===id),-1).answer),['W','120 J','100 J','400 J']);
 const everyday=questionBank.filter(q=>q.topic===everydayTopic);
 assert.equal(everyday.length,15);
-assert.equal(everyday.filter(q=>q.questionType==='judge').length,10);
+assert.equal(everyday.filter(q=>q.questionType==='judge').length,9);
 for(const [k,raw] of everyday.entries()){
   const q=lookup('n'+(130+k));
   assert.equal(q.id,raw.id);
@@ -107,9 +140,16 @@ for(const [k,raw] of everyday.entries()){
   if(q.questionType==='judge')assert.equal(q.answer,'错误');
 }
 assert.deepEqual(everyday.filter(q=>q.questionType==='basic').map(q=>lookup(q.id).answer),
-  ['焦点以内','灯丝变细，电阻变大','小水滴，向下飘','质量不变，重力变小','不变']);
+  ['凸透镜','焦点以内','灯丝变细，电阻变大','小水滴，向下飘','质量不变，重力变小','不变']);
 assert(!canCoexist(lookup('n130'),lookup('n141')));
 assert(!canCoexist(lookup('n134'),lookup('q277')));
+const visionSteps=visionPracticeIds.map(id=>lookup(id));
+assert.deepEqual(visionSteps.map(q=>q.answer),
+  ['远视','视网膜后方','凸透镜','近视','视网膜前方','凹透镜']);
+assert(visionSteps.every(q=>q.pkEligible&&q.options.filter(o=>o===q.answer).length===1));
+assert.equal(new Set(visionSteps.map(q=>q.path.pointId)).size,4);
+const visionPool=[...visionSteps,...['q276','q277','j-q276'].map(id=>lookup(id))];
+assert(visionPool.every((q,i)=>visionPool.slice(i+1).every(r=>!canCoexist(q,r))));
 assert(!canCoexist(lookup('n135'),lookup('n6')));
 const camera=lookup('n146');
 assert.equal(camera.answer,'焦距不变，远离被摄物体');
@@ -190,7 +230,7 @@ assert.equal(prepareQuestion(pressureTemplate,3).answer,'5625 Pa');
 assert(!pressureTemplate.shortCases.includes(3));
 assert(diagnosisCandidates({questions:[pressureTemplate],source:{questionId:'q204',caseIndex:3},used:new Set()})
   .some(c=>c.index===3&&c.isOriginal));
-const numericTemplates=questionBank.filter(q=>q.numberCases&&q.topic!==conditionVariationTopic);
+const numericTemplates=questionBank.filter(q=>q.numberCases&&!q.quickNumber&&q.topic!==conditionVariationTopic);
 assert.equal(numericTemplates.length,185);
 for(const q of numericTemplates){
   const original=prepareQuestion(q,-1);
@@ -255,7 +295,7 @@ for(const q of conditionVariants){
   }
 }
 const ninthGradeRows=diagnosisRows('unused').filter(row=>row.path.chapter>=13&&row.questions.length);
-assert.equal(ninthGradeRows.length,192);
+assert.equal(ninthGradeRows.length,202);
 assert(ninthGradeRows.every(row=>diagnosisCandidates(row).length>=2));
 assert.equal(conditionVariants.filter(q=>q.path.chapter>=13).length,71);
 for(const [key,student,correct,params,error] of [
@@ -324,7 +364,7 @@ assert.equal(visionSecondRepeat.practiceKind,'原题复测');
 assert.equal(visionSecondRepeat.question.id,'n134');
 saveReview('n134',10);
 assert.equal(visionAt(10).level,5);
-assert.equal(visionAt(10).transferAt,reviewAt(1));
+assert.equal(visionAt(10).transferAt,null); // Same-point correction alone does not prove transfer.
 assert.equal(visionAt(10).lastRepeatedRetest.at,reviewAt(10));
 const earlierMiss=evidence('q277',0,'答错');
 const earlyRepeat=evidence('q277',2);
@@ -371,8 +411,8 @@ for(const key of new Set(questionBank.map(challengeSectionKey))){
 assert.deepEqual(scopedConversionPool(scopedChallengePool(questionBank,{sections:['2.1','4.2']})),[]);
 
 const emptyHeatmap=mapRows(diagnosisRows('never-attempted'));
-assert.equal(emptyHeatmap.length,530);
-assert.equal(emptyHeatmap.filter(row=>row.path.chapter===5).length,30);
+assert.equal(emptyHeatmap.length,548);
+assert.equal(emptyHeatmap.filter(row=>row.path.chapter===5).length,33);
 assert(!emptyHeatmap.some(row=>row.path.point.endsWith('辨错')&&!row.questions.length));
 assert.equal(mapAction(emptyHeatmap.find(row=>row.path.point==='电能表读数'),Date.now()).label,'练习电能表读数');
 const heatTemplate=questionBank.find(q=>q.id==='n127');
@@ -556,5 +596,49 @@ const timedOptic=taggedQuestion();
 mark(session('练习'),timedOptic);
 assert(record(timedOptic,pickedDistractor,false,{timeout:true}));
 assert.equal([...entries.values()].at(-1).optionFeedback,undefined);
+// K-stage transfer requires an authored relation, delayed first exposure and
+// independent first answer. Keep source and target mastery separate.
+assert(!reviewedTransfer('n55','n148'));
+assert(!reviewedTransfer('q277','n134'));
+assert(reviewedTransfer('n53','n54'));
+assert(learningRelations.every(e=>questionBank.some(q=>q.id===e.from)&&questionBank.some(q=>q.id===e.to)));
+const kNow=Date.parse('2026-12-15T10:00:00+08:00');
+const kEvent=(id,day,result='正确',extra={})=>({id:id+'-'+day,studentId:'k-student',questionId:id,path:paths.get(id),at:kNow+day*reviewDay,first:true,independent:true,result,caseIndex:0,...extra});
+const kSource=kEvent('n53',0,'答错',{optionFeedback:'混淆镜面角和法线角'});
+const kTarget=kEvent('n54',1);
+const kRow={events:[kSource],source:kSource,questions:questionBank.filter(q=>q.path.pointId===kSource.path.pointId),used:new Set(),total:1,level:1,dueNow:true};
+assert.equal(transferEvidence(kRow,[kSource,kTarget]).length,1);
+assert.equal(transferEvidence(kRow,[kSource,{...kTarget,at:kNow+3600000}]).length,0);
+assert.equal(transferEvidence(kRow,[kSource,{...kTarget,hint:true}]).length,0);
+assert.equal(transferEvidence(kRow,[kSource,{...kTarget,independent:false}]).length,0);
+assert.equal(transferEvidence(kRow,[kSource,{...kTarget,result:'超时'}]).length,0);
+assert.equal(transferEvidence(kRow,[kSource,{...kTarget,at:kNow-1000,result:'答错'},kTarget]).length,0);
+assert.equal(transferEvidence(kRow,[kSource,kEvent('n148',1)]).length,0);
+entries.set(kSource.id,kSource);
+let kRows=diagnosisRows('k-student',kNow+reviewDay);
+let kOrigin=kRows.find(r=>r.path.pointId===kSource.path.pointId);
+let kPlan=personalPractice(kRows,kOrigin,null,kNow+reviewDay);
+assert.equal(kPlan.practiceKind,'前置检测');assert.equal(kPlan.question.id,'n50');
+assert.equal(kPlan.question.learningContext.from,'n53');
+assert.equal(kPlan.question.path.pointId,paths.get('n50').pointId);
+const kPrereq=kEvent('n50',.1);entries.set(kPrereq.id,kPrereq);
+const kPrereq2=kEvent('n52',.2);entries.set(kPrereq2.id,kPrereq2);
+kRows=diagnosisRows('k-student',kNow+reviewDay);kOrigin=kRows.find(r=>r.path.pointId===kSource.path.pointId);
+kPlan=personalPractice(kRows,kOrigin,null,kNow+reviewDay);
+assert.equal(kPlan.practiceKind,'迁移验证');assert.equal(kPlan.question.id,'n54');
+assert.equal(targetedLearning(kOrigin,kRows,kNow+reviewDay,new Set(['n53'])),null);
+entries.set(kTarget.id,kTarget);
+kRows=diagnosisRows('k-student',kNow+reviewDay);kOrigin=kRows.find(r=>r.path.pointId===kSource.path.pointId);
+assert.equal(kOrigin.transferProofs.length,1);
+assert.equal(kOrigin.total,1); // No cross-point answer imported into source correctness.
+assert.equal(kOrigin.level,1);
+assert.equal(kRows.find(r=>r.path.pointId===kTarget.path.pointId).right,1);
+assert.equal(learningError({...kOrigin,last:{independent:true,result:'正确'}}),null);
+assert(!learningError(kOrigin).confirmed);
+assert(learningError({...kOrigin,events:[kSource,{...kSource,caseIndex:1,id:'other'}]}).confirmed);
+for(const e of [kSource,kTarget,kPrereq,kPrereq2])entries.delete(e.id);
+assert.equal(learningCoverage().length,547);
+console.log('K-stage relation and recommendation checks passed.');
+
 console.log('Classroom checks passed.');
 `)(window,document,localStorage,assert);
