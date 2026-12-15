@@ -859,6 +859,106 @@ body{min-height:0;}
     .express-grade-SSS{color:#9a4a03}
     #challengeProgressText.combo-milestone{color:#92400e;background:#fef3c7;border-radius:8px;padding:2px 7px;font-weight:800}
   </style>
+<style>
+/* Daily arena */
+@media(min-width:760px){#homeGrid>.home-btn{grid-column:span 3}}
+#dayEntry:empty{display:none}
+.dy-entry,.dy-hero{position:relative;display:flex;align-items:center;isolation:isolate;overflow:hidden;gap:clamp(14px,3vw,48px);background:radial-gradient(ellipse at 15% 130%,#217de8,transparent 55%),linear-gradient(112deg,#192470,#3832a2 55%,#6f36cf);color:white;text-align:left;border:0}
+.dy-entry:before,.dy-hero:before{content:'';position:absolute;inset:0;z-index:-1;background:repeating-linear-gradient(116deg,#ffffff09 0 26px,transparent 26px 66px);mask-image:linear-gradient(90deg,black,transparent,black)}
+.dy-entry{width:100%;margin:4px 0 7px;border-radius:17px;padding:0 3% 0 1%;box-shadow:0 5px 12px #28166421;cursor:pointer;font:inherit}
+.dy-entry:hover .dy-cup{transform:rotate(-5deg) scale(1.06)}
+.dy-cup{height:clamp(90px,13vh,140px);width:auto;flex:none;transition:transform .24s;filter:drop-shadow(0 5px 6px #19096c33)}
+.dy-info,.dy-my,.dy-leader,.dy-empty{display:grid;gap:5px;min-width:0;overflow-wrap:anywhere}
+.dy-info strong{font-size:clamp(23px,2.4vw,34px);letter-spacing:.02em;color:white;font-weight:900;line-height:1.25}
+.dy-entry span span,.dy-hero span{color:#e3ebff;font-size:clamp(13px,1.25vw,17px)}
+.dy-leader{border-left:1px solid #ffffff44;padding-left:4%;flex:1}
+.dy-leader b{font-size:clamp(17px,1.6vw,22px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#ffdf86}
+.dy-gold{margin-left:auto;white-space:nowrap;padding:12px 24px;border-radius:14px;background:linear-gradient(#ffed97,#ffc548);color:#512600;box-shadow:0 4px #e48b2a,0 7px 15px #2309464d;font-size:clamp(17px,1.8vw,23px);font-weight:900}
+#dayArena{padding:0;border:0;border-radius:22px;margin:auto;max-width:none;width:min(94vw,990px);max-height:94dvh;color:#172a51;background:#fff;box-shadow:0 26px 90px #13205542;overflow:auto;overscroll-behavior:contain;font-variant-numeric:tabular-nums}
+#dayArena::backdrop{background:#101e43ad;backdrop-filter:blur(5px)}
+#dayArena button,#dayArena select{font:inherit;font-weight:700;color:inherit;border:0;border-radius:11px;cursor:pointer;min-height:44px;padding:8px 16px;touch-action:manipulation}
+#dayArena button:hover{filter:brightness(.96)}
+#dayArena button:focus-visible,.dy-entry:focus-visible{outline:3px solid #ef9032;outline-offset:-3px}
+.dy-nav,.dy-tools,.dy-foot,.dy-timing,.dy-actions,.dy-selects,.dy-medals{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.dy-nav{padding:12px 22px;font-size:20px;overflow-wrap:anywhere}
+#dayArena #dayBack{color:#b12635;background:#ffebec;font-size:16px;white-space:nowrap}
+.dy-hero{padding:15px 5% 15px 2%}
+.dy-hero .dy-cup{height:135px}
+.dy-my{margin-left:auto;text-align:center;min-width:112px;padding:14px;border-radius:18px;background:#ffffff19;border:1px solid #ffffff42}
+.dy-my b{font-size:24px;color:#ffe184}
+.dy-pad{padding:20px 26px 24px;font-size:17px}
+.dy-tools,.dy-foot,.dy-medals{flex-wrap:wrap}
+#dayArena .dy-main{color:white;background:#4056d8;padding:11px 23px;box-shadow:0 3px #283baf}
+#dayArena .dy-soft,#dayArena select{color:#3545a3;background:#eef2ff}
+.dy-note,.dy-foot{font-size:15px;color:#53647f;margin:13px 0;line-height:1.55}
+.dy-foot{margin-bottom:0}
+.dy-foot small{font-size:14px}
+#dayArena #daySeal,#dayArena #dayTeach{background:#fff3dd;color:#905408;font-size:15px}
+.dy-tabs{display:flex;gap:4px;margin:15px 0 10px;padding:4px;background:#eef2fa;border-radius:14px}
+#dayArena .dy-tabs button{background:transparent;flex:1;padding:7px 2px;color:#586783}
+#dayArena .dy-tabs button[aria-pressed=true]{background:white;color:#354cca;box-shadow:0 1px 5px #1724591c}
+.dy-empty{justify-items:center;background:linear-gradient(115deg,#f4f8ff,#f9f7ff);text-align:center;padding:32px 10px;border-radius:15px;color:#617090;font-size:16px}
+.dy-empty b{color:#27396a;font-size:20px}
+.dy-list{max-height:35vh;overflow:auto}
+.dy-line{display:grid;grid-template-columns:64px 1fr 18% 22%;align-items:center;text-align:center;border-bottom:1px solid #e7edf7;padding:8px 0;min-height:44px}
+.dy-week .dy-line{grid-template-columns:60px 1fr 17% 17% 22%}
+.dy-line b{text-align:left;overflow-wrap:anywhere}
+.dy-key{position:sticky;top:0;background:#fff;color:#657897;font-size:.85em}
+.dy-key span:nth-child(2){text-align:left}
+.dy-mine{background:#eef7ff;color:#2546b3}
+.dy-rank{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:12px;font-weight:900}
+.place1{background:#ffdb62;color:#7c4203}.place2{background:#e1eafa;color:#3c5274}.place3{background:#ffd3b0;color:#944516}
+.dy-awards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.dy-award{display:flex;gap:12px;align-items:center;padding:14px 10px;border-radius:15px;background:#f3f6fb;color:#59667f;font-size:14px}
+.dy-award i{font-size:20px;font-style:normal;display:grid;place-items:center;border:3px double #fff;box-shadow:0 3px #a9b3cb;background:#d7e1f4;border-radius:50%;width:46px;height:46px;flex:none}
+.dy-award b,.dy-award small{display:block}.dy-award b{font-size:18px}.dy-award small{font-size:14px;line-height:1.6}
+.dy-award progress{width:54px;accent-color:#5259e5}
+.dy-award.lit{background:#fff4d7;color:#8e4a0b}.dy-award.lit i{background:linear-gradient(145deg,#fff399,#ffa116);box-shadow:0 3px #df891c}
+.dy-play{--ink:#3746ca;--wash:#eef1ff;padding:12px clamp(16px,4vw,42px) 24px;border-top:1px solid #ebeff8}
+.dy-trap{--ink:#9b470a;--wash:#fff2d8}
+.dy-progress{display:flex;justify-content:center;gap:12px;margin:6px 0 20px}
+.dy-progress i{display:grid;place-items:center;font-weight:800;font-style:normal;border-radius:50%;width:34px;height:34px;color:#63708c;background:#edf1f9}
+.dy-progress .past{background:#d8e2ff;color:#354cca}
+.dy-progress .current{background:var(--ink);color:white;box-shadow:0 0 0 5px var(--wash)}
+.dy-timing{color:var(--ink);font-size:20px}
+.dy-timing b{min-width:62px;text-align:right}
+.dy-track{height:10px;flex:1;background:#edf0f9;border-radius:20px;overflow:hidden}
+.dy-track div{background:linear-gradient(100deg,#22c8b2,#4078ec);height:100%}
+.urgent div{background:#ed472f}
+.dy-play h2{display:flex;align-items:center;font-size:clamp(24px,2.7vw,38px);line-height:1.45;padding:20px;min-height:130px;background:var(--wash);border-radius:17px;margin:18px 0;color:var(--ink);overflow-wrap:anywhere}
+.dy-picks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+#dayArena .dy-picks button{display:flex;align-items:center;gap:14px;min-height:86px;font-size:clamp(21px,2vw,30px);padding:14px;border:2px solid #dce4f3;box-shadow:0 3px #e2e8f3;background:white;line-height:1.3;overflow-wrap:anywhere}
+#dayArena .dy-picks button:active{transform:translateY(2px)}
+.dy-picks i{display:grid;place-items:center;border-radius:10px;font:800 19px system-ui;width:38px;height:38px;background:var(--wash);color:var(--ink);flex:none}
+.dy-picks span{flex:1}
+#dayStatus{text-align:center;color:#65748b;font-size:15px;margin-top:20px}
+.dy-notice{background:#e6f9f6;color:#096858;border-radius:14px;line-height:1.7;padding:14px 18px;margin:0 0 15px}
+.dy-medals{justify-content:flex-start;margin-bottom:15px}
+.dy-medals b{padding:7px 12px;font-size:16px;background:#fff1c1;color:#944a00;border-radius:18px}
+.dy-detail{padding:13px 0;border-bottom:1px solid #e4e9f3;line-height:1.6}
+.dy-detail summary{cursor:pointer;font-weight:700}
+.dy-detail summary span{float:right;color:#a0412e}
+.dy-detail p{margin:8px 0;color:#445772}
+.dy-ok{color:#04705a}.dy-bad{color:#b82e35}
+@media(max-width:759px){
+ .dy-leader{display:none}.dy-entry{gap:4px;padding:8px 10px 8px 0}.dy-cup{height:62px}.dy-info strong{font-size:20px}.dy-entry span span,.dy-hero span{font-size:12px}
+ .dy-gold{font-size:15px;padding:9px 10px}.dy-nav{font-size:17px;padding:9px 12px}.dy-hero{gap:5px;padding:14px}.dy-hero .dy-cup{height:68px}
+ .dy-pad{padding:13px;font-size:15px}.dy-my{min-width:66px;padding:8px}.dy-my b{font-size:16px}
+ .dy-actions,.dy-selects{width:100%;justify-content:center}.dy-actions button,.dy-selects select{flex:1}
+ #dayArena select,#dayArena .dy-main{padding:9px}
+ .dy-note,.dy-foot small{font-size:13px}.dy-tabs{gap:1px;font-size:14px}
+ .dy-line{grid-template-columns:40px 1fr 18% 24%;font-size:14px}.dy-week .dy-line{grid-template-columns:36px 1fr 17% 16% 25%;font-size:13px}
+ .dy-awards{grid-template-columns:repeat(2,1fr);gap:6px}.dy-award{flex-direction:column;text-align:center;padding:10px 4px;gap:6px}
+ .dy-award b{font-size:16px}.dy-award small{font-size:12px}
+ .dy-play h2{font-size:22px;min-height:88px;padding:14px;margin:12px 0}
+ .dy-picks{grid-template-columns:1fr;gap:9px}
+ #dayArena .dy-picks button{min-height:56px;padding:9px;font-size:20px}
+ .dy-picks i{width:32px;height:32px;font-size:16px}.dy-progress{margin-bottom:12px}
+}
+@media(max-width:490px){.dy-hero .dy-cup{display:none}.dy-hero .dy-info{flex:1}.dy-entry .dy-cup{height:52px}.dy-entry .dy-info strong{font-size:17px}.dy-entry span span{font-size:11px}}
+@media(max-height:530px){.dy-progress{display:none}.dy-play h2{min-height:0;padding:8px;margin:8px 0;font-size:21px}.dy-picks{grid-template-columns:1fr 1fr}#dayArena .dy-picks button{min-height:52px;font-size:18px;padding:7px}.dy-nav{padding:4px 10px}}
+
+</style>
 </head>
 <body>
 <div class="app-container" id="appContainer">
@@ -873,6 +973,7 @@ body{min-height:0;}
   <div id="userBarContainer"></div>
   <div id="viewHome" class="view">
     <div class="stats-bar" id="statsBar"></div>
+    <div id="dayEntry"></div>
     <div class="home-grid" id="homeGrid"></div>
   </div>
   <div id="viewChallenge" class="view" style="display:none;"></div>
@@ -885,6 +986,7 @@ body{min-height:0;}
 <div class="toast" id="toast"></div>
 <div class="confetti-container" id="confettiContainer"></div>
 
+<dialog id="dayArena" aria-label="每日物理擂台"></dialog>
 <dialog id="arenaPreview" aria-labelledby="arenaPreviewTitle">
   <div class="arena-preview-header">
     <h2 id="arenaPreviewTitle">第三版 · 竞技音效</h2>
@@ -3606,7 +3708,7 @@ k23|18.1/电能/电动机能量转化|电风扇正常送风，电能主要转化
 k24|n128|电动机正在提升重物。消耗的电能 W 与线圈产生的热量 Q 有什么关系？|W＞Q|W＝Q^误用纯电阻的电热关系^n126|W＜Q^把部分能量当作总能量^kb23|无法比较^忽略电动机输出机械能^kb23|电动机对外做机械功，只有一部分电能转化为线圈的热量。
 k25|n12|凸透镜焦距10 cm，物距10 cm。在另一侧移动光屏，能得到什么？|没有清晰的像|倒立缩小的实像^混淆一倍与二倍焦距以外^kb27|倒立等大的实像^混淆一倍和二倍焦距^n11|正立放大的虚像^误以为虚像能上屏^n7|物距等于焦距，同一物点发出的光折射后平行，不能会聚在有限距离的光屏上。
 k26|n7|凸透镜焦距10 cm，物距6 cm。光屏接不到像，此时成的是什么像？|正立放大的虚像|倒立缩小的实像^混淆物距区间^kb27|倒立放大的实像^混淆焦点内外^n10|不成像^混淆焦点处与焦点以内^n12|物距小于焦距，透过透镜能看到正立放大的虚像，光屏不能承接。
-k27|5.3/实验现象分析/无像排查|光屏可充分移动，其他操作正常。哪一项单独出现不会导致始终找不到清晰像？|物距大于二倍焦距|物距等于焦距^忽略焦点处出射光平行^n12|物距小于焦距^误以为虚像能上屏^n7|烛焰太低，像落在屏外^忽略三心等高^e16|物距大于二倍焦距时，在一倍与二倍焦距之间能接到倒立缩小的实像。
+k27|5.3/实验现象分析/无像排查|凸透镜成像实验中，哪种情况下能在光屏中央得到清晰的像？|物距大于二倍焦距|物距等于焦距^忽略焦点处出射光平行^n12|物距小于焦距^误以为虚像能上屏^n7|烛焰太低，不在同一高度^忽略三心等高^e16|物距大于二倍焦距时，在一倍与二倍焦距之间能接到倒立缩小的实像。
 k28|e16|光屏上的烛焰像清晰却偏上，最可能是哪一项没调好？|烛焰、光心和光屏中心的高度|烛焰恰在焦点处^忽略焦点处无清晰像^n12|光屏与透镜的距离^混淆清晰度与像的位置^n8|烛焰亮度^混淆亮度与像的位置^e16|像清晰说明已对焦。像偏上，应检查三个中心的相对高度。
 k29|n10|凸透镜焦距10 cm。物距从6 cm增到15 cm，移屏对焦，最后得到什么像？|倒立放大的实像|始终没有清晰像^忽略已越过焦点^n12|正立放大的虚像^混淆焦点内外^n7|倒立缩小的实像^忽略二倍焦距界限^n11|最终物距15 cm在10 cm与20 cm之间，能接到倒立放大的实像。
 k30|e16|为使像落在光屏中央附近，实验前烛焰中心、透镜光心和光屏中心应怎样放？|大致在同一高度|都放在焦点处^混淆焦点与光心^n12|都放在光具座中央^混淆位置与高度^j-e16|在同一条竖直线上^混淆竖直对齐与水平对齐^j-e16|让三个中心在同一条水平直线上，便于在光屏中央附近找到实像。
@@ -3950,6 +4052,7 @@ kb05|q252|量筒中原有30 mL水。把不吸水、不溶于水的石块完全�
       return {...q,figureCase:i,figureSvg:g.svg,numericTolerance:g.tolerance||0,rulerSpec:g.rulerSpec,blanks:[{idx:0,answer:g.answer,options:q.numeric?[]:(g.options||q.blanks[0].options)}],fullFormula:g.answer+(q.answerUnit?' '+q.answerUnit:''),unitInfo:g.ex,otherMethods:'【解析】'+g.ex};
     }
     function wrongFigure(e){
+      if(e.figureCase>=dayOffset)return '';
       const q=questionBank.find(x=>x.id===e.questionId);
       if(q?.numberCases&&q.diagram){
         const version=prepareNumerical(q,e.figureCase??-1);
@@ -3988,6 +4091,7 @@ kb05|q252|量筒中原有30 mL水。把不吸水、不溶于水的石块完全�
     }
 
     function prepareQuestion(q, fixedCase, fixedBlank, studentId) {
+      if(Number.isInteger(fixedCase)&&fixedCase>=100000&&fixedCase<100100)return dayBuild(q,fixedCase);
       if(q.numberCases)q=prepareNumerical(q,fixedCase,studentId);
       else if(q.opticsCases)q=prepareOptics(q,fixedCase);
       else if(q.plotCases)q=prepareGraph(q,fixedCase);
@@ -4285,7 +4389,7 @@ kb05|q252|量筒中原有30 mL水。把不吸水、不溶于水的石块完全�
       if (!isCorrect) currentUserData.categoryStats[category].wrong++;
     }
     function wrongHistoryFor(studentId){
-      const events=[...entries.values()].filter(e=>e.studentId===studentId);
+      const events=[...entries.values()].filter(e=>e.studentId===studentId&&!dayHidden(e));
       const known=new Set(events.map(e=>e.id));
       const history=(allUsers[studentId]?.wrongHistory??[]).filter(w=>!known.has(w.eventId))
         .map(w=>({...w,category:paths.get(w.questionId)?.chapterTitle||w.category||'其他'}));
@@ -4419,6 +4523,7 @@ kb05|q252|量筒中原有30 mL水。把不吸水、不溶于水的石块完全�
       `;
     }
     function renderHomeGrid() {
+      renderDayEntry();
       const container = document.getElementById('homeGrid');
       const hasAny = currentUserData && ['easy','hard','hell'].some(d => getRemainingAttempts(d) > 0);
       const attemptsInfo = currentUserData ? `今日剩余挑战次数：简单${getRemainingAttempts('easy')}，复杂${getRemainingAttempts('hard')}，地狱${getRemainingAttempts('hell')}` : '';
@@ -7040,6 +7145,7 @@ kb05|q252|量筒中原有30 mL水。把不吸水、不溶于水的石块完全�
     window.showLoginDialog = showLoginDialog;
     window.showSwitchUserDialog = showSwitchUserDialog;
     window.submitLogin = submitLogin;
+    window.switchToUser = switchToUser;
     window.submitSwitch = submitSwitch;
     window.showBuyAttemptsDialog = showBuyAttemptsDialog;
     window.purchaseAttempt = purchaseAttempt;
@@ -7071,7 +7177,7 @@ kb05|q252|量筒中原有30 mL水。把不吸水、不溶于水的石块完全�
     const nowDay=()=>new Date().toLocaleDateString('sv-SE');
     const rosterIDs=()=>Object.keys(allUsers).filter(id=>profile(id));
     const classmates=()=>Object.entries(allUsers).filter(([k])=>profile(k)?.className===profile(currentUsername)?.className);
-    const busy=()=>challengeActive||expressActive||pvpActive||!!readingSession||!!drill;
+    const busy=()=>!!dayRun||challengeActive||expressActive||pvpActive||!!readingSession||!!drill;
     const bodyText=s=>String(s??'').replace(/<[^>]*>/g,'');
     const entries=new Map(),initialRoom=()=>({votes:{},matches:{},review:{},honours:{},records:{}});
     let room=initialRoom(),db=null,normalSession,expressSession,readingSession,drill,queue=Promise.resolve();
@@ -7210,7 +7316,7 @@ kb05|q252|量筒中原有30 mL水。把不吸水、不溶于水的石块完全�
       const fresh=[...new Map(b.events.map(e=>[e.id,e])).values()].filter(x=>!entries.has(x.id));
       if(!confirm(`备份含 ${Object.keys(b.users).length} 个账号、${b.events.length} 条作答。合并 ${fresh.length} 条新记录，已有账号资料以本机为准。确定恢复？`))return;
       const users={...b.users,...allUsers};
-      const next={...b.room,...room};
+      const next={...b.room,...room,rings:dayMerge(b.room.rings,room.rings)};
       for(const k of ['matches','records','review','honours'])next[k]={...b.room[k],...room[k]};
       next.votes={...room.votes};
       for(const [k,v] of Object.entries(b.room.votes))if((next.votes[k]?.serial??-1)<v.serial)next.votes[k]=v;
@@ -7578,10 +7684,10 @@ herein are the property of their respective owners. */
         ${selecting&&filters?'':`<strong>${selecting?'课堂管理':tabs[page]}</strong>`}
         ${filters}
         <button id="moreTools" aria-label="更多" aria-controls="roomMenu" aria-expanded="false">更多 ▾</button>
-        <div id="roomMenu" hidden>${links}<button id="legacy">数字昵称</button></div>
+        <div id="roomMenu" hidden>${links}<button id="daySeal">教师收擂并讲评</button><button id="legacy">数字昵称</button></div>
         <button id="deskClose" aria-label="关闭课堂管理" title="关闭">×</button>
       </header><main id="deskMain"></main>`;
-      roomMenu();
+      dayAdmin();roomMenu();
       if(!desk.open)desk.showModal();
       click('#deskClose',()=>desk.close());
       click('#legacy',playByNumber);
@@ -7752,7 +7858,7 @@ herein are the property of their respective owners. */
       for(const q of questionBank)point(q.path).questions.push(q);
       for(const e of entries.values()){
         const path=pathForRecord(e);
-        if(e.studentId===studentId && path?.pointId)point(path).events.push(e);
+        if(!dayHidden(e)&&e.studentId===studentId && path?.pointId)point(path).events.push(e);
       }
       return [...points.values()].map(point=>{
         const row={...point,...masteryFor(point.events,now,point.questions)};
@@ -8313,7 +8419,7 @@ herein are the property of their respective owners. */
       host.innerHTML=`<div class="tools"><select id="logPerson" aria-label="学生">${users.map(id=>`<option value="${id}" ${id===currentUsername?'selected':''}>${esc(labelFor(id,true))}</option>`).join('')}</select><select id="logMode" aria-label="模块"><option value="">全部模块</option>${[...new Set([...entries.values()].map(e=>e.mode))].map(v=>'<option>'+esc(v)+'</option>').join('')}</select><button id="eventCSV">导出当前明细</button></div><div id="statsText"></div><div id="logBody" class="deskList"></div><small>正确率按独立首次作答统计，超时计错。看答案后练习和原题订正单列。仅统计升级后的逐题记录。</small>`;
       function render(){
         const who=$d('#logPerson').value,mode=$d('#logMode').value;
-        const data=[...entries.values()].filter(e=>e.studentId===who&&(!mode||mode===e.mode)).map(e=>({...e,path:pathForRecord(e)})).sort((a,b)=>b.at-a.at);
+        const data=[...entries.values()].filter(e=>!dayHidden(e)&&e.studentId===who&&(!mode||mode===e.mode)).map(e=>({...e,path:pathForRecord(e)})).sort((a,b)=>b.at-a.at);
         const s=statsFor(data);
         $d('#statsText').textContent=`有效 ${s.total} 题　正确 ${s.right}　主动答错 ${s.wrong}　超时 ${s.timeout}　合计错误 ${s.errors}　正确率 ${s.accuracy}　最快 ${s.fast}　平均答对 ${s.avg}`;
         const head=['时间','模块','具体考查点','我的答案','正确答案','结果','用时 / 秒','所选干扰项线索'];
@@ -8804,6 +8910,555 @@ herein are the property of their respective owners. */
           prerequisites:edges.filter(e=>e.kind==='T0'),transfers:edges.filter(e=>e.transfer),
           status:edges.some(e=>e.transfer)?'已有审核迁移关系':cases.count>1?'可巩固，迁移待命制':'仅有原题，待扩展'};
       });
+    }
+
+    // Daily arena. The device keeps only today's active sheet per class in room.
+    // Completed rankings, streaks and trap rates come from the original attempts.
+    const dayMode='每日擂台',dayLimit=15000,daySize=5;
+    const dayNo=(at=Date.now())=>Math.floor((at+schoolDayOffset)/reviewDay);
+    const dayDate=n=>new Date(n*reviewDay).toISOString().slice(0,10);
+    const dayStamp=n=>dayDate(n).slice(5).replace('-',' / ');
+    const dayMonday=n=>n-((n+3)%7+7)%7;
+    const dayGroup=id=>profile(id)?'班级/'+profile(id).className:'数字昵称';
+    const dayName=id=>profile(id)?.name||id;
+    const dayScope={'8':'八年级','9':'九年级',all:'全部年级'};
+    const daySecs=ms=>(ms/1000).toFixed(2)+' 秒';
+    const dayLabels=['热身题','实验辨析','口算挑战','易错速答','直觉陷阱'];
+    const dayBank=new Map(questionBank.map(q=>[q.id,q]));
+    const dayTraps=new Set(('n130 n131 n132 n133 n134 n135 n136 n137 n138 n139 n140 n141 n142 n143 n144 '+
+      'q119 q120 q121 q122 q123 q125 q126 q127 q128 q129 q130 q131 q132 q133 q136 q137 q139 q140 q141 q143 q146 q147 q148 q149 q150 q151 q153 q155 q157 q158 q159 q160 q280 '+
+      'k11 k14 k21 k24 k26 k29 k33 k34 k36').split(' '));
+    // Favor short mental calculations. Do not sample arbitrary formula directions.
+    const dayMath=new Set([19,21,25,45,196,206,207,223,224,225,226,227,228,229,230,231,232,233,235,242,243,244,245,246,247,262,263,264,273,274,275,290,291,295,296,297,301,302,303,304,305,306,332,333,334,370,371,380,381,382,383].map(i=>'n'+i));
+    const dayPool=questionBank.filter(q=>q.pkEligible&&!q.untimedOnly&&!q.figure&&!q.diagram&&!q.plotCases&&!q.opticsCases&&
+      !q.numeric&&q.blanks.length===1&&q.components.join('')==='?'&&!q.blanks[0].variants&&
+      !/[<>_]|如图|图中|上图|下图|图示|图线|图像|图甲|图乙|曲线|如右|如左|下表|如表|[（(]\s*[）)]/.test(q.prompt)&&
+      q.blanks[0].options.length>=2&&q.prompt.length<=43);
+    function dayRandom(key){
+      let n=2166136261;
+      for(const c of key)n=Math.imul(n^c.charCodeAt(0),16777619);
+      return ()=>{n=(Math.imul(n,1664525)+1013904223)>>>0;return n/4294967296};
+    }
+    function dayShuffle(list,rand){
+      const a=[...list];
+      for(let i=a.length-1;i>0;i--){const j=Math.floor(rand()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
+      return a;
+    }
+    function dayDeck(day,grade,extra='',avoid=[]){
+      const rand=dayRandom('daily-v1/'+day+'/'+grade+'/'+extra);
+      const eligible=dayPool.filter(q=>grade==='all'||q.grade===grade);
+      const chosen=[],excluded=avoid.map(x=>dayBank.get(x.id)).filter(Boolean);
+      const filters=[q=>q.questionType==='basic'&&!q.quickNumber,q=>['experiment','method'].includes(q.questionType),
+        q=>dayMath.has(q.id),q=>!!q.quickNumber,q=>dayTraps.has(q.id)];
+      for(const i of [4,2,3,1,0]){
+        const candidates=dayShuffle(eligible.filter(q=>filters[i](q)&&[...chosen,...excluded].every(other=>
+          q.id!==other.id&&q.path.pointId!==other.path.pointId&&q.answerGroup!==other.answerGroup)),rand);
+        const raw=candidates.find(q=>chosen.every(c=>c.path.chapter!==q.path.chapter))||candidates[0];
+        if(!raw)throw Error('当前年级的擂台题量不足');
+        chosen.push(raw);
+        const cases=raw.shortCases??raw.numberCases?.map((_,k)=>k);
+        const ix=cases?.length?cases[Math.floor(rand()*cases.length)]:null;
+        const card={id:raw.id,ix,slot:i};
+        chosen[chosen.length-1]={...raw,card};
+      }
+      return chosen.map(q=>q.card).sort((a,b)=>a.slot-b.slot);
+    }
+    function dayPracticeDeck(day,grade){
+      // Avoid every possible official paper, including before the class has chosen its grade.
+      const skip=Object.keys(dayScope).flatMap(g=>[...dayDeck(day,g),...dayBlueprint(day,g).map(id=>({id}))]);
+      return dayDeck(day,grade,uid(),skip);
+    }
+    function dayQuestion(card,seed){
+      const q=prepareQuestion(dayBank.get(card.id),card.ix??undefined);
+      q.options=dayShuffle(q.options,dayRandom(seed+'/'+card.id));
+      return q;
+    }
+    const dayAnswer=x=>x==='✅'?'正确':x==='❌'?'错误':x;
+    function dayRank(rows){
+      rows.sort((a,b)=>b.hits-a.hits||a.time-b.time||a.finished-b.finished);
+      return rows.map((r,i)=>{const prev=rows[i-1];
+        r.rank=prev&&r.hits===prev.hits&&r.time===prev.time?prev.rank:i+1;return r});
+    }
+    function dayHistory(group,day,events=entries.values()){
+      const sessions=new Map(),days=new Map(),papers=new Map();
+      const active=room.rings?.[group];
+      if(active)papers.set(active.day,active.paper);
+      // Require five distinct, consecutive answers in one completed official run.
+      for(const e of events){
+        if(e.mode!==dayMode||e.dailyGroup!==group||e.dailyDay>day||!Number.isInteger(e.dailyDay)||!e.independent||!e.first)continue;
+        if(!sessions.has(e.session))sessions.set(e.session,[]);
+        sessions.get(e.session).push(e);
+      }
+      for(const log of sessions.values()){
+        log.sort((a,b)=>a.order-b.order);
+        const first=log[0],id=first.studentId,date=first.dailyDay;
+        if(log.length!==daySize||new Set(log.map(e=>e.questionId)).size!==daySize||
+          log.some((e,i)=>e.order!==i+1||e.studentId!==id||e.dailyDay!==date||e.dailyPaper!==first.dailyPaper||
+          !Number.isFinite(e.ms)||e.ms<0||e.ms>dayLimit))continue;
+        if(!papers.has(date))papers.set(date,first.dailyPaper);
+        if(papers.get(date)!==first.dailyPaper)continue;
+        const r={id,log,day:date,hits:log.filter(e=>e.result==='正确').length,
+          time:Math.round(log.reduce((t,e)=>t+e.ms,0)/10)*10,trap:log[4].result==='正确',finished:log[4].at};
+        if(!days.has(date))days.set(date,[]);
+        const rows=days.get(date),other=rows.findIndex(x=>x.id===id);
+        if(other<0)rows.push(r);else if(rows[other].finished>r.finished)rows[other]=r;
+      }
+      for(const rows of days.values())dayRank(rows);
+      return days;
+    }
+    function dayWeekly(days,monday){
+      const totals=new Map();
+      for(let d=monday;d<monday+7;d++)for(const r of days.get(d)||[]){
+        const t=totals.get(r.id)||{id:r.id,hits:0,time:0,count:0,finished:0};
+        t.hits+=r.hits;t.time+=r.time;t.count++;t.finished=r.finished;totals.set(r.id,t);
+      }
+      return dayRank([...totals.values()]);
+    }
+    function dayAwards(days,id,day){
+      const mine=d=>days.get(d)?.find(r=>r.id===id);
+      const now=mine(day),last=mine(day-1);
+      const streak=check=>{let n=0;for(let d=now?day:day-1;mine(d)&&check(mine(d));d--)n++;return n};
+      const trap=streak(r=>r.trap),full=streak(r=>r.hits===5),steady=streak(r=>r.hits>=4);
+      const rise=last&&now?last.rank-now.rank:0;
+      return [
+        ['今日擂主','今日排名第一',now?.rank===1,'冠'],
+        ['闪电学者','20 秒内答对 5 题',now?.hits===5&&now.time<=20000,'闪'],
+        ['直觉终结者','连续 5 天识破陷阱',trap>=5,'准',trap,5],
+        ['七日连胜','连续 7 天全对',full>=7,'胜',full,7],
+        ['逆袭之星','比昨日进步至少 3 名',rise>=3,'升'],
+        ['稳定发挥','连续 5 天答对至少 4 题',steady>=5,'稳',steady,5]
+      ];
+    }
+    function dayGap(rows,me){
+      if(!me)return rows.length?'挑战今日擂主':'来拿下今天的第一座奖杯';
+      if(me.rank===1)return me.hits===5?'五题全中，守住擂台！':'暂居榜首，明天冲刺全对！';
+      const target=me.rank<=3?0:2,goal=rows[target],dest=target?'前三':'榜首';
+      return goal.hits>me.hits?'距'+dest+'差 '+(goal.hits-me.hits)+' 题':'距'+dest+'差 '+daySecs(me.time-goal.time);
+    }
+    function dayBoard(id=currentUsername,day=dayNo()){
+      const group=dayGroup(id),days=dayHistory(group,day),rows=days.get(day)||[];
+      const sheet=room.rings?.[group]?.day===day?room.rings[group]:null;
+      const previous=[...entries.values()].find(e=>e.mode===dayMode&&e.dailyGroup===group&&e.dailyDay===day);
+      const grade=sheet?.grade||previous?.dailyGrade||window.currentGradeFilter||'all';
+      return {id,day,group,days,rows,grade,sheet,locked:!!(sheet||previous),me:rows.find(r=>r.id===id),active:sheet?.players[id]};
+    }
+    // Backups can be merged while preserving the furthest saved turn on a paper.
+    function dayMerge(a={},b={}){
+      const out={...a};
+      for(const [group,x] of Object.entries(b)){
+        const old=out[group];
+        if(!old||old.day<x.day){out[group]=x;continue}
+        if(old.day!==x.day||old.paper!==x.paper)continue;
+        const players={...old.players};
+        for(const [id,turn] of Object.entries(x.players)){
+          const other=players[id];
+          if(!other||turn.step>other.step||turn.step===other.step&&turn.at<other.at)players[id]=turn;
+        }
+        out[group]={...old,players,closed:old.closed||x.closed};
+      }
+      return out;
+    }
+    function dayFresh(group){
+      let stored;
+      try{stored=JSON.parse(localStorage.getItem(STORAGE_KEY)||'{}')}catch{return true}
+      if(JSON.stringify(stored.room?.rings?.[group])===JSON.stringify(room.rings?.[group]))return true;
+      alert('擂台已在另一个页面更新。请刷新本页后再继续。');
+      return false;
+    }
+    function dayViewState(board,grade,project=true){
+      const {id,group,day}=board;
+      const paths=dayBlueprint(day,grade);
+      const deck=project?null:dayDeck(day,grade);
+      const paper=project?'P/'+day+'/'+paths.join(','):'S/'+day+'/'+deck.map(c=>c.id+'@'+(c.ix??'-')).join(',');
+      const sheet=board.sheet||{day,grade,deck,paths,paper,players:{},project};
+      if(sheet.closed)return null;
+      const saved=sheet.players[id];
+      const seat=saved?.seat??Object.keys(sheet.players).length;
+      if(sheet.project&&seat>=daySeats)return null;
+      const log=[...entries.values()].filter(e=>e.mode===dayMode&&e.studentId===id&&e.dailyDay===day)
+        .sort((a,b)=>a.order-b.order);
+      if(board.me||saved?.step>=daySize||log.length>=daySize)return null;
+      if(log.some((e,i)=>e.dailyGroup!==group||e.dailyPaper!==sheet.paper||e.order!==i+1||e.session!==log[0].session))return null;
+      if(saved&&(saved.step!==log.length||log.length&&saved.session!==log[0].session))return null;
+      const s=session(dayMode,id);
+      s.id=saved?.session||log[0]?.session||s.id;s.seq=log.length;
+      if(s.seq)s.seen.add(id);
+      const turn=saved||{seat,session:s.id,step:s.seq,at:Date.now()};
+      sheet.players[id]=turn;
+      room.rings??={};room.rings[group]=sheet;
+      return {s,group,day,grade:sheet.grade,deck:sheet.project?daySeatDeck(sheet,seat):sheet.deck,paper:sheet.paper,turn,log,index:s.seq,official:true};
+    }
+    // Projector play uses disjoint parameter cards, anchored to real bank points.
+    // Case numbers above this offset are replayable by the regular wrong-book.
+    const dayOffset=100000,daySeats=100;
+    function dayBuild(raw,index){
+      const slot=index-dayOffset, x=slot%10+2, y=Math.floor(slot/10)+2;
+      let prompt,answer,why,wrong;
+      function put(stem,value,unit,reason,list){
+        const format=v=>typeof v==='number'?Number(v.toFixed(3))+(unit?' '+unit:''):v;
+        prompt=stem;answer=format(value);why=reason;
+        wrong=list.map(([v,label])=>[format(v),label]);
+        for(const v of [value*2,value*3,value+1,value+2,value*4,value/2])if(typeof value==='number')wrong.push([format(v),'复核数值与单位']);
+      }
+      const num=n=>Number(n.toFixed(2));
+      const add=(a,b)=>[[Math.abs(a-b),'应求和却取差'],[a+b+1,'加法计算有误'],[b,'漏掉第一个量']];
+      const mul=(a,b)=>[[a+b,'应相乘却相加'],[a*b+b,'乘法计算有误'],[a*b-b,'乘法计算有误'],[a*b*10,'数量级错误']];
+      const div=(a,b)=>[[a,'未除以已知量'],[a/b-1,'除法计算有误'],[b,'直接抄录已知量'],[a/b+1,'除法计算有误']];
+      switch(raw.id){
+        case 'n223':put('小车以 '+x+' m/s 匀速行驶 '+y+' s，走了多远？',x*y,'m','路程等于速度乘以时间。',mul(x,y));break;
+        case 'n224':put('小车以 '+x+' m/s 匀速走了 '+x*y+' m，用了多久？',y,'s','用路程除以速度。',div(x*y,x));break;
+        case 'n25':put('音叉在 '+x+' s 内振动 '+x*y*50+' 次，频率是多少？',y*50,'Hz','频率是每秒振动的次数。',div(x*y*50,x));break;
+        case 'n225':put('一块实心材料的体积为 '+x+' cm³，质量为 '+x*y+' g。密度是多少？',y,'g/cm³','用质量除以体积。',div(x*y,x));break;
+        case 'n244':put('水平推力 '+x+' N，物体沿推力方向移动 '+y+' m。推力做功多少？',x*y,'J','推力乘以沿推力方向移动的距离。',mul(x,y));break;
+        case 'n245':put('机器在 '+x+' s 内做功 '+x*y*10+' J，平均功率多大？',y*10,'W','平均功率等于功除以所用时间。',div(x*y*10,x));break;
+        case 'n45':{
+          const a=x*(y-1),b=x*(y+1);
+          put('小车先走 '+a+' m，再走 '+b+' m，共用 '+2*x+' s。全程平均速度多大？',y,'m/s','先把两段路程相加，再除以全程用时。',[[y-1,'误用短路段估算全程'],[y+1,'误用长路段估算全程'],[y/2,'总路程误取平均值']]);break;
+        }
+        case 'n21':{
+          const speeds=[340,350,1450,1500,1520],speed=speeds[slot%5],air=speed<400,t=(Math.floor(slot/5)+1)/5,d=num(speed*t/2);
+          put((air?'对山崖喊话':'垂直向海底发声')+'，'+t+' s 后收到回声。声速 '+speed+' m/s，单程多远？',d,'m','回声往返一次，单程距离等于声速乘往返时间的一半。',[[d*2,'忘记回声往返'],[d/2,'多除了一次 2'],[d*4,'误把往返时间加倍']]);break;
+        }
+        case 'n81':{
+          const left=(slot%2===0),push=Math.floor(slot/2)+2,to=left?'右':'左',from=left?'左':'右';
+          put('木块受 '+push+' N 水平拉力，在水平面上向'+from+'匀速直线滑动。摩擦力是？','向'+to+' '+push+' N','','水平方向二力平衡，摩擦力与拉力等大反向。',
+            [['向'+from+' '+push+' N','误判滑动摩擦力方向'],['0 N','匀速不等于不受力'],['向'+to+' '+push*2+' N','平衡力大小不相等']]);break;
+        }
+        case 'n143':{
+          const weight=x+10;
+          put('重 '+weight+' N 的小船载着 '+y+' N 货物，从河流驶入海里，仍漂浮。总浮力多大？',weight+y,'N','船和货物整体漂浮，浮力等于总重力。海水密度大，排开的体积减小。',[[weight,'漏算货物重力'],[weight-y,'误减货物重力'],[weight+y+2,'误认为密度大浮力就更大']]);break;
+        }
+        case 'n228':put('定值电阻 '+x+' Ω，两端电压 '+x*y+' V。电流多大？',y,'A','用电压除以电阻。',div(x*y,x));break;
+        case 'n230':put('电阻两端电压 '+x*y+' V，电流 '+x+' A。电阻多大？',y,'Ω','用电压除以电流。',div(x*y,x));break;
+        case 'n264':put('直流电器两端电压 '+x+' V，电流 '+y+' A。电功率多大？',x*y,'W','电功率等于电压与电流的乘积。',mul(x,y));break;
+        case 'n297':put('功率 '+x*10+' W 的电器工作 '+y+' s，消耗电能多少？',x*y*10,'J','电能等于功率乘以时间。',mul(x*10,y));break;
+        case 'n275':put('两个电阻分别为 '+x+' Ω、'+(y+10)+' Ω，串联后总电阻多大？',x+y+10,'Ω','串联电阻相加。',add(x,y+10));break;
+        case 'n306':put('两只串联电阻分别分得 '+x+' V 和 '+(y+10)+' V。总电压多大？',x+y+10,'V','串联电路各部分电压之和等于总电压。',add(x,y+10));break;
+        case 'n301':put('只有两条并联支路。干路电流 '+num((x+y)/10)+' A，乙支路 '+y/10+' A。甲支路电流多大？',x/10,'A','干路电流减去乙支路电流，就是甲支路电流。',[[(x+2*y)/10,'应相减却相加'],[(x+y)/10,'误用干路电流'],[(x+y)/20,'误认为并联电流一定平分'],[y/10,'混淆两条支路']]);break;
+        case 'q296':{
+          const up=slot%2===0,r=2*(Math.floor(slot%10/2)+1),v=2*(Math.floor(slot/10)+2);
+          const before=up?v:2*v,after=up?2*v:v;
+          put('串联电路，电源电压不变。定值电阻从 '+(up?r:2*r)+' Ω 换成 '+(up?2*r:r)+' Ω，保持其电压不变，变阻器从 '+before+' Ω 调至多少？',after,'Ω','两部分分得的电压不变，接入电阻的比值也不变。定值电阻'+(up?'加倍，变阻器接入阻值也加倍。':'减半，变阻器接入阻值也减半。'),
+            [[up?v/2:4*v,'调节方向相反'],[before,'忽略控制电压'],[0,'混淆变阻器作用']]);break;
+        }
+        case 'n128':{
+          const work=10*(y+10),heat=x*10;
+          put('电动机耗电 '+(work+heat)+' J，输出机械功 '+work+' J，其余全转化为热。产热多少？',heat,'J','总电能减去输出的机械功，才是产生的热量。',[[work+heat,'误把电功全部计为电热'],[work,'把机械功当作电热'],[2*work+heat,'应减去机械功却相加']]);break;
+        }
+        case 'n129':{
+          const energy=100*(Math.floor(slot/5)+1),pct=[20,40,50,60,80][slot%5],heat=energy*pct/100;
+          put('电热丝消耗 '+energy+' J 电能，全部转化为热。水吸收其中的 '+pct+'%，吸热多少？',heat,'J','水吸收的热量等于总电热乘以吸收比例。',[[energy,'忽略热损失'],[energy-heat,'误求损失热量'],[heat/10,'百分数换算错误'],[heat/100,'百分数换算错误']]);break;
+        }
+        default:throw Error('未知的大屏变式');
+      }
+      const blank=taggedChoices(answer,wrong);
+      return {...raw,prompt,diagram:undefined,figureSvg:undefined,blanks:[blank],answer,options:blank.options,blankIndex:0,
+        misconceptions:blank.misconceptions,figureCase:index,numberParams:{dailySlot:slot},otherMethods:why,fullFormula:answer};
+    }
+    const dayPaths={
+      '8':[['n81'],['n223','n224','n25'],['n225','n244','n245'],['n45','n143','n21']],
+      '9':[['q296'],['n275','n306','n301'],['n228','n230','n264','n297'],['n128','n129']]
+    };
+    function dayBlueprint(day,grade){
+      const rand=dayRandom('projection/'+day+'/'+grade);
+      const bins=grade==='all'?dayPaths['8'].map((b,i)=>b.concat(dayPaths['9'][i])):dayPaths[grade];
+      const pick=i=>dayShuffle(bins[i],rand)[0];
+      const group=[pick(0),pick(1),pick(2)];
+      const rest=[...bins[1],...bins[2]].filter(id=>!group.includes(id));
+      return [...group,dayShuffle(rest,rand)[0],pick(3)];
+    }
+    // Assign high-frequency answers first, randomize ties, avoid adjacent repeats.
+    // Rebuild from the paper seed so a reload cannot change a student's card.
+    const dayOrders=new Map();
+    function dayOrder(paper,id){
+      const key=paper+'/'+id;
+      if(dayOrders.has(key))return dayOrders.get(key);
+      const rand=dayRandom(key),groups=new Map(),order=[];
+      for(const index of dayShuffle(Array.from({length:daySeats},(_,j)=>j+dayOffset),rand)){
+        const answer=dayBuild(dayBank.get(id),index).answer;
+        if(!groups.has(answer))groups.set(answer,[]);
+        groups.get(answer).push(index);
+      }
+      let prev;
+      while(order.length<daySeats){
+        const pool=dayShuffle([...groups.keys()].filter(a=>a!==prev),rand);
+        const answer=pool.sort((a,b)=>groups.get(b).length-groups.get(a).length)[0];
+        if(answer===undefined)throw Error('大屏变式的答案种类不足');
+        const bucket=groups.get(answer);
+        order.push(bucket.pop());
+        if(!bucket.length)groups.delete(answer);
+        prev=answer;
+      }
+      if(dayOrders.size>=24)dayOrders.clear();
+      dayOrders.set(key,order);
+      return order;
+    }
+    function daySeatDeck(sheet,seat){
+      const cards=sheet.paths.map(id=>({id,ix:dayOrder(sheet.paper,id)[seat]}));
+      return [...dayShuffle(cards.slice(0,4),dayRandom(sheet.paper+'order'+seat)),cards[4]];
+    }
+
+    function dayHidden(e){
+      if(e.mode!==dayMode||!e.dailyProject||e.dailyDay!==dayNo())return false;
+      const sheet=room.rings?.[e.dailyGroup];
+      return sheet?.day===e.dailyDay&&!sheet.closed;
+    }
+    let dayRun=null;
+    function dayCup(key){
+      return `<svg class="dy-cup" viewBox="0 0 216 156" aria-hidden="true">
+      <defs>
+        <linearGradient id="dyGold${key}"><stop stop-color="#d46c11"/><stop offset=".18" stop-color="#ffc242"/><stop offset=".34" stop-color="#fff2a0"/><stop offset=".57" stop-color="#ffd444"/><stop offset=".84" stop-color="#ed880f"/><stop offset="1" stop-color="#ffce4f"/></linearGradient>
+        <linearGradient id="dyEdge${key}" x2="0" y2="1"><stop stop-color="#fff9c2"/><stop offset=".6" stop-color="#ffe545"/><stop offset="1" stop-color="#f38d1a"/></linearGradient>
+      </defs>
+      <g fill="none" stroke="#9acaff" stroke-width="1.4" opacity=".58">
+        <ellipse cx="108" cy="79" rx="102" ry="31" transform="rotate(-19 108 79)"/>
+        <ellipse cx="108" cy="79" rx="102" ry="31" transform="rotate(22 108 79)"/>
+      </g>
+      <circle cx="31" cy="116" r="4.5" fill="#52eeda"/><circle cx="190" cy="68" r="4" fill="#fff7b6"/>
+      <ellipse cx="108" cy="141" rx="62" ry="8" fill="#141046" opacity=".4"/>
+      <g fill="none" stroke="url(#dyEdge${key})" stroke-width="8"><path d="M69 40H39Q41 78 82 84M147 40H177Q175 78 134 84"/></g>
+      <path d="M94 90Q106 109 84 118H132Q110 109 122 90" fill="url(#dyGold${key})"/>
+      <path d="M61 27H155Q151 98 108 100Q65 98 61 27" fill="url(#dyGold${key})" stroke="#ffc441" stroke-width="2"/>
+      <path d="M68 37Q73 80 94 88Q80 71 81 37" fill="#fff" opacity=".4"/>
+      <rect x="56" y="20" rx="6" width="104" height="12" fill="url(#dyEdge${key})"/>
+      <path d="M108 39L114 54L131 55L118 66L122 82L108 73L94 82L98 66L85 55L102 54Z" fill="#c66b11" stroke="#fff1a8" stroke-width="2"/>
+      <path d="M108 45L112 57L125 58L115 65L118 76L108 69L98 76L101 65L91 58L104 57Z" fill="#fff2a1"/>
+      <rect x="77" y="115" width="62" height="9" rx="4" fill="url(#dyGold${key})"/>
+      <path d="M73 124H143L149 140H67Z" fill="#293377" stroke="#91afff" stroke-width="2"/>
+      <rect x="91" y="127" width="34" height="9" rx="2" fill="url(#dyGold${key})"/>
+      <path fill="#fff5a7" d="M29 8l3 10 10 3-10 3-3 10-3-10-10-3 10-3zm153 82 3 9 9 3-9 3-3 9-3-9-9-3 9-3zM165 5l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/>
+      </svg>`;
+    }
+    const dayEl=()=>document.getElementById('dayArena');
+    const dayDisplay=group=>group==='数字昵称'?'数字昵称组':group.slice(3);
+    const dayTitle=b=>b.me?'查看战绩':b.sheet?.closed?'查看讲评':b.active?'继续挑战':'上擂台';
+    function renderDayEntry(){
+      const host=document.getElementById('dayEntry');
+      if(!currentUsername){host.innerHTML='';return}
+      const b=dayBoard(),first=b.rows[0];
+      host.innerHTML=`<button class="dy-entry" id="dayOpen">${dayCup('home')}
+        <span class="dy-info"><strong>每日物理擂台</strong><span>${esc(dayDisplay(b.group))} · ${b.rows.length} 人完赛</span></span>
+        <span class="dy-leader">${first?`<b>当前擂主　${esc(dayName(first.id))}</b><span>${first.hits} / 5 题　·　${daySecs(first.time)}</span>`:'<b>今日擂主虚位以待</b><span>5 道题 · 最后一题是直觉陷阱</span>'}</span>
+        <span class="dy-gold">${dayTitle(b)}　›</span></button>`;
+      host.firstElementChild.onclick=()=>dayLobby();
+    }
+    function dayFrame(title,content,action='返回主页',onBack=dayLeave){
+      const el=dayEl();
+      el.innerHTML=`<div class="dy-nav"><b>${esc(title)}</b><button type="button" id="dayBack">${action}</button></div>${content}`;
+      el.oncancel=e=>{e.preventDefault();onBack()};
+      if(!el.open)el.showModal();
+      el.scrollTop=0;
+      el.querySelector('#dayBack').onclick=onBack;
+    }
+    function dayLeave(){
+      const el=dayEl();
+      if(dayRun){clearInterval(dayRun.timer);clearTimeout(dayRun.next);dayRun=null}
+      el.close();el.replaceChildren();updateAllUI();
+    }
+    function dayLadder(rows,id,weekly){
+      if(!rows.length)return '<div class="dy-empty"><b>等待第一位挑战者</b><span>完成五道题，成绩就会出现在这里。</span></div>';
+      return `<div class="dy-list"><div class="dy-line dy-key"><span>排名</span><span>挑战者</span><span>${weekly?'参赛天数':'答对'}</span>${weekly?'<span>总答对</span>':''}<span>总用时</span></div>`+rows.map(r=>
+        `<div class="dy-line ${r.id===id?'dy-mine':''}"><span><i class="dy-rank place${r.rank}">${r.rank}</i></span>
+        <b>${esc(dayName(r.id))}${r.id===id?' <small>我</small>':''}</b>${weekly?'<span>'+r.count+' 天</span>':''}
+        <strong>${r.hits}${weekly?'':' / 5'}</strong><span>${daySecs(r.time)}</span></div>`).join('')+'</div>';
+    }
+    function dayBadges(awards){
+      return '<div class="dy-awards">'+awards.map(([name,rule,on,sign,num,goal])=>
+        `<div class="dy-award ${on?'lit':''}"><i>${sign}</i><span><b>${name}</b><small>${rule}</small>
+        ${goal?`<progress max="${goal}" value="${Math.min(num,goal)}"></progress> ${num} 天`:`<small>${on?'已达成':'待挑战'}</small>`}</span></div>`).join('')+'</div>';
+    }
+    function dayLobby(tab=0,preferred,screen=true){
+      if(busy())return;
+      if(!currentUsername)return showLoginDialog();
+      const b=dayBoard(),{id,day,group,days,rows,me,sheet}=b;
+      const monday=dayMonday(day)-(tab===2?7:0),weekly=tab===1||tab===2;
+      const list=weekly?dayWeekly(days,monday):rows;
+      const lead=list[0],mine=list.find(x=>x.id===id);
+      const end=sheet?.closed,locked=b.locked,project=sheet?.project??true;
+      const tabs=['今日榜','本周榜','上周结算','我的荣誉'];
+      dayFrame('每日物理擂台 · '+dayDisplay(group),`
+        <div class="dy-hero">${dayCup('lobby')}<div class="dy-info">
+          <span>${weekly?dayStamp(monday)+' — '+dayStamp(monday+6):dayStamp(day)}　·　本机榜　·　${list.length} 人完赛</span>
+          <strong>${lead?((tab===2?'上周冠军':weekly?'本周领先':'今日擂主')+'　'+esc(dayName(lead.id))):tab===2?'上周暂无成绩':weekly?'本周暂无成绩':'谁是今天的擂主？'}</strong>
+          <span>${lead?('答对 '+lead.hits+' 题　·　'+daySecs(lead.time)):'每天 5 题，第 5 题是直觉陷阱'}</span>
+        </div><div class="dy-my"><span>${esc(dayName(id))}</span><b>${mine?'第 '+mine.rank+' 名':weekly?'暂无排名':end?'已收擂':b.active?'挑战中':'待挑战'}</b></div></div>
+        <section class="dy-pad">
+        <div class="dy-tools">
+          <div class="dy-selects">
+          ${locked?`<b>${project?'大屏变式':'独立同题'} · ${dayScope[b.grade]}</b>`:
+            `<select aria-label="出题方式" id="dayStyle"><option value="screen">大屏变式</option><option value="same">独立同题</option></select>
+            <select aria-label="擂台年级" id="dayGrade">${['all','8','9'].map(g=>`<option value="${g}" ${b.grade===g?'selected':''}>${dayScope[g]}</option>`).join('')}</select>`}
+          </div>
+          <div class="dy-actions"><button class="dy-soft" id="dayPractice">自由练习</button>
+          ${end&&!me?'':`<button class="dy-main" id="dayStart">${me?'我的战绩':b.active?'继续挑战':'正式挑战'}</button>`}</div>
+        </div>
+        <div id="dayNote" class="dy-note"></div>
+        <nav class="dy-tabs">${tabs.map((t,i)=>`<button data-t="${i}" aria-pressed="${i===tab}">${t}</button>`).join('')}</nav>
+        ${tab===3?dayBadges(dayAwards(days,id,day).filter(a=>!sheet?.project||end||a[0]!=='直觉终结者')):`<div class="${weekly?'dy-week':''}">${dayLadder(list,id,weekly)}</div>`}
+        <div class="dy-foot"><small>${weekly?'周一至周日累计答对数，同分比总用时。':tab===3?'按北京时间连续自然日计算，排名称号随成绩更新。':'每天一次，每题 15 秒。先比答对数，同分比总用时。'}</small>
+         ${sheet?.project&&!end&&rows.length?'<small>教师收擂请到「课堂管理 → 更多」</small>':''}
+         ${end&&rows.length?'<button id="dayTeach">全班讲评</button>':''}
+        </div></section>`);
+      const el=dayEl(),find=x=>el.querySelector(x);
+      const isScreen=()=>locked?project:find('#dayStyle').value==='screen';
+      const grade=()=>locked?b.grade:find('#dayGrade').value;
+      function note(){
+        find('#dayNote').textContent=end?'本班今日已收擂，明天重新开放。':isScreen()?
+          '同考点，每人不同题。收擂前只公布成绩。'+(!locked?'首位开赛后锁定模式和年级。':''):
+          '请独立作答。同题同数值，交卷即可看答案。本机记录不跨设备同步。';
+      }
+      if(!locked&&preferred){find('#dayGrade').value=preferred;find('#dayStyle').value=screen?'screen':'same'}
+      note();if(!locked)find('#dayStyle').onchange=note;
+      el.querySelectorAll('[data-t]').forEach(btn=>btn.onclick=()=>dayLobby(+btn.dataset.t,grade(),isScreen()));
+      if(find('#dayStart'))find('#dayStart').onclick=()=>me?dayResult(b,me.log):dayBegin(b,grade(),isScreen(),true);
+      find('#dayPractice').onclick=()=>dayBegin(b,grade(),isScreen(),false);
+      if(find('#dayTeach'))find('#dayTeach').onclick=()=>dayTeach(b);
+    }
+    function dayAdmin(){
+      const button=$d('#daySeal');
+      if(!button)return;
+      const b=dayBoard(),{day,group,sheet,rows}=b;
+      if(!sheet?.project||sheet.closed||!rows.length){button.remove();return}
+      button.onclick=()=>{
+        if(dayNo()!==day||!dayFresh(group))return;
+        const pending=Object.values(sheet.players).filter(x=>x.step<5).length;
+        if(!confirm('教师收擂 · '+dayDisplay(group)+' 已有 '+rows.length+' 人完赛。'+(pending?'还有 '+pending+' 人未答完。':'')+'确定结束并公开答案吗？今天不能再参赛。'))return;
+        sheet.closed=true;saveAllUsers();desk.close();updateAllUI();dayTeach(b);
+      };
+    }
+    function dayTeach(b){
+      if(!b.sheet?.closed)return dayLobby();
+      const rows=b.rows,topics=b.sheet.paths.map(id=>{
+        const log=rows.flatMap(r=>r.log.filter(e=>e.questionId===id));
+        const missed=log.filter(e=>e.result!=='正确');
+        const sample=missed[0]||log[0];
+        if(!sample)return '';
+        const q=prepareQuestion(dayBank.get(id),sample.caseIndex);
+        return `<details class="dy-detail"><summary>${esc(q.path.point)}　<span>${missed.length} / ${log.length} 人失分</span></summary>
+        <p>${esc(sample.prompt)}</p><b>答案　${esc(sample.correctAnswer)}</b><p>${esc(q.otherMethods)}</p></details>`;
+      });
+      dayFrame('全班讲评 · '+dayDisplay(b.group),`<section class="dy-pad"><h2>今天的五个考点</h2><p class="dy-note">每个考点选取一道实际题面，优先展示易错题。失分包含超时。</p>${topics.join('')}</section>`,'返回擂台',()=>dayLobby());
+    }
+    function dayBegin(b,grade,project,official){
+      if(busy()||currentUsername!==b.id)return;
+      if(dayNo()!==b.day)return dayLobby();
+      if(official){
+        if(!dayFresh(b.group))return;
+        const current=dayBoard();
+        if(current.sheet?.closed||current.me)return dayLobby();
+        if(!current.active&&!current.locked&&!confirm('确定开启今日'+dayScope[grade]+(project?'大屏变式赛？':'同题赛？')+'首人开赛后，今日模式和年级固定。'))return;
+        dayRun=dayViewState(current,grade,project);
+        if(!dayRun)return alert('今天的正式赛无法再次开始。请检查是否已参赛，或本班已分配完 100 份变式。');
+        saveAllUsers();
+      }else{
+        dayRun={s:session('擂台练习'),day:b.day,grade,official:false,log:[],index:0,
+          deck:dayPracticeDeck(b.day,grade)};
+      }
+      dayShowCard(dayRun);
+    }
+    function dayShowCard(run){
+      if(run!==dayRun)return;
+      const i=run.index,formal=run.official,card=run.deck[i],owner=run.s.owner;
+      const q=dayQuestion(card,run.s.id);
+      const trap=i===4;
+      const title=(formal?'正式挑战':'自由练习')+'　·　'+dayName(owner);
+      const goBack=()=>{
+        if(formal&&!confirm('暂离后本题仍计时，回来可以接着答。确定离开吗？'))return;
+        dayLeave();
+      };
+      dayFrame(title,`<section class="dy-play ${trap?'dy-trap':''}">
+        <div class="dy-progress">${run.deck.map((c,j)=>`<i class="${j===i?'current':j<i?'past':''}">${j===4?'★':j+1}</i>`).join('')}</div>
+        <div class="dy-timing"><strong>${trap?'直觉陷阱':formal&&run.turn&&room.rings[run.group].project?'第 '+(i+1)+' 题':dayLabels[i]}</strong>
+          <div class="dy-track"><div></div></div><b id="dayClock">15 秒</b></div>
+        <h2>${esc(bodyText(q.prompt))}</h2>
+        <div class="dy-picks">${q.options.map((item,k)=>`<button data-ans="${k}"><i>${'ABCD'[k]}</i><span>${esc(dayAnswer(item))}</span></button>`).join('')}</div>
+        <div id="dayStatus" role="status">${formal?'每题限时 15 秒，点击后自动进入下一题':'热身用不同的题，不计入排名和学情'}</div>
+        </section>`,formal?'暂离':'退出',goBack);
+      const el=dayEl(),buttons=el.querySelectorAll('[data-ans]'),time=el.querySelector('#dayClock');
+      const bar=el.querySelector('.dy-track div');
+      const start=formal?run.turn.at:Date.now();
+      if(formal)mark(run.s,q,{limitMs:dayLimit,dailyDay:run.day,dailyGroup:run.group,
+        dailyGrade:run.grade,dailyPaper:run.paper,dailyProject:room.rings[run.group].project});
+      let done=false;
+      function submit(k){
+        if(run!==dayRun||done)return;
+        const elapsed=Math.max(0,Date.now()-start),timeout=elapsed>=dayLimit;
+        if(k===undefined&&!timeout)return;
+        if(formal&&dayNo()!==run.day){dayLeave();alert('已过北京时间零点，请进入新一天的擂台。');return}
+        done=true;clearInterval(run.timer);
+        const value=timeout?'':q.options[k],ok=!timeout&&value===q.answer;
+        for(const btn of buttons)btn.disabled=true;
+        el.querySelector('#dayBack').disabled=true;
+        el.oncancel=e=>e.preventDefault();
+        const ms=Math.min(elapsed,dayLimit);
+        if(formal){
+          if(!dayFresh(run.group)){dayLeave();return}
+          run.turn.step=i+1;run.turn.at=Date.now()+350;
+          if(!record(q,value,ok,{elapsedMs:ms,timeout})){dayLeave();return}
+          run.log.push(entries.get(q._event.id));
+        }else{
+          run.log.push({prompt:bodyText(q.prompt),studentAnswer:value,correctAnswer:q.answer,questionId:q.id,
+            caseIndex:q.figureCase,result:timeout?'超时':ok?'正确':'答错',ms,explanation:q.otherMethods});
+        }
+        el.querySelector('#dayStatus').textContent=timeout?'时间到':i===4?'正在结算…':'已提交';
+        run.next=setTimeout(()=>{
+          if(run!==dayRun)return;
+          run.index++;
+          if(run.index<daySize){
+            if(formal){if(!dayFresh(run.group)){dayLeave();return}run.turn.at=Date.now();saveAllUsers()}
+            dayShowCard(run);return;
+          }
+          dayRun=null;
+          const board=dayBoard(owner,run.day);
+          updateAllUI();dayResult({...board,grade:run.grade},run.log,!formal,true);
+        },350);
+      }
+      buttons.forEach(btn=>btn.onclick=()=>submit(+btn.dataset.ans));
+      const tick=()=>{
+        if(dayRun!==run||done)return;
+        const left=Math.max(0,Math.min(dayLimit,dayLimit-(Date.now()-start)));
+        const label=Math.ceil(left/1000)+' 秒';
+        if(time.textContent!==label)time.textContent=label;
+        bar.style.width=left/dayLimit*100+'%';bar.parentElement.classList.toggle('urgent',left<=4000);
+        if(!left)submit();
+      };
+      run.timer=setInterval(tick,60);tick();
+    }
+    function dayResult(b,log,practice=false,celebrate=false){
+      const {rows,id,me,day,sheet}=b;
+      const hidden=!practice&&sheet?.project&&!sheet.closed&&dayNo()===day;
+      const hits=log.filter(e=>e.result==='正确').length,ms=log.reduce((s,e)=>s+e.ms,0);
+      const awards=practice?[]:dayAwards(b.days,id,day).filter(x=>x[2]&&(!hidden||x[0]!=='直觉终结者'));
+      const trap=log[4].result==='正确',passes=rows.filter(r=>r.trap).length;
+      const challenge=practice?'练习结束':me?.rank===1?'今日擂主':'挑战完成';
+      const sections=hidden?'':log.map((e,i)=>{
+        const q=dayBank.get(e.questionId),ok=e.result==='正确';
+        const reason=e.explanation||prepareQuestion(q,e.caseIndex).otherMethods;
+        return `<details class="dy-detail"><summary><b class="${ok?'dy-ok':'dy-bad'}">${e.result}</b>　${i+1}. ${esc(e.prompt)}</summary>
+          <p>${ok||e.result==='超时'?'':'你的选择　'+esc(dayAnswer(e.studentAnswer))+'　'}正确答案　<b>${esc(dayAnswer(e.correctAnswer))}</b>　${daySecs(e.ms)}</p>
+          <p>${esc(reason)}</p>${!ok&&!practice?`<button class="dy-soft" data-retry="${i}">${e.result==='超时'?'不限时确认':'针对练习'}</button>`:''}</details>`;
+      }).join('');
+      dayFrame(challenge,`<div class="dy-hero">${dayCup('result')}<div class="dy-info">
+        <span>${esc(dayName(id))} · ${practice?'自由练习':dayStamp(day)}</span><strong>${hits} / 5 题　${daySecs(ms)}</strong>
+        <span>${practice?'本次练习不计入正式成绩':dayGap(rows,me)}</span></div>
+        ${practice?'':'<div class="dy-my"><span>今日排名</span><b>第 '+(me?.rank??'—')+' 名</b></div>'}</div>
+        <section class="dy-pad">
+        ${awards.length?`<div class="dy-medals">${awards.map(a=>'<b>★ '+a[0]+'</b>').join('')}</div>`:''}
+        ${hidden?'<p class="dy-notice">成绩已上榜。收擂后开放逐题解析、陷阱通过率和错题练习。</p>':
+          `<div class="dy-notice"><b>${trap?'成功识破直觉陷阱！':'最后一题，看看直觉错在哪里'}</b>${practice?'':`　${rows.length} 人中有 ${passes} 人答对 · 通过率 ${(100*passes/rows.length).toFixed(1)}%`}</div>`}
+        <div class="dy-actions"><button class="dy-main" id="dayRankBtn">查看榜单</button><button class="dy-soft" id="dayAgain">自由练习</button></div>
+        ${sections}</section><div class="confetti-container"></div>`);
+      const el=dayEl();
+      el.querySelector('#dayRankBtn').onclick=()=>dayLobby(0,b.grade);
+      el.querySelector('#dayAgain').onclick=()=>dayBegin(dayBoard(),b.grade,sheet?.project??true,false);
+      el.querySelectorAll('[data-retry]').forEach(btn=>btn.onclick=()=>{
+        const e=log[+btn.dataset.retry],all=diagnosisRows(id);
+        const row=all.find(r=>r.questions.some(q=>q.id===e.questionId));
+        const plan=row&&personalPractice(all,row,e);
+        if(!plan)return alert('请在个人热力图查看复测安排。');
+        el.close();startDrill([],'擂台错题练习',{plan:[plan],onFinish:()=>dayResult(dayBoard(id,day),log)});
+      });
+      if(celebrate&&hits>0){triggerConfetti(el.querySelector('.confetti-container'));arenaAudio.play('win')}
     }
 
     function init() {
