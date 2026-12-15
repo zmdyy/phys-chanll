@@ -3789,70 +3789,81 @@ n70|从右侧照向凹透镜，入射光的延长线经过左焦点。折射后�
       `;
     }
 
+    // Keep optional feedback/animation failures from interrupting a committed answer.
+    function safeChallengeStep(label, run) {
+      try { run(); } catch (error) { console.error('[闯关] '+label, error); }
+    }
+
     function selectAnswer(value, btnEl) {
       if (challengeAnswered || !challengeActive) return;
-      if(challengeDifficulty==='hell'&&performance.now()-challengeQuestions[challengeIndex]._event.start>=6000){clearQuestionTimer();return handleQuestionTimeout()}
-      challengeAnswered = true;
-      clearQuestionTimer();
       const q = challengeQuestions[challengeIndex];
+      if (!q) return;
+      if(challengeDifficulty==='hell'&&performance.now()-q._event.start>=6000){clearQuestionTimer();return handleQuestionTimeout()}
       const isCorrect = (value === q.answer);
-      if(!record(q,value,isCorrect))return;
+      challengeAnswered = true;
+      // Do not lock the answer controls until the record has been accepted.
+      let recorded = false;
+      try { recorded = record(q,value,isCorrect); }
+      catch (error) {
+        console.error('[闯关] 答题记录',error);
+        recorded = !!(q._event && entries.has(q._event.id));
+        if (!recorded && q._event) q._event.done = false;
+      }
+      if (!recorded) {
+        challengeAnswered = false;
+        showToast('答题记录未成功，请重新提交','warning');
+        return;
+      }
+      clearQuestionTimer();
+      // Commit game state exactly once, before any optional UI work.
+      challengeResults.push(isCorrect?'correct':'wrong');
+      currentUserData.totalAnswered++;
+      if (isCorrect) {
+        challengeCombo++;
+        currentUserData.score += 10;
+        currentUserData.totalCorrect++;
+        if (challengeCombo > currentUserData.maxCombo) currentUserData.maxCombo = challengeCombo;
+      } else {
+        challengeCombo = 0;
+        challengeLives--;
+      }
+      if (challengeDifficulty === 'hell') challengeHellTimeMs += Date.now() - challengeStartTime;
+      const ending = !isCorrect && (challengeDifficulty === 'hell' || challengeLives <= 0);
+      if (ending) {
+        setTimeout(() => challengeActive&&challengeQuestions[challengeIndex]===q&&finishChallenge(), 1000);
+      } else {
+        revealChallengeNext();
+      }
+      // Some diagram/experiment questions have no formulaBlank at all.
       const blank = document.getElementById('formulaBlank');
       const allBtns = document.querySelectorAll('#optionsGrid .option-btn');
       allBtns.forEach(b=>b.disabled=true);
-
-      if (isCorrect) {
-        btnEl.classList.add('correct-choice');
-        blank.classList.add('filled');
+      btnEl?.classList.add(isCorrect?'correct-choice':'wrong-choice');
+      if (blank) {
+        blank.classList.add(isCorrect?'filled':'wrong-fill');
         blank.textContent = value;
-        challengeResults.push('correct');
-        challengeCombo++;
-        arenaAudio.correct(challengeCombo);
-        currentUserData.score += 10;
-        currentUserData.totalCorrect++;
-        currentUserData.totalAnswered++;
-        recordCategoryAnswer(q.category, true);
-        if (challengeCombo > currentUserData.maxCombo) currentUserData.maxCombo = challengeCombo;
-        if (challengeDifficulty === 'hell') challengeHellTimeMs += Date.now() - challengeStartTime;
-
-        saveAllUsers();
-        updateAllUI();
-        renderProgressDots();
-        revealChallengeNext();
-        showFeedback(q, true);
-        refreshChallengeSidebar();
-
-        if (forceLandscape) showLandscapeRightPanel(q);
-      } else {
-        btnEl.classList.add('wrong-choice');
-        blank.classList.add('wrong-fill');
-        blank.textContent = value;
-        challengeResults.push('wrong');
-        challengeCombo = 0;
-        arenaAudio.play('wrong');
-        challengeLives--;
-        currentUserData.totalAnswered++;
-        recordCategoryAnswer(q.category, false);
-        recordWrongEntry(q, value);
-        if (challengeDifficulty === 'hell') challengeHellTimeMs += Date.now() - challengeStartTime;
-        allBtns.forEach(b=>{ if(b.getAttribute('data-value')===q.answer) b.classList.add('correct-choice'); });
-        setTimeout(()=>{
+        if (!isCorrect) setTimeout(()=>{
           blank.classList.remove('wrong-fill');
           blank.classList.add('filled');
           blank.textContent = q.answer;
         }, 500);
-        saveAllUsers();
-        updateAllUI();
-        renderProgressDots();
-        if (challengeDifficulty === 'hell' || challengeLives <= 0) {
-          setTimeout(() => challengeActive&&challengeQuestions[challengeIndex]===q&&finishChallenge(), 1000);
-        } else {
-          revealChallengeNext();
-        }
-        showFeedback(q, false);
-        refreshChallengeSidebar();
-        if (forceLandscape) showLandscapeRightPanel(q);
       }
+      if (!isCorrect) allBtns.forEach(b=>{if(b.getAttribute('data-value')===q.answer)b.classList.add('correct-choice')});
+      safeChallengeStep('知识点统计',()=>recordCategoryAnswer(q.category,isCorrect));
+      if (!isCorrect) safeChallengeStep('错题记录',()=>recordWrongEntry(q,value));
+      safeChallengeStep('保存积分',saveAllUsers);
+      safeChallengeStep('更新顶部统计',updateAllUI);
+      safeChallengeStep('刷新进度',renderProgressDots);
+      safeChallengeStep('刷新侧栏',refreshChallengeSidebar);
+      safeChallengeStep('音效',()=>isCorrect?arenaAudio.correct(challengeCombo):arenaAudio.play('wrong'));
+      // Basic feedback must remain readable if detailed rendering fails.
+      const area = document.getElementById('feedbackArea');
+      if (area) {
+        area.innerHTML = '<div class="feedback-card '+(isCorrect?'correct':'wrong')+'"><b>'+(isCorrect?'✅ 正确！':'❌ 错误，答案是 '+escapeHTML(q.answer)+(q.numeric?' '+escapeHTML(q.answerUnit??''):''))+'</b></div>';
+        safeChallengeStep('参考反馈',()=>showFeedback(q,isCorrect));
+      }
+      if (forceLandscape) safeChallengeStep('右侧解析',()=>showLandscapeRightPanel(q));
+      if (!ending) revealChallengeNext();
     }
 
     function forceEndChallenge(reason) {
