@@ -15,7 +15,7 @@ const start=body.indexOf('function shuffleArray('),end=body.indexOf('    functio
 assert(start>0&&end>start);
 new Function('window','document','localStorage','assert',body.slice(start,end)+String.raw`
 openRoom=()=>{};showToast=()=>{};updateAllUI=()=>{};
-assert.equal(questionBank.length,921);assert.equal(new Set(questionBank.map(x=>x.id)).size,921);
+assert.equal(questionBank.length,923);assert.equal(new Set(questionBank.map(x=>x.id)).size,923);
 const pulleyReverse=questionBank.find(q=>q.id==='n341');
 const pulleySection={sections:[challengeSectionKey(pulleyReverse)],grade:'8'};
 assert(pulleyReverse.numberCases.some(c=>c.prompt.includes('动滑轮重力 160 N，效率 20 %')&&c.answer==='40 N'));
@@ -295,7 +295,7 @@ for(const q of conditionVariants){
   }
 }
 const ninthGradeRows=diagnosisRows('unused').filter(row=>row.path.chapter>=13&&row.questions.length);
-assert.equal(ninthGradeRows.length,202);
+assert.equal(ninthGradeRows.length,203);
 assert(ninthGradeRows.every(row=>diagnosisCandidates(row).length>=2));
 assert.equal(conditionVariants.filter(q=>q.path.chapter>=13).length,71);
 for(const [key,student,correct,params,error] of [
@@ -532,6 +532,23 @@ for(const id of ['e01','e02']){
     assert.equal(fractions.size,10,id+' '+division);
   }
 }
+for(const [id,kind,count] of [['rTime','watch',49],['rEnergy','energy-meter',36]]){
+  const q=questionBank.find(item=>item.id===id);
+  const cases=instrumentCases[kind];
+  assert.equal(cases.length,count);
+  assert.equal(new Set(cases.map((_,i)=>prepareQuestion(q,i).answer)).size,count);
+  graphDraws.delete(id);
+  assert.equal(new Set(cases.map(()=>prepareQuestion(q).figureCase)).size,count);
+  for(const [i,c] of cases.entries()){
+    const card=prepareQuestion(q,i);
+    const expected=id==='rTime'?c.minute*60+c.second:c.ticks/(c.kind==='mechanical'?10:100);
+    assert.equal(Number(card.answer),expected);
+    assert(matchesReading(card,card.answer));
+    assert(!matchesReading(card,String(expected+1)));
+    assert.equal(readingReviewRequest({questionId:id,caseIndex:i,correctAnswer:card.answer,params:card.numberParams}).tab,kind);
+    assert(wrongFigure({questionId:id,figureCase:i}).includes(card.figureSvg));
+  }
+}
 const thermometer=questionBank.find(q=>q.id==='e03');
 assert.equal(prepareQuestion(thermometer,0).answer,'27');
 const thermometers=instrumentCases.thermo.map((_,i)=>prepareQuestion(thermometer,i));
@@ -658,7 +675,7 @@ assert.equal(learningError({...kOrigin,last:{independent:true,result:'正确'}})
 assert(!learningError(kOrigin).confirmed);
 assert(learningError({...kOrigin,events:[kSource,{...kSource,caseIndex:1,id:'other'}]}).confirmed);
 for(const e of [kSource,kTarget,kPrereq,kPrereq2])entries.delete(e.id);
-assert.equal(learningCoverage().length,547);
+assert.equal(learningCoverage().length,548);
 console.log('K-stage relation and recommendation checks passed.');
 
 console.log('Classroom checks passed.');
