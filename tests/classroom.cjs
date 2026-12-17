@@ -532,7 +532,7 @@ for(const id of ['e01','e02']){
     assert.equal(fractions.size,10,id+' '+division);
   }
 }
-for(const [id,kind,count] of [['rTime','watch',49],['rEnergy','energy-meter',36]]){
+for(const [id,kind,count] of [['rTime','watch',49],['rEnergy','energy-meter',116]]){
   const q=questionBank.find(item=>item.id===id);
   const cases=instrumentCases[kind];
   assert.equal(cases.length,count);

@@ -33,6 +33,18 @@ for(const id of ids){
  assert.equal(seen.size,100);
 }
 for(const grade of ['8','9','all']){
+ const recent=[],covered=new Set();
+ for(let d=20790;d<21155;d++){
+   const ids=dayBlueprint(d,grade);
+   assert.deepEqual(ids,dayBlueprint(d,grade));
+   assert(!ids.some(id=>recent.flat().includes(id)));
+   assert(new Set(ids.map(id=>dayBank.get(id).path.chapter)).size>=4);
+   if(grade==='all')assert([2,3].includes(ids.filter(id=>dayBank.get(id).grade==='8').length));
+   ids.forEach(id=>covered.add(id));
+   recent.push(ids);
+   if(recent.length>(grade==='all'?6:3))recent.shift();
+ }
+ assert.equal(covered.size,grade==='all'?ids.length:dayPaths[grade].flat().length);
  for(let d=20000;d<20100;d++){
   const deck=dayDeck(d,grade);
   const practice=dayPracticeDeck(d,grade);
@@ -83,7 +95,7 @@ assert.equal(dayBoard('a').rows.length,0);
 const resumed=runFor('a');assert.equal(resumed.index,1);assert.deepEqual(resumed.deck,first.deck);
 for(let i=1;i<5;i++)testSubmit(resumed,i);
 assert.equal(runFor('a'),null);
-assert.equal(dayBoard('a').me.time,23400);
+assert.equal(dayBoard('a').me.time,33400);
 assert.equal(dayBoard('a').me.hits,3);
 assert.equal(dayBoard('a').me.log[1].result,'超时');
 assert.equal(wrongHistoryFor('a').length,0);
